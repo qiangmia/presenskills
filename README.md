@@ -7,6 +7,8 @@ Weeks 11–12 **Delivery & Presence** unit.
 
 **Final report guide:** <https://qiangmia.github.io/presenskills/final-report-guide.html>
 
+**Week 13 guide:** <https://qiangmia.github.io/presenskills/delivering-academic-presentation.html>
+
 ## What it is
 
 Eighteen observable presentation criteria across five domains:
@@ -88,6 +90,16 @@ presentation plus 5-minute Q&A, seven groups drawn at the start of each week).
 The page links back to the checklist and the live room. `final-report-guide.pdf`
 is the 10-page A4 print version.
 
+## Week 13 guide
+
+`delivering-academic-presentation.html` is the Week 13 guide to academic
+presentations. It covers the distinction between general and academic talks, the
+four shifts in audience and evidence, the IMRaD arc, six structural moves, the
+Q&A defense, the Claim-and-Evidence Report, deliverables, and peer review. Delivery
+guidance lives in the Weeks 11–12 materials.
+
+The page links back to the checklist and the Week 12 guide.
+
 ## Files
 
 - `index.html` — the interactive checklist
@@ -101,3 +113,5 @@ is the 10-page A4 print version.
 - `delivery-deck-sync.pdf` — 4-page A4 print version
 - `final-report-guide.html` — Week 12 final report guide
 - `final-report-guide.pdf` — 10-page A4 print version
+- `delivering-academic-presentation.html` — Week 13 academic presentations guide
+- `assets/` — Week 13 stage, Q&A, and QR images

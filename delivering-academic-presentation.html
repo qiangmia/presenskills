@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Academic Presentations — Week 13</title>
+<meta name="description" content="Week 13 guide to academic presentations: how they differ from general talks, the IMRaD arc, the Q&amp;A defense, and the Claim-and-Evidence Report.">
+<meta name="theme-color" content="#15171a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315171a'/%3E%3Crect x='7' y='8' width='18' height='3' fill='%23d9a22e'/%3E%3Crect x='7' y='15' width='12' height='2' fill='%23f3efe5'/%3E%3Crect x='7' y='21' width='18' height='2' fill='%23b23a2c'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f3efe5;
+  --paper-2:#e9e2d4;
+  --white:#fffdf7;
+  --ink:#15171a;
+  --ink-2:#36342f;
+  --muted:#645f55;
+  --faint:#675f54;
+  --rule:#d5cebf;
+  --rule-2:#e4ded1;
+  --red:#b23a2c;
+  --red-deep:#8e2b21;
+  --amber:#d9a22e;
+  --amber-soft:#f3dfb8;
+  --green:#3f7a4f;
+  --green-soft:#e6efe4;
+  --blue:#2f5f8f;
+  --blue-soft:#e7eef5;
+  --rose:#a54537;
+  --rose-soft:#f3e6e2;
+  --display:"Arial Black","Helvetica Neue",Impact,"Segoe UI",sans-serif;
+  --sans:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"Consolas","SF Mono","Cascadia Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{
+  margin:0;padding-top:60px;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:17px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:var(--amber);color:var(--ink)}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:0;z-index:3000;background:var(--amber);color:var(--ink);padding:10px 14px;font:700 12px var(--mono)}
+.skip:focus{left:12px;top:12px}
+.wrap{width:min(calc(100% - 40px),1180px);margin:0 auto}
+.kicker{font:700 10px/1.4 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--red)}
+.lead{font-size:17.5px;line-height:1.55;color:var(--ink-2);max-width:70ch}
+.small{font-size:13.5px;line-height:1.55;color:var(--muted)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;height:60px;
+  display:flex;align-items:center;gap:14px;padding:0 clamp(14px,2.6vw,28px);
+  background:var(--ink);color:var(--paper);border-bottom:1px solid #34373d;
+}
+.brand{display:flex;align-items:center;gap:8px;flex:none;text-decoration:none;font:700 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+.brand i{width:9px;height:9px;background:var(--red);display:block;flex:none}
+.brand span{color:#a8a294;font-weight:400}
+.top-tag{padding:5px 8px;background:var(--amber);color:var(--ink);font:700 8px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.top-links{margin-left:auto;display:flex;align-items:center;gap:12px}
+.top-links a{color:#d8d1c3;text-decoration:none;font:700 8.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.top-links a:hover{color:#fff}
+.top-links button{border:1px solid #666;background:transparent;color:var(--paper);padding:8px 9px;font:700 8.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.top-links button:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(38px,5.5vw,72px) 0 clamp(30px,4vw,46px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:clamp(28px,4.5vw,60px);align-items:start}
+.hero h1{margin-top:12px;font-family:var(--display);font-size:clamp(42px,5.2vw,68px);line-height:.9;letter-spacing:-.055em;text-transform:uppercase;max-width:none}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .dek{margin-top:18px;font-size:clamp(19px,2vw,23px);line-height:1.35;font-weight:600;color:var(--ink-2);max-width:34ch}
+.hero .intro{margin-top:18px;font-size:15.5px;line-height:1.6;color:var(--muted);max-width:58ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0}
+.hero-facts div{min-width:0}
+.hero-facts span{display:block;font:700 7.5px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hero-facts b{display:block;margin-top:2px;font:700 10.5px/1.45 var(--mono);color:var(--ink);letter-spacing:.01em}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:20px;padding-top:11px;border-top:1px solid var(--rule);font:600 9px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.contract-card{background:var(--ink);color:var(--paper);padding:22px;border:1px solid #34373d;box-shadow:0 16px 38px rgba(21,23,26,.12)}
+.contract-card .kicker{color:var(--amber)}
+.contract-card h2{margin-top:5px;font-family:var(--display);font-size:30px;line-height:.96;text-transform:uppercase;letter-spacing:-.04em}
+.contract-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid #3a3d43;padding:10px 0}
+.contract-row:first-of-type{margin-top:18px}
+.contract-row span{font:700 8.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#d8d1c3}
+.contract-row b{font:800 14px/1.2 var(--display);letter-spacing:-.02em;color:var(--amber);text-align:right;text-transform:uppercase}
+.contract-note{margin-top:16px;padding-top:12px;border-top:1px solid #3a3d43;font-size:13px;line-height:1.5;color:#bdb6a8}
+.contract-note b{color:var(--paper)}
+
+/* ---------- shared ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:10px 13px;font:700 9px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--red);border-color:var(--red);color:#fff}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.btn.amber:hover{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+
+/* ---------- toc ---------- */
+.toc{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0;display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center}
+.toc>span{font:700 8px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.toc a{text-decoration:none;border:1px solid var(--rule);background:var(--white);padding:5px 7px;font:700 8px/1.3 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2)}
+.toc a:hover{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+
+/* ---------- sections ---------- */
+.section{padding:clamp(36px,4.5vw,54px) 0;border-top:1px solid var(--rule)}
+.sec-head{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:22px}
+.sec-no{font-family:var(--display);font-size:42px;line-height:.8;letter-spacing:-.04em;color:var(--red)}
+.sec-head h2{margin-top:4px;font-family:var(--display);font-size:clamp(30px,4vw,42px);line-height:.95;letter-spacing:-.045em;text-transform:uppercase;max-width:24ch}
+.sec-head h2 em{font-style:normal;color:var(--red)}
+.sec-head .lead{margin-top:10px;max-width:72ch}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--white);border:1px solid var(--rule);padding:17px}
+.card h3{font-family:var(--display);font-size:17px;line-height:1.1;letter-spacing:-.02em;text-transform:uppercase}
+.card h3 em{font-style:normal;color:var(--red)}
+.card p{margin-top:6px;font-size:13px;line-height:1.5;color:var(--muted)}
+.card ul{margin-top:8px;display:grid;gap:4px}
+.card li{position:relative;padding-left:12px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.card li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;background:var(--red)}
+.tag{display:inline-block;padding:3px 6px;background:var(--paper-2);border:1px solid var(--rule);font:700 7.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tag.red{background:var(--rose-soft);border-color:#d8b7ad;color:var(--red-deep)}
+.tag.blue{background:var(--blue-soft);border-color:#b7c9da;color:#254b70}
+.tag.amber{background:var(--amber-soft);border-color:#d7be82;color:#5f4810}
+.callout{margin-top:16px;border:1px solid var(--ink);background:var(--amber-soft);padding:14px 16px}
+.callout b{display:block;font:800 10px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.callout p{margin-top:3px;font-size:13.5px;line-height:1.5;color:var(--ink-2);max-width:76ch}
+.note{border-left:3px solid var(--blue);background:var(--blue-soft);padding:10px 12px;font-size:12.5px;line-height:1.5;color:#2d4258}
+.note b{font:700 8px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.note a{font-weight:700;text-decoration-thickness:1px;text-underline-offset:.16em}
+
+/* ---------- comparison ---------- */
+.card--academic{border-top:4px solid var(--red)}
+.card--general{border-top:4px solid var(--ink)}
+.spec{margin-top:10px;border-top:1px solid var(--rule)}
+.spec div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--rule-2)}
+.spec dt{font:700 8px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.spec dd{font-size:13px;line-height:1.45;color:var(--ink-2)}
+.shift-card{background:var(--white);border:1px solid var(--rule);padding:17px;display:flex;flex-direction:column}
+.shift-card .tag,.assignment-grid .tag{align-self:flex-start}
+.shift-card h3{margin-top:8px;font-family:var(--display);font-size:19px;line-height:1.08;letter-spacing:-.03em;text-transform:uppercase}
+.shift-card h3 em{font-style:normal;color:var(--red)}
+.shift-card p{margin-top:7px;font-size:13px;line-height:1.5;color:var(--muted)}
+.shift-pair{margin-top:12px;border-top:1px solid var(--rule-2)}
+.shift-pair div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:9px;padding:6px 0;border-bottom:1px solid var(--rule-2);font-size:12.5px;line-height:1.4}
+.shift-pair dt{font:700 8px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.shift-pair dd{color:var(--ink-2)}
+
+/* ---------- arc ---------- */
+.arc-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:start}
+.arc-flow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.arc-step{background:var(--white);border:1px solid var(--rule);border-top:4px solid var(--ink);padding:13px}
+.arc-step:nth-child(1){border-top-color:var(--red)}
+.arc-step:nth-child(2){border-top-color:var(--amber)}
+.arc-step:nth-child(3){border-top-color:var(--blue)}
+.arc-step:nth-child(4){border-top-color:var(--green)}
+.arc-letter{display:block;font-family:var(--display);font-size:40px;line-height:.8;letter-spacing:-.05em;color:var(--ink)}
+.arc-step h3{margin-top:8px;font-family:var(--display);font-size:16px;line-height:1;letter-spacing:-.02em;text-transform:uppercase}
+.arc-step p{margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}
+.arc-copy{margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.figure{background:var(--white);border:1px solid var(--rule);padding:7px;box-shadow:8px 8px 0 rgba(21,23,26,.06)}
+.figure img{width:100%;height:auto;border:1px solid var(--rule);display:block}
+.figure figcaption{margin:8px 2px 1px;font:700 8px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- six moves ---------- */
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.move{background:var(--white);border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column}
+.move__top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.move__letter{font-family:var(--display);font-size:40px;line-height:.78;letter-spacing:-.05em;color:var(--red)}
+.move h3{margin-top:10px;font-family:var(--display);font-size:16px;line-height:1.05;letter-spacing:-.02em;text-transform:uppercase}
+.move p{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.move ul{margin-top:9px;display:grid;gap:4px;flex:1}
+.move li{position:relative;padding-left:12px;font-size:12px;line-height:1.45;color:var(--ink-2)}
+.move li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;background:var(--red)}
+.mini-callout{margin-top:12px;border-left:3px solid var(--amber);background:var(--amber-soft);padding:8px 10px;font-size:12px;line-height:1.45;color:var(--ink-2)}
+.mini-callout b{font:700 8px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.mini-callout.blue{border-color:var(--blue);background:var(--blue-soft);color:#2d4258}
+.mini-callout.green{border-color:var(--green);background:var(--green-soft);color:#2b4e35}
+
+/* ---------- defense ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.quote{margin:0 0 14px;font-family:var(--display);font-size:clamp(24px,3vw,34px);line-height:1.04;letter-spacing:-.04em;text-transform:uppercase}
+.quote em{font-style:normal;color:var(--red)}
+.points{border-top:1px solid var(--rule)}
+.points li{position:relative;padding:9px 0 10px 14px;border-bottom:1px solid var(--rule-2);font-size:14px;line-height:1.45;color:var(--ink-2)}
+.points li::before{content:"";position:absolute;left:0;top:1.05em;width:6px;height:6px;background:var(--red)}
+
+/* ---------- assignment ---------- */
+.sequence{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:16px}
+.sequence li{padding:10px;border-left:1px solid var(--rule-2);font:700 9px/1.4 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2)}
+.sequence li:first-child{border-left:0}
+.sequence span{display:block;font-family:var(--display);font-size:24px;line-height:.9;letter-spacing:-.04em;color:var(--red);margin-bottom:5px}
+.assignment-grid{margin-top:16px}
+.assignment-grid .card{display:flex;flex-direction:column}
+.assignment-grid .card ul{flex:1}
+
+/* ---------- deliverables ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stats div{background:var(--white);border:1px solid var(--rule);padding:14px}
+.stats__n{font-family:var(--display);font-size:32px;line-height:.9;letter-spacing:-.04em;color:var(--red)}
+.stats__n span{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-left:3px}
+.stats__l{margin-top:4px;font:700 8px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.outline{margin-top:14px;border:1px solid var(--rule);background:var(--white);padding:14px}
+.outline__label{font:700 8px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.outline__line{margin-top:6px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.outline__line span{color:var(--red);font-weight:800;margin:0 3px}
+.resource{display:flex;align-items:center;gap:16px;margin-top:16px;border:1px solid var(--rule);background:var(--white);padding:14px}
+.qr{flex:none;width:96px;height:96px;border:1px solid var(--rule);padding:4px;background:#fff}
+.qr img{width:100%;height:100%;display:block}
+.resource__body{min-width:0}
+.resource__body .btn{margin-top:0}
+.resource__body p{margin-top:7px;font-size:12.5px;line-height:1.45;color:var(--muted);word-break:break-word}
+.resource__body a{text-decoration-thickness:1px;text-underline-offset:.16em}
+.prompt-grid{margin-top:16px}
+
+/* ---------- footer ---------- */
+.footer{background:var(--ink);color:#b8b1a4;padding:22px 0 26px;font:400 10px/1.6 var(--mono);margin-top:20px}
+.footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+.footer b{color:var(--paper)}
+.footer a{color:var(--paper);text-decoration:none;border-bottom:1px solid #5c584f}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;gap:24px}
+  .contract-card{max-width:560px}
+  .grid-3,.moves{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arc-grid,.split{grid-template-columns:1fr}
+  .sequence{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  body{padding-top:56px;font-size:16px}
+  .topbar{height:56px;gap:8px;padding:7px 12px}
+  .brand{font-size:9px}
+  .brand span{display:none}
+  .top-tag{font-size:7px;padding:4px 6px}
+  .top-links{margin-left:auto;gap:8px}
+  .top-links a{display:none}
+  .top-links button{font-size:8px;padding:7px 8px}
+  html{scroll-padding-top:66px}
+  .wrap{width:min(calc(100% - 28px),1180px)}
+  .hero{padding-top:28px}
+  .hero h1{font-size:clamp(32px,10vw,56px)}
+  .hero .dek{font-size:19px}
+  .hero-facts{grid-template-columns:1fr;gap:5px;padding:8px 0}
+  .hero-facts div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--rule-2);padding-top:5px}
+  .hero-facts div:first-child{border-top:0;padding-top:0}
+  .hero-facts b{margin-top:0;text-align:right}
+  .sec-head{grid-template-columns:1fr;gap:4px}
+  .sec-no{font-size:32px}
+  .grid-2,.grid-3,.moves,.arc-flow,.stats{grid-template-columns:1fr}
+  .sequence{grid-template-columns:1fr 1fr}
+  .sequence li{border-top:1px solid var(--rule-2);border-left:0}
+  .sequence li:nth-child(1),.sequence li:nth-child(2){border-top:0}
+  .sequence li:nth-child(odd){border-right:1px solid var(--rule-2)}
+  .resource{flex-direction:column;align-items:flex-start}
+  .qr{width:120px;height:120px}
+  .footer .wrap{display:block}
+  .footer .wrap span{display:block}
+  .footer .wrap span+span{margin-top:4px}
+}
+@media (max-width:420px){
+  .sequence{grid-template-columns:1fr}
+  .sequence li{border-right:0!important}
+  .sequence li:nth-child(2){border-top:1px solid var(--rule-2)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{padding-top:0;background:#fff;color:#000;font-size:9.5pt;line-height:1.45}
+  .topbar,.toc,.hero-actions,.footer,.no-print{display:none!important}
+  .wrap{width:100%;max-width:none}
+  .hero{display:block;padding:0 0 5mm}
+  .hero h1{font-size:30pt}
+  .hero .intro{max-width:none}
+  .contract-card{background:#fff;color:#000;border:1pt solid #000;box-shadow:none;max-width:none;margin-top:4mm}
+  .contract-card .kicker,.contract-row b{color:#8e2b21}
+  .contract-row{border-top-color:#999}
+  .contract-row span{color:#333}
+  .contract-note{color:#333;border-top-color:#999}
+  .contract-note b{color:#000}
+  .section{padding:5mm 0;border-top:1pt solid #999;break-inside:auto}
+  .sec-head{grid-template-columns:12mm 1fr;gap:4mm;break-after:avoid}
+  .sec-head h2{font-size:19pt}
+  .sec-no{font-size:22pt}
+  .card,.shift-card,.move,.arc-step,.stats div,.outline,.resource,.callout,.note,.mini-callout{break-inside:avoid}
+  .card,.shift-card,.move,.arc-step,.stats div,.outline,.resource{background:#fff;border:.6pt solid #999}
+  .grid-2,.grid-3,.moves,.arc-flow{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .arc-grid,.split{grid-template-columns:1fr 1fr}
+  .sequence{grid-template-columns:repeat(5,1fr)}
+  .figure{box-shadow:none;border:.6pt solid #999}
+  .figure img{max-height:55mm;object-fit:cover}
+  a[href^="http"]:not(.btn):not(.qr)::after{content:" (" attr(href) ")";font:6.5pt var(--mono);color:#555;word-break:break-all}
+  .qr{width:24mm;height:24mm}
+  .qr img{max-height:none;object-fit:contain}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+
+<header class="topbar">
+  <a class="brand" href="#top"><i aria-hidden="true"></i>Academic presentations<span> / Week 13</span></a>
+  <span class="top-tag">Week 13</span>
+  <nav class="top-links" aria-label="Course links">
+    <a href="index.html">Week 11 checklist ↗</a>
+    <a href="final-report-guide.html">Week 12 guide ↗</a>
+    <button type="button" id="printBtn">Print guide</button>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero wrap" id="top" aria-labelledby="hero-title">
+  <div>
+    <p class="kicker">Week 13 · Academic presentations</p>
+    <h1 id="hero-title">Academic<br><em>presentations.</em></h1>
+    <p class="dek">From ‘The Pitch’ to ‘The Defense.’</p>
+    <p class="intro">A guide to the academic talk: how it differs from a general presentation, how the IMRaD paper becomes a staged argument, and how the Claim-and-Evidence Report turns a claim into a defensible case.</p>
+    <div class="hero-facts" aria-label="Week 13 focus">
+      <div><span>Structure</span><b>IMRaD</b></div>
+      <div><span>Audience</span><b>Peers &amp; critics</b></div>
+      <div><span>Assignment</span><b>Claim &amp; evidence</b></div>
+    </div>
+    <div class="hero-actions">
+      <a class="btn primary" href="#distinction">Start with the distinction <span aria-hidden="true">→</span></a>
+      <a class="btn" href="#assignment">Jump to the assignment</a>
+    </div>
+    <p class="hero-meta"><span>13 slide notes</span><span>8 sections</span><span>Week 13</span></p>
+  </div>
+  <aside class="contract-card" aria-label="The academic contract">
+    <p class="kicker">The academic contract</p>
+    <h2>Show the work.</h2>
+    <div class="contract-row"><span>General</span><b>Persuasion &amp; emotion</b></div>
+    <div class="contract-row"><span>Academic</span><b>Contribution &amp; scrutiny</b></div>
+    <p class="contract-note"><b>“Here is my evidence; do you agree?”</b><br>The room reads as a panel of peers.</p>
+  </aside>
+</section>
+
+<!-- TOC -->
+<nav class="toc wrap" aria-label="In this guide">
+  <span>In this guide</span>
+  <a href="#distinction">Distinction</a>
+  <a href="#shifts">Four shifts</a>
+  <a href="#imrad">IMRaD</a>
+  <a href="#moves">Six moves</a>
+  <a href="#defense">Defense</a>
+  <a href="#assignment">Assignment</a>
+  <a href="#deliverables">Deliverables</a>
+  <a href="#review">Review</a>
+</nav>
+
+<!-- 01 DISTINCTION -->
+<section class="section wrap" id="distinction" aria-labelledby="distinction-title">
+  <div class="sec-head">
+    <div class="sec-no" aria-hidden="true">01</div>
+    <div>
+      <p class="kicker">The core distinction</p>
+      <h2 id="distinction-title">Two kinds of <em>talk.</em></h2>
+      <p class="lead">A general presentation asks for belief. An academic presentation asks for scrutiny. The difference shapes the goal, the audience, and the evidence.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <article class="card card--general">
+      <span class="tag">General · The Pitch</span>
+      <h3 style="margin-top:8px">Belief is the target.</h3>
+      <dl class="spec">
+        <div><dt>Goal</dt><dd>Persuade or inspire</dd></div>
+        <div><dt>Audience</dt><dd>Passive listeners</dd></div>
+        <div><dt>Structure</dt><dd>Hook → Conflict → Resolution</dd></div>
+        <div><dt>Standard</dt><dd>The big idea</dd></div>
+      </dl>
+    </article>
+
+    <article class="card card--academic">
+      <span class="tag red">Academic · The Defense</span>
+      <h3 style="margin-top:8px">Scrutiny is the target.</h3>
+      <dl class="spec">
+        <div><dt>Goal</dt><dd>Contribute or validate</dd></div>
+        <div><dt>Audience</dt><dd>Active critics and peers</dd></div>
+        <div><dt>Structure</dt><dd>Context → Method → Data → Implications</dd></div>
+        <div><dt>Standard</dt><dd>Process and validity</dd></div>
+      </dl>
+    </article>
+  </div>
+
+  <div class="callout">
+    <b>The goal shift</b>
+    <p><span class="tag">From</span> “Trust me, this is great.”</p>
+    <p style="margin-top:6px"><span class="tag">To</span> “Here is my evidence; do you agree?”</p>
+  </div>
+</section>
+
+<!-- 02 SHIFTS -->
+<section class="section wrap" id="shifts" aria-labelledby="shifts-title">
+  <div class="sec-head">
+    <div class="sec-no" aria-hidden="true">02</div>
+    <div>
+      <p class="kicker">Four shifts</p>
+      <h2 id="shifts-title">What changes on the <em>academic stage.</em></h2>
+      <p class="lead">Audience, structure, evidence, and standard all move when the talk becomes academic.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <article class="shift-card">
+      <span class="tag">Audience</span>
+      <h3>Passive listeners <em>→</em> active critics</h3>
+      <p>The general audience receives the pitch. The academic audience tests the claim, the method, and the interpretation.</p>
+      <dl class="shift-pair">
+        <div><dt>General</dt><dd>Listen, react, remember</dd></div>
+        <div><dt>Academic</dt><dd>Question, compare, evaluate</dd></div>
+      </dl>
+    </article>
+
+    <article class="shift-card">
+      <span class="tag">Structure</span>
+      <h3>Story <em>→</em> argument</h3>
+      <p>A general talk moves through hook, conflict, and resolution. An academic talk moves through context, method, data, and implications.</p>
+      <dl class="shift-pair">
+        <div><dt>General</dt><dd>Hook → conflict → resolution</dd></div>
+        <div><dt>Academic</dt><dd>Context → method → data → implications</dd></div>
+      </dl>
+    </article>
+
+    <article class="shift-card">
+      <span class="tag">Evidence</span>
+      <h3>Trends <em>→</em> full resolution</h3>
+      <p>A general slide simplifies the trend. An academic slide shows the exact values, error bars, sample sizes, and the comparison that matters.</p>
+      <dl class="shift-pair">
+        <div><dt>General</dt><dd>Simplified arrows and highlights</dd></div>
+        <div><dt>Academic</dt><dd>Exact values, error bars, sample sizes</dd></div>
+      </dl>
+    </article>
+
+    <article class="shift-card">
+      <span class="tag">Standard</span>
+      <h3>Big idea <em>→</em> process &amp; validity</h3>
+      <p>A general talk sells the idea. An academic talk shows how the idea was tested and how far the evidence reaches.</p>
+      <dl class="shift-pair">
+        <div><dt>General</dt><dd>The memorable idea</dd></div>
+        <div><dt>Academic</dt><dd>The method and the limits</dd></div>
+      </dl>
+    </article>
+  </div>
+
+  <div class="note" style="margin-top:16px"><b>Audience</b> The academic room reads as a panel of peers. Give them the materials to evaluate the claim.</div>
+</section>
+
+<!-- 03 IMRAD -->
+<section class="section wrap" id="imrad" aria-labelledby="imrad-title">
+  <div class="sec-head">
+    <div class="sec-no" aria-hidden="true">03</div>
+    <div>
+      <p class="kicker">The IMRaD arc</p>
+      <h2 id="imrad-title">The paper becomes the <em>spine.</em></h2>
+      <p class="lead">The IMRaD paper gives the talk its order. Each move answers a question the audience is already asking.</p>
+    </div>
+  </div>
+
+  <div class="arc-grid">
+    <div>
+      <div class="arc-flow">
+        <article class="arc-step">
+          <span class="arc-letter" aria-hidden="true">I</span>
+          <h3>Introduction</h3>
+          <p>Context · problem · question</p>
+        </article>
+        <article class="arc-step">
+          <span class="arc-letter" aria-hidden="true">M</span>
+          <h3>Methods</h3>
+          <p>Participants · procedure · replicability</p>
+        </article>
+        <article class="arc-step">
+          <span class="arc-letter" aria-hidden="true">R</span>
+          <h3>Results</h3>
+          <p>Data · patterns · exact values</p>
+        </article>
+        <article class="arc-step">
+          <span class="arc-letter" aria-hidden="true">D</span>
+          <h3>Discussion</h3>
+          <p>Meaning · comparison · limits</p>
+        </article>
+      </div>
+      <p class="arc-copy">The arc is a contract: the Introduction promises a question, the Methods show how it was tested, the Results deliver the evidence, and the Discussion says what it means.</p>
+      <p class="note" style="margin-top:14px"><b>Watch</b> <a href="https://www.youtube.com/watch?v=JzTIonqLH8w&amp;t=22s" target="_blank" rel="noopener">IMRaD Format of Research Paper ↗</a> · 9 min · Academic Writing</p>
+    </div>
+
+    <figure class="figure">
+      <img src="assets/web/stage-lg.webp" srcset="assets/web/stage-sm.webp 480w, assets/web/stage-lg.webp 960w" sizes="(max-width: 860px) 90vw, 36vw" width="1000" height="560" alt="Students presenting from the front of a classroom beside a projection screen." loading="lazy" decoding="async">
+      <figcaption>The paper on stage · Week 13</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 04 SIX MOVES -->
+<section class="section wrap" id="moves" aria-labelledby="moves-title">
+  <div class="sec-head">
+    <div class="sec-no" aria-hidden="true">04</div>
+    <div>
+      <p class="kicker">Six moves</p>
+      <h2 id="moves-title">One argument, <em>six moves.</em></h2>
+      <p class="lead">Each move has a job and a check. Together they turn a paper into a talk the room can follow.</p>
+    </div>
+  </div>
+
+  <div class="moves">
+    <article class="move">
+      <div class="move__top"><span class="move__letter" aria-hidden="true">I</span><span class="tag">Slide 07</span></div>
+      <h3>The introduction</h3>
+      <p>Set the context, name the problem, and ask the question.</p>
+      <ul>
+        <li><b>Context:</b> what we already know</li>
+        <li><b>Problem:</b> what is missing or unclear</li>
+        <li><b>Question:</b> what this study asks</li>
+      </ul>
+      <p class="mini-callout"><b>Key task</b> State the research gap clearly.</p>
+    </article>
+
+    <article class="move">
+      <div class="move__top"><span class="move__letter" aria-hidden="true">M</span><span class="tag">Slide 08</span></div>
+      <h3>Methods: show the procedure</h3>
+      <p>Make the study replicable.</p>
+      <ul>
+        <li>Participants or materials</li>
+        <li>Procedure, step by step</li>
+        <li>Controls and assumptions</li>
+      </ul>
+      <p class="mini-callout"><b>Say how</b> Who, what, in what order, with what controls.</p>
+    </article>
+
+    <article class="move">
+      <div class="move__top"><span class="move__letter" aria-hidden="true">R</span><span class="tag">Slide 09</span></div>
+      <h3>Results: report the data</h3>
+      <p>Present the findings and let the evidence speak.</p>
+      <ul>
+        <li>Report the data objectively</li>
+        <li>Use graphs and tables</li>
+        <li>Show exact values and sample sizes</li>
+      </ul>
+      <p class="mini-callout blue"><b>Hold the interpretation</b> Save the meaning for the Discussion.</p>
+    </article>
+
+    <article class="move">
+      <div class="move__top"><span class="move__letter" aria-hidden="true">D</span><span class="tag">Slide 10</span></div>
+      <h3>Discussion: answer ‘so what?’</h3>
+      <p>Interpret the findings and connect them to the question.</p>
+      <ul>
+        <li>Connect back to the research question</li>
+        <li>Compare with previous studies</li>
+        <li>Explain what the pattern means</li>
+      </ul>
+      <p class="mini-callout green"><b>Ask</b> Did the study find what you expected?</p>
+    </article>
+
+    <article class="move">
+      <div class="move__top"><span class="move__letter" aria-hidden="true">L</span><span class="tag">Slide 11</span></div>
+      <h3>Limitations: name the constraint</h3>
+      <p>Credibility grows when the boundary of the evidence is visible.</p>
+      <ul>
+        <li>Sample size and selection</li>
+        <li>Method constraints</li>
+        <li>What you would test next</li>
+      </ul>
+      <p class="mini-callout"><b>Name it early</b> State the constraint before the audience asks.</p>
+    </article>
+
+    <article class="move">
+      <div class="move__top"><span class="move__letter" aria-hidden="true">C</span><span class="tag">Slide 12</span></div>
+      <h3>Conclusion: land the takeaway</h3>
+      <p>Close with the answer and the next question.</p>
+      <ul>
+        <li>Summary of main findings</li>
+        <li>Future directions</li>
+        <li>Final takeaway</li>
+      </ul>
+      <p class="mini-callout green"><b>Close</b> Move from pitch to defense.</p>
+    </article>
+  </div>
+</section>
+
+<!-- 05 DEFENSE -->
+<section class="section wrap" id="defense" aria-labelledby="defense-title">
+  <div class="sec-head">
+    <div class="sec-no" aria-hidden="true">05</div>
+    <div>
+      <p class="kicker">The defense</p>
+      <h2 id="defense-title">Questions are <em>collaboration.</em></h2>
+      <p class="lead">The Q&amp;A is where the audience joins the argument. Treat each question as a way to test the claim together.</p>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <blockquote class="quote">“A defense is a <em>working session</em> with peers.”</blockquote>
+      <ul class="points">
+        <li>Listen to the whole question.</li>
+        <li>Answer the question that was asked.</li>
+        <li>Treat questioners as collaborators.</li>
+        <li>Connect each answer to the evidence.</li>
+        <li>Name what remains open, and how you would test it.</li>
+      </ul>
+      <p class="note" style="margin-top:14px"><b>Week 11</b> covers voice, pacing, and handoffs. <a href="index.html">Open the checklist ↗</a></p>
+    </div>
+    <figure class="figure">
+      <img src="assets/web/qa-lg.webp" srcset="assets/web/qa-sm.webp 480w, assets/web/qa-lg.webp 621w" sizes="(max-width: 860px) 90vw, 34vw" width="621" height="344" alt="Two speakers taking questions from an audience in front of a Q&amp;A slide." loading="lazy" decoding="async">
+      <figcaption>The defense · Questions as collaboration</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 06 ASSIGNMENT -->
+<section class="section wrap" id="assignment" aria-labelledby="assignment-title">
+  <div class="sec-head">
+    <div class="sec-no" aria-hidden="true">06</div>
+    <div>
+      <p class="kicker">The assignment</p>
+      <h2 id="assignment-title">The Claim-and-Evidence <em>Report.</em></h2>
+      <p class="lead">Pick one claim people repeat but rarely examine, then build a short presentation that tests it.</p>
+    </div>
+  </div>
+
+  <ol class="sequence" aria-label="The five-step brief">
+    <li><span>01</span>State the claim</li>
+    <li><span>02</span>Name the counter-claim</li>
+    <li><span>03</span>Present three kinds of evidence</li>
+    <li><span>04</span>Explain why each piece matters</li>
+    <li><span>05</span>Close with what remains open</li>
+  </ol>
+
+  <div class="grid-2 assignment-grid">
+    <article class="card">
+      <span class="tag">Step 01</span>
+      <h3 style="margin-top:8px">Introduce the claim</h3>
+      <p>Set up the test.</p>
+      <ul>
+        <li>Define the claim in one sentence.</li>
+        <li>Explain why anyone should care.</li>
+        <li>Name the uncertainty or conflict around it.</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <span class="tag">Step 02</span>
+      <h3 style="margin-top:8px">Reconstruct the method</h3>
+      <p>Show how the evidence was produced.</p>
+      <ul>
+        <li>What method did each source use?</li>
+        <li>Can that method test the claim?</li>
+        <li>What assumptions does it rely on?</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <span class="tag">Step 03</span>
+      <h3 style="margin-top:8px">Extract the key findings</h3>
+      <p>Quote the result at full resolution.</p>
+      <ul>
+        <li>The central empirical result</li>
+        <li>The actual numbers or patterns</li>
+        <li>The precise statement from the source</li>
+      </ul>
+      <p class="mini-callout blue"><b>Use the result</b> Keep the number and the measure in view.</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">Step 04</span>
+      <h3 style="margin-top:8px">Weigh the evidence</h3>
+      <p>Put the findings in tension.</p>
+      <ul>
+        <li>Which findings support the claim?</li>
+        <li>Which findings challenge it?</li>
+        <li>Where does the evidence conflict?</li>
+        <li>What remains uncertain?</li>
+      </ul>
+      <p class="mini-callout"><b>End with</b> A tentative stance and three questions for future research.</p>
+    </article>
+  </div>
+
+  <div class="note" style="margin-top:16px"><b>Sources</b> Use three source types: an empirical study, expert opinion, and a historical case.</div>
+</section>
+
+<!-- 07 DELIVERABLES -->
+<section class="section wrap" id="deliverables" aria-labelledby="deliverables-title">
+  <div class="sec-head">
+    <div class="sec-no" aria-hidden="true">07</div>
+    <div>
+      <p class="kicker">Deliverables</p>
+      <h2 id="deliverables-title">What you <em>submit.</em></h2>
+      <p class="lead">A precursor to your IMRaD report.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div><p class="stats__n">5–7</p><p class="stats__l">minute presentation</p></div>
+    <div><p class="stats__n">6–8</p><p class="stats__l">slides</p></div>
+    <div><p class="stats__n">1<span>page</span></p><p class="stats__l">structured outline</p></div>
+  </div>
+
+  <div class="outline">
+    <p class="outline__label">With headings</p>
+    <p class="outline__line">Claim <span>–</span> Why It Matters <span>–</span> Methods Used <span>–</span> Key Results <span>–</span> Discussion <span>–</span> Open Questions</p>
+  </div>
+
+  <div class="resource">
+    <a class="qr" href="https://docs.google.com/document/d/1rJGNdnBtWaHSZSNNIegT2MZwpyA9GUlgvv7UnXzPrEw/edit?usp=sharing" target="_blank" rel="noopener" aria-label="Open the sample one-page outline (Google Doc)"><img src="assets/qr-sample.png" width="600" height="600" alt="QR code for the sample one-page outline" loading="lazy" decoding="async"></a>
+    <div class="resource__body">
+      <a class="btn" href="https://docs.google.com/document/d/1rJGNdnBtWaHSZSNNIegT2MZwpyA9GUlgvv7UnXzPrEw/edit?usp=sharing" target="_blank" rel="noopener">See a sample outline <span aria-hidden="true">↗</span></a>
+      <p>Bring the one-page outline to the approval meeting.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 REVIEW -->
+<section class="section wrap" id="review" aria-labelledby="review-title">
+  <div class="sec-head">
+    <div class="sec-no" aria-hidden="true">08</div>
+    <div>
+      <p class="kicker">Peer review</p>
+      <h2 id="review-title">Read each other’s <em>work.</em></h2>
+      <p class="lead">Use the feedback sheet to test the claim, the evidence, and the open questions.</p>
+    </div>
+  </div>
+
+  <div class="resource">
+    <a class="qr" href="https://forms.gle/7KasJXLoem5SFm3B9" target="_blank" rel="noopener" aria-label="Open the presentation feedback form"><img src="assets/qr-feedback.png" width="600" height="600" alt="QR code for the presentation feedback form" loading="lazy" decoding="async"></a>
+    <div class="resource__body">
+      <a class="btn" href="https://forms.gle/7KasJXLoem5SFm3B9" target="_blank" rel="noopener">Open the feedback form <span aria-hidden="true">↗</span></a>
+      <p>forms.gle/7KasJXLoem5SFm3B9</p>
+    </div>
+  </div>
+
+  <div class="grid-3 prompt-grid">
+    <article class="card"><span class="tag">Review 01</span><h3 style="margin-top:8px">Name the claim</h3><p>State the claim in one sentence, as you heard it.</p></article>
+    <article class="card"><span class="tag">Review 02</span><h3 style="margin-top:8px">Name the evidence</h3><p>Identify the strongest piece of evidence and the method behind it.</p></article>
+    <article class="card"><span class="tag">Review 03</span><h3 style="margin-top:8px">Name the open question</h3><p>Ask one question the talk leaves open for future research.</p></article>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span><b>English Presentation Skills</b> · Week 13</span>
+    <span>Academic presentations · 13 slide notes · Dec. 2025</span>
+    <span><a href="index.html">Week 11 checklist</a> · <a href="final-report-guide.html">Week 12 guide</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var printBtn = document.getElementById("printBtn");
+  if (printBtn) printBtn.addEventListener("click", function(){ window.print(); });
+})();
+</script>
+</body>
+</html>
