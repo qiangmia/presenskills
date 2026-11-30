@@ -67,6 +67,17 @@ button{cursor:pointer}
 .top-links{margin-left:auto;display:flex;align-items:center;gap:12px}
 .top-links a{color:#d8d1c3;text-decoration:none;font:700 8.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .top-links a:hover{color:#fff}
+.top-links a[aria-current="page"]{color:var(--amber)}
+.week-menu{display:none;position:relative;margin-left:auto}
+.week-menu summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 9px;border:1px solid #666;font:700 8px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--paper);cursor:pointer;white-space:nowrap}
+.week-menu summary::-webkit-details-marker{display:none}
+.week-menu summary::after{content:"+";color:var(--amber);font-size:12px}
+.week-menu[open] summary::after{content:"−"}
+.week-menu nav{position:absolute;right:0;top:calc(100% + 8px);width:min(82vw,280px);background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:8px 8px 0 rgba(0,0,0,.35);padding:8px;display:grid;gap:2px;z-index:1200}
+.week-menu nav a{display:block;padding:9px 10px;text-decoration:none;font:700 9px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule-2)}
+.week-menu nav a:last-child{border-bottom:0}
+.week-menu nav a[aria-current="page"]{color:var(--red)}
+.week-menu nav a:hover{background:var(--ink);color:var(--paper)}
 .top-links button{border:1px solid #666;background:transparent;color:var(--paper);padding:8px 9px;font:700 8.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .top-links button:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 
@@ -333,15 +344,16 @@ button{cursor:pointer}
   .rules ol{grid-template-columns:1fr}
 }
 @media (max-width:700px){
-  body{padding-top:96px;font-size:16px}
-  .topbar{height:96px;flex-wrap:wrap;align-content:center;gap:6px;padding:7px 12px}
+  body{padding-top:72px;font-size:16px}
+  .topbar{height:72px;flex-wrap:wrap;align-content:center;gap:6px;padding:7px 12px}
   .brand{font-size:9px}
   .brand span{display:none}
-  .top-tag{font-size:7px;padding:4px 6px}
-  .top-links{margin-left:auto;gap:8px}
+  .top-tag{display:none}
+  .top-links{margin-left:0;gap:6px}
   .top-links a{display:none}
   .top-links button{font-size:8px;padding:7px 8px}
-  html{scroll-padding-top:106px}
+  .week-menu{display:block;margin-left:auto}
+  html{scroll-padding-top:82px}
   .wrap{width:min(calc(100% - 28px),1180px)}
   .hero{padding-top:28px}
   .hero h1{font-size:clamp(38px,12vw,56px)}
@@ -450,9 +462,22 @@ button{cursor:pointer}
 <header class="topbar">
   <a class="brand" href="#top"><i aria-hidden="true"></i>Final report<span> / guide</span></a>
   <span class="top-tag">Group presentation</span>
-  <nav class="top-links" aria-label="Guide links">
-    <a href="index.html">Week 11 checklist ↗</a>
-    <a href="live.html">Live room ↗</a>
+  <details class="week-menu">
+    <summary>Weeks</summary>
+    <nav aria-label="Course pages">
+      <a href="index.html">Home</a>
+      <a href="week11.html">Week 11</a>
+      <a href="final-report-guide.html" aria-current="page">Week 12</a>
+      <a href="delivering-academic-presentation.html">Week 13</a>
+      <a href="live.html">Live room</a>
+    </nav>
+  </details>
+  <nav class="top-links" aria-label="Course pages">
+    <a href="index.html">Home</a>
+    <a href="week11.html">Week 11</a>
+    <a href="final-report-guide.html" aria-current="page">Week 12</a>
+    <a href="delivering-academic-presentation.html">Week 13</a>
+    <a href="live.html">Live room</a>
     <button type="button" id="printBtn">Print guide</button>
   </nav>
 </header>
@@ -931,7 +956,7 @@ button{cursor:pointer}
     <div class="card">
       <h3>Use the instruments</h3>
       <p>Run the rehearsal with the Week 11 checklist. Open the live room for a peer audience and watch the domain averages. The goal is one clear target for the next run.</p>
-      <p style="margin-top:8px"><a href="index.html"><b>Open the checklist →</b></a></p>
+      <p style="margin-top:8px"><a href="week11.html"><b>Open the checklist →</b></a></p>
       <p><a href="live.html"><b>Open the live room →</b></a></p>
     </div>
   </div>
@@ -1133,7 +1158,7 @@ button{cursor:pointer}
 <footer class="footer">
   <div class="wrap">
     <span><b>English Presentation Skills</b> · Final report guide</span>
-    <span><a href="index.html">Week 11 checklist</a> · <a href="live.html">Live room</a></span>
+    <span><a href="week11.html">Week 11 checklist</a> · <a href="live.html">Live room</a></span>
   </div>
 </footer>
 
@@ -1175,5 +1200,6 @@ button{cursor:pointer}
   });
 })();
 </script>
+<script src="nav.js"></script>
 </body>
 </html>

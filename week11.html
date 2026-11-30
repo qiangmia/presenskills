@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery &amp; Deck-Sync — Weeks 11–12 Diagnostic Checklist</title>
+<meta name="description" content="A responsive, dual-purpose rehearsal checklist and live audience audit for presentation delivery: audibility, pacing, eye contact, visual design, narrative arc, presence, and Q&amp;A.">
+<link rel="canonical" href="https://qiangmia.github.io/presenskills/week11.html">
+<meta name="theme-color" content="#15171a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Delivery &amp; Deck-Sync — Diagnostic Checklist">
+<meta property="og:description" content="Eighteen observable criteria for presentation delivery. Rehearse it, audit it, then choose one target for the next take.">
+<meta property="og:url" content="https://qiangmia.github.io/presenskills/week11.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315171a'/%3E%3Crect x='7' y='8' width='18' height='3' fill='%23d9a22e'/%3E%3Crect x='7' y='15' width='12' height='2' fill='%23f3efe5'/%3E%3Crect x='7' y='21' width='18' height='2' fill='%23b23a2c'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   DELIVERY & DECK-SYNC — Weeks 11–12
+   A responsive reconstruction of the 18-criterion diagnostic checklist.
+   ========================================================================== */
+
+:root{
+  --paper:#f3efe5;
+  --paper-2:#e9e2d4;
+  --white:#fffdf7;
+  --ink:#15171a;
+  --ink-2:#36342f;
+  --muted:#645f55;
+  --faint:#675f54;
+  --rule:#d5cebf;
+  --rule-2:#e4ded1;
+  --red:#b23a2c;
+  --red-deep:#8e2b21;
+  --amber:#d9a22e;
+  --amber-soft:#f3dfb8;
+  --green:#3f7a4f;
+  --green-soft:#e6efe4;
+  --blue:#2f5f8f;
+  --blue-soft:#e7eef5;
+  --rose:#a54537;
+  --rose-soft:#f3e6e2;
+  --stage:#15171a;
+  --stage-2:#1e2126;
+  --display:"Arial Black","Helvetica Neue",Impact,"Segoe UI",sans-serif;
+  --sans:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"Consolas","SF Mono","Cascadia Mono",monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{
+  margin:0;padding-top:64px;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:17.5px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:var(--amber);color:var(--ink)}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:0;z-index:3000;background:var(--amber);color:var(--ink);padding:10px 14px;font:700 12px var(--mono)}
+.skip:focus{left:12px;top:12px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;height:64px;
+  display:flex;align-items:center;gap:16px;padding:0 clamp(14px,2.6vw,28px);
+  background:var(--ink);color:var(--paper);border-bottom:1px solid #34373d;
+}
+.brand{
+  display:flex;align-items:center;gap:8px;flex:none;text-decoration:none;
+  font:700 10.5px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;
+}
+.brand i{width:9px;height:9px;background:var(--red);display:block;flex:none}
+.brand span{color:#a8a294;font-weight:400}
+.mode-switch{display:flex;gap:2px;padding:3px;border:1px solid #45484f;flex:none}
+.mode-btn{
+  border:0;background:transparent;color:#c9c3b6;padding:8px 11px;
+  font:700 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+}
+.mode-btn:hover{color:#fff}
+.mode-btn.is-active{background:var(--amber);color:var(--ink)}
+.progress{display:flex;align-items:center;gap:9px;margin-left:auto;min-width:0}
+.progress-label{
+  font:700 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  color:#d8d1c3;white-space:nowrap;
+}
+.progress-track{display:block;width:110px;height:4px;background:#3b3e44;overflow:hidden}
+.progress-track i{display:block;height:100%;width:0;background:var(--amber);transition:width .25s ease}
+.print-btn{
+  border:1px solid #666;background:transparent;color:var(--paper);
+  padding:9px 10px;font:700 9px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  white-space:nowrap;flex:none;
+}
+.print-btn:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.site-nav{display:flex;align-items:center;gap:11px;flex:none;margin-left:2px;padding-left:14px;border-left:1px solid #45484f}
+.site-nav a{color:#c9c3b6;text-decoration:none;font:700 8.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;padding:6px 0;border-bottom:2px solid transparent}
+.site-nav a:hover{color:#fff}
+.site-nav a[aria-current="page"]{color:var(--amber);border-bottom-color:var(--amber)}
+.week-menu{display:none;position:relative;flex:none;margin-left:0}
+.week-menu summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 9px;border:1px solid #666;font:700 8px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--paper);cursor:pointer;white-space:nowrap}
+.week-menu summary::-webkit-details-marker{display:none}
+.week-menu summary::after{content:"+";color:var(--amber);font-size:12px}
+.week-menu[open] summary::after{content:"−"}
+.week-menu nav{position:absolute;left:0;top:calc(100% + 8px);width:min(70vw,260px);background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:8px 8px 0 rgba(0,0,0,.35);padding:8px;display:grid;gap:2px;z-index:1200}
+.week-menu nav a{display:block;padding:9px 10px;text-decoration:none;font:700 9px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule-2)}
+.week-menu nav a:last-child{border-bottom:0}
+.week-menu nav a[aria-current="page"]{color:var(--red)}
+.week-menu nav a:hover{background:var(--ink);color:var(--paper)}
+
+/* ---------- shared ---------- */
+.wrap{width:min(calc(100% - 40px),1180px);margin:0 auto}
+.kicker{font:700 10px/1.4 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--red)}
+.lead{font-size:18px;line-height:1.55;color:var(--ink-2);max-width:66ch}
+.small{font-size:13.5px;line-height:1.55;color:var(--muted);max-width:66ch}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--ink);background:transparent;color:var(--ink);
+  padding:11px 14px;font:700 10px/1 var(--mono);letter-spacing:.08em;
+  text-transform:uppercase;text-decoration:none;
+}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--red);border-color:var(--red);color:#fff}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.btn.amber:hover{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:wait}
+
+/* ---------- hero ---------- */
+.hero{
+  padding:clamp(34px,4.6vw,58px) 0 clamp(26px,3.4vw,42px);
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr);
+  gap:clamp(28px,4vw,56px);align-items:start;
+}
+.hero-side{padding-top:38px}
+.hero h1{
+  margin-top:14px;font-family:var(--display);font-size:clamp(44px,5.6vw,74px);
+  line-height:.9;letter-spacing:-.055em;text-transform:uppercase;max-width:12ch;
+}
+.hero h1 .amp{color:var(--red)}
+.hero h1 .line2{white-space:nowrap}
+.hero h1 em{font-style:normal}
+.hero .dek{margin-top:0;font-size:clamp(18px,1.8vw,21px);line-height:1.45;color:var(--ink-2);max-width:36ch;font-weight:600}
+.hero .intro{margin-top:14px;font-size:15.5px;line-height:1.62;color:var(--muted);max-width:55ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:22px;padding-top:12px;border-top:1px solid var(--rule);font:600 9px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+
+/* ---------- session ---------- */
+.session{padding:0 0 clamp(30px,4vw,48px)}
+.session-panel{background:var(--white);border:1px solid var(--rule);padding:24px 24px 20px;box-shadow:0 12px 32px rgba(21,23,26,.06)}
+.session-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;border-bottom:1px solid var(--rule-2);padding-bottom:18px}
+.session-top h2{margin-top:4px;font-family:var(--display);font-size:clamp(28px,3.2vw,38px);line-height:.96;letter-spacing:-.04em;text-transform:uppercase;max-width:18ch}
+.session-top p{margin-top:7px;font-size:14px;line-height:1.5;color:var(--muted);max-width:58ch}
+.dashboard{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.metric{min-width:112px;padding:10px 12px;border:1px solid var(--rule);background:var(--paper)}
+.metric-label{display:block;font:700 8px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.metric-value{display:block;margin-top:3px;font:800 20px/1 var(--display);letter-spacing:-.03em;color:var(--ink)}
+.metric-value.red{color:var(--red)}
+.metric-small{display:block;margin-top:2px;font:600 8px/1.4 var(--mono);color:var(--muted)}
+.metric-bar{display:block;width:100%;height:3px;background:var(--rule);margin-top:7px;overflow:hidden}
+.metric-bar i{display:block;width:0;height:100%;background:var(--green);transition:width .25s}
+.metric .timer-row{display:flex;align-items:center;gap:5px;margin-top:5px}
+.metric .timer-row button{border:1px solid var(--ink);background:transparent;padding:4px 6px;font:700 8px/1 var(--mono);text-transform:uppercase}
+.metric .timer-row button:hover{background:var(--ink);color:var(--paper)}
+.session-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.field label{display:block;font:700 8px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);padding:8px 9px;font:13.5px/1.4 var(--sans)}
+.field input::placeholder{color:#9a9284}
+.field input:focus,.field select:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+
+.live-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule-2)}
+.live-strip>div{min-width:0}
+.live-kicker{display:flex;align-items:center;gap:6px;font:700 8px/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--green)}
+.live-kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.live-strip b{display:block;margin-top:3px;font-family:var(--display);font-size:16px;line-height:1.1;letter-spacing:-.01em;text-transform:uppercase}
+.live-strip span{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--muted);max-width:62ch}
+.live-strip .btn{flex:none}
+.preflight{margin-top:14px;padding-top:10px;border-top:1px dashed var(--rule);font:600 9px/1.55 var(--mono);letter-spacing:.03em;color:var(--muted)}
+.preflight b{color:var(--ink);text-transform:uppercase}
+
+/* ---------- how strip ---------- */
+.how-strip{background:var(--paper-2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:22px 0}
+.how-strip .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.how-item{border-top:2px solid var(--red);padding-top:9px}
+.how-item b{display:block;font:800 10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.how-item span{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--muted);max-width:40ch}
+
+/* ---------- checklist ---------- */
+.checklist{padding:clamp(42px,5vw,64px) 0 30px}
+.sec-head{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;align-items:start;border-bottom:1px solid var(--rule);padding-bottom:20px}
+.sec-no{font-family:var(--display);font-size:46px;line-height:.8;letter-spacing:-.04em;color:var(--red)}
+.sec-head h2{margin-top:5px;font-family:var(--display);font-size:clamp(34px,4.2vw,46px);line-height:.96;letter-spacing:-.045em;text-transform:uppercase;max-width:16ch}
+.sec-head .lead{margin-top:12px;max-width:64ch}
+.level-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.level-switch{display:flex;gap:2px;padding:2px;border:1px solid var(--rule);background:var(--paper-2)}
+.level-btn{border:0;background:transparent;color:var(--muted);padding:7px 9px;font:700 8.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.level-btn.is-active{background:var(--ink);color:var(--paper)}
+.level-hint{font:600 8.5px/1.4 var(--mono);letter-spacing:.05em;color:var(--muted)}
+.mode-note{display:flex;align-items:center;gap:8px;margin-top:9px;font:600 10px/1.4 var(--mono);color:var(--muted)}
+.mode-note i{display:block;width:7px;height:7px;background:var(--amber);flex:none}
+.mode-note b{color:var(--ink)}
+.scale-note{margin-top:6px;font:600 8.5px/1.6 var(--mono);letter-spacing:.03em;color:var(--muted)}
+.scale-note b{color:var(--ink)}
+body.mode-rehearsal .scale-note{display:none}
+
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:18px}
+.filterbar .flabel{font:700 8.5px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:3px}
+.filter-btn{border:1px solid var(--rule);background:var(--white);color:var(--ink-2);padding:7px 9px;font:700 8.5px/1.4 var(--mono);letter-spacing:.03em;text-transform:uppercase}
+.filter-btn:hover{border-color:var(--ink)}
+.filter-btn.is-active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.clips{margin-top:12px;border:1px solid var(--rule);background:var(--white)}
+.clips summary{cursor:pointer;padding:10px 12px;font:700 9px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.clips summary::marker{color:var(--red)}
+.clips-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 16px}
+.clip{border-left:2px solid var(--amber);padding-left:9px}
+.clip b{display:block;font-size:12px;line-height:1.4}
+.clip span{display:block;margin-top:2px;font:600 9px/1.4 var(--mono);color:var(--muted)}
+.clip p{margin:4px 0 0;font:400 9.5px/1.55 var(--mono);color:var(--ink-2)}
+.clip p code{font:600 9px/1.4 var(--mono);color:var(--red);background:transparent;padding:0}
+.clip-wide{grid-column:1/-1;border-left-color:var(--blue)}
+.clip a{display:inline-block;margin-top:4px;font:700 9px/1.4 var(--mono);text-decoration:none;border-bottom:1px solid var(--ink)}
+
+.domain{margin-top:24px;border:1px solid var(--ink);background:var(--paper);break-inside:avoid}
+.domain-head{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--ink);color:var(--paper);padding:14px 16px}
+.domain-no{display:grid;place-items:center;width:32px;height:26px;background:var(--red);color:#fff;font:700 8px/1 var(--mono);letter-spacing:.08em}
+.domain-head h3{font-family:var(--display);font-size:17px;line-height:1.05;letter-spacing:-.02em;text-transform:uppercase}
+.domain-head p{margin-top:3px;font-size:10px;line-height:1.4;color:#bdb6a8}
+.domain-count{font:700 9px/1.4 var(--mono);color:var(--amber);white-space:nowrap;padding-top:2px}
+.domain-items{padding:0 16px}
+.arc-strip{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 16px 0;padding:7px 9px;background:var(--amber-soft);border-left:3px solid var(--amber);font:700 8px/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase}
+.arc-strip b{margin-right:4px;color:var(--red)}
+.arc-strip span{color:var(--ink)}
+.arc-strip i{font-style:normal;color:var(--red)}
+.criterion{display:grid;grid-template-columns:minmax(0,1fr) 154px 318px;gap:16px;align-items:start;padding:15px 0;border-bottom:1px solid var(--rule-2)}
+.domain-items .criterion:last-child{border-bottom:0}
+body.mode-rehearsal .criterion{grid-template-columns:minmax(0,1fr) 170px}
+body.mode-audience .criterion{grid-template-columns:minmax(0,1fr) 330px}
+.crit-copy{min-width:0}
+.crit-top{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.crit-num{font:800 9px/1 var(--mono);letter-spacing:.06em;color:var(--red)}
+.crit-top h4{font-size:15.5px;line-height:1.25;font-weight:700}
+.core-badge{display:inline-block;padding:2px 5px;border:1px solid var(--amber);background:var(--amber-soft);color:#5c4615;font:700 7.5px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.crit-copy>p{margin-top:4px;font-size:14px;line-height:1.5;color:var(--ink-2);max-width:68ch}
+.drill{margin-top:5px;padding:5px 7px;border-left:2px solid var(--blue);background:var(--blue-soft);font-size:12px;line-height:1.45;color:#2d4258}
+.drill b{font:700 8px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:3px}
+.crit-cell{min-width:0}
+.rehearsal-cell{padding-top:1px}
+.cell-label{display:block;font:700 8px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.check{display:flex;align-items:center;gap:7px;font:700 9px/1.35 var(--mono);letter-spacing:.03em;color:var(--ink-2);cursor:pointer}
+.check input{appearance:none;width:18px;height:18px;border:1.5px solid var(--ink);background:transparent;display:grid;place-content:center;flex:none;margin:0}
+.check input::before{content:"";width:10px;height:10px;transform:scale(0);background:var(--green)}
+.check input:checked::before{transform:scale(1)}
+.check input:checked+span{color:var(--ink)}
+.audience-cell{display:none}
+body.mode-audience .rehearsal-cell{display:none}
+body.mode-audience .audience-cell{display:block}
+body.mode-rehearsal .audience-cell{display:none}
+body.mode-rehearsal .criterion{grid-template-columns:minmax(0,1fr) 180px}
+.audience-cell{display:none}
+body.mode-dual .audience-cell{display:block}
+body.mode-dual .rehearsal-cell{display:block}
+.rating-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.rating-group{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;flex:1;margin-left:8px}
+.rate-btn{border:1px solid var(--rule);background:var(--white);color:var(--muted);padding:4px 0;font:800 9px/1.2 var(--display);letter-spacing:.02em;text-align:center;min-width:0}
+.rate-btn:hover{border-color:var(--ink);color:var(--ink)}
+.rate-btn[aria-pressed="true"][data-score="1"]{background:#a54537;border-color:#a54537;color:#fff}
+.rate-btn[aria-pressed="true"][data-score="2"]{background:#c46a3a;border-color:#c46a3a;color:#fff}
+.rate-btn[aria-pressed="true"][data-score="3"]{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.rate-btn[aria-pressed="true"][data-score="4"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.rate-btn[aria-pressed="true"][data-score="5"]{background:var(--green);border-color:var(--green);color:#fff}
+.note{width:100%;border:1px solid var(--rule);background:var(--white);padding:7px 8px;font:12px/1.4 var(--sans);color:var(--ink)}
+.note::placeholder{color:#958d7f}
+.note:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+.print-note,.print-rating,.print-synth,.print-plan,.print-overview,.print-log{display:none}
+
+/* ---------- synthesis ---------- */
+.synthesis{padding:clamp(38px,5vw,58px) 0}
+.synth-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:16px}
+.synth-head h2{font-family:var(--display);font-size:clamp(30px,3.6vw,42px);line-height:.96;letter-spacing:-.04em;text-transform:uppercase;max-width:20ch}
+.synth-head p{margin-top:6px;font-size:13.5px;color:var(--muted)}
+.synth-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+.synth-card{border:1px solid var(--rule);background:var(--white);padding:16px}
+.synth-card.glow{border-top:3px solid var(--green)}
+.synth-card.grow{border-top:3px solid var(--amber)}
+.synth-card label{display:block;font:700 9px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.synth-card .q{margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted);min-height:2.9em}
+.synth-card textarea{width:100%;min-height:84px;margin-top:8px;border:1px solid var(--rule);background:var(--paper);padding:8px;font:13px/1.5 var(--sans);resize:vertical}
+.synth-card textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+.synth-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.copy-status{font:600 9px/1.4 var(--mono);color:var(--muted);min-height:1.4em}
+
+/* ---------- footer ---------- */
+.footer{background:var(--ink);color:#b8b1a4;padding:24px 0 28px;font:400 10px/1.6 var(--mono)}
+.footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+.footer b{color:var(--paper)}
+.footer a{color:var(--paper);text-decoration:none;border-bottom:1px solid #5c584f}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .session-top{grid-template-columns:1fr}
+  .dashboard{justify-content:flex-start}
+  .session-fields{grid-template-columns:1fr 1fr}
+  .how-strip .wrap{grid-template-columns:1fr}
+  .criterion{grid-template-columns:minmax(0,1fr) 140px 285px;gap:12px}
+  body.mode-audience .criterion{grid-template-columns:minmax(0,1fr) 300px}
+}
+@media (max-width:1100px){
+  .site-nav{display:none}
+  .week-menu{display:block;margin-left:2px}
+  .progress-track{display:none}
+}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:18px}
+  .hero-side{padding-top:0}
+}
+@media (max-width:760px){
+  body{padding-top:130px}
+  .topbar{height:auto;min-height:130px;flex-wrap:wrap;align-content:center;gap:5px 9px;padding:7px 13px}
+  .brand{order:1;font-size:9.5px;letter-spacing:.08em}
+  .brand span{display:none}
+  .week-menu{order:2;margin-left:auto}
+  .print-btn{order:3;margin-left:0;font-size:8.5px;padding:8px 9px}
+  .mode-switch{order:4;flex:1 0 100%;min-width:0}
+  .mode-btn{flex:1;padding:9px 6px;font-size:8px}
+  .progress{order:5;width:100%;margin-left:0;gap:7px}
+  .progress-track{flex:1;width:auto;display:block}
+  html{scroll-padding-top:140px}
+  .wrap{width:min(calc(100% - 30px),1180px)}
+  .hero{padding-top:30px}
+  .hero h1{font-size:clamp(38px,11.5vw,58px)}
+  .hero .dek{font-size:18px}
+  .session-panel{padding:18px 16px 16px}
+  .session-top h2{font-size:30px}
+  .dashboard{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .metric{min-width:0}
+  .metric:last-child{grid-column:1/-1}
+  .session-fields{grid-template-columns:1fr}
+  .live-strip{display:block}
+  .live-strip .btn{width:100%;margin-top:10px}
+  .how-strip{padding:18px 0}
+  .sec-head{grid-template-columns:1fr;gap:5px}
+  .sec-no{font-size:34px}
+  .sec-head h2{font-size:clamp(30px,8.5vw,38px)}
+  .level-row{align-items:flex-start}
+  .filterbar{gap:4px}
+  .filter-btn{font-size:8px;padding:6px 6px}
+  .clips-grid{grid-template-columns:1fr}
+  .domain{margin-top:18px}
+  .domain-head{grid-template-columns:32px 1fr;gap:8px;padding:12px}
+  .domain-no{width:26px;height:22px}
+  .domain-head h3{font-size:15px}
+  .domain-count{grid-column:2;padding-top:0}
+  .domain-items{padding:0 12px}
+  .criterion,body.mode-audience .criterion,body.mode-rehearsal .criterion{grid-template-columns:1fr;gap:9px;padding:13px 0}
+  .crit-cell{width:100%}
+  .rate-btn{padding:8px 0;font-size:11px;min-height:38px}
+  .rating-row{display:block}
+  .rating-group{grid-template-columns:repeat(5,1fr);width:100%;margin-top:2px;margin-left:0}
+  .check{min-height:40px}
+  .check input{width:20px;height:20px}
+  .note{min-height:44px}
+  .synth-grid{grid-template-columns:1fr}
+  .synth-head h2{font-size:32px}
+}
+@media (max-width:430px){
+  .hero h1{font-size:clamp(34px,11vw,46px)}
+  .dashboard{grid-template-columns:1fr}
+  .metric:last-child{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .progress-track i,.metric-bar i{transition:none}
+}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:13mm 13mm 12mm}
+  html,body{background:#fff;padding:0}
+  body{font-size:9pt;line-height:1.4;color:#111}
+  .topbar,.hero-actions,.how-strip,.filterbar,.clips,.footer,.print-btn,.rate-btn,.synth-actions,.copy-status,.skip,.mode-switch,.progress,.mode-note,.live-strip{display:none!important}
+  .wrap{width:auto;max-width:none;margin:0}
+  .hero{display:block;padding:0 0 5mm;border-bottom:1.5pt solid #111}
+  .hero-side{padding-top:0}
+  .hero h1{font-size:34pt;line-height:.9;margin-top:3mm;max-width:none}
+  .hero .dek{font-size:12pt;max-width:38ch;margin-top:2mm}
+  .hero .intro{font-size:8.5pt;max-width:72ch;margin-top:2mm}
+  .hero-meta{font-size:6.8pt;margin-top:2mm;padding-top:1.5mm;gap:3mm 6mm}
+  .kicker{font-size:6.8pt}
+  .session{padding:0 0 4mm}
+  .session-panel{border:1pt solid #111;padding:3mm 4mm;box-shadow:none}
+  .session-top{display:block;border-bottom:.5pt solid #999;padding-bottom:2mm}
+  .session-top h2{font-size:16pt}
+  .session-top p{font-size:8pt}
+  .dashboard{display:flex;gap:2mm;justify-content:flex-start;margin-top:2mm}
+  .metric{min-width:28mm;padding:1.5mm 2mm;border:.5pt solid #999;background:#fff}
+  .metric-label{font-size:6pt}
+  .metric-value{font-size:12pt}
+  .metric-small{font-size:6pt}
+  .metric .timer-row{display:none}
+  .session-fields{grid-template-columns:repeat(3,1fr);gap:2mm;margin-top:2mm}
+  .field label{font-size:6pt}
+  .field input,.field select{font-size:8pt;border:0;border-bottom:.4pt solid #999;padding:1mm 0;background:#fff}
+  #checklist{break-before:auto}
+  .checklist{padding:0}
+  .print-overview{display:block;margin-top:6mm;padding-top:3mm;border-top:1pt solid #111}
+  .print-overview h3{font-size:10pt;margin:0 0 2mm}
+  .po-grid{display:grid;grid-template-columns:1fr 1fr;gap:1mm 8mm}
+  .po-grid p{font-size:8pt;line-height:1.5;margin:0}
+  .po-grid b{font-family:var(--mono);color:var(--red);margin-right:2mm}
+  .po-note{font-size:7.5pt;line-height:1.5;color:#444;margin-top:2mm}
+  .sec-head{grid-template-columns:10mm 1fr;gap:2mm;padding-bottom:2mm;margin-bottom:2mm}
+  .sec-no{font-size:24pt}
+  .sec-head h2{font-size:18pt;max-width:24ch}
+  .sec-head .lead{font-size:8pt;margin-top:2mm}
+  .level-row{display:none}
+  .mode-note{font-size:7pt;margin-top:1mm}
+  .scale-note{display:block!important;font-size:6.5pt;margin-top:1mm}
+  .domain{margin-top:3mm;border:1pt solid #111;break-inside:auto}
+  .domain[data-domain="narrative"]{break-before:page}
+  .domain-head{background:#fff;color:#111;border-bottom:1pt solid #111;padding:1.2mm 2mm;grid-template-columns:7mm 1fr 18mm;gap:2mm;break-after:avoid}
+  .domain-no{width:6mm;height:5mm;background:#111;color:#fff;font-size:6pt}
+  .domain-head h3{font-size:10pt}
+  .domain-head p{font-size:7pt;color:#333}
+  .domain-count{font-size:7pt;color:#111}
+  .domain-items{padding:0 2mm}
+  .arc-strip{margin:.8mm 2mm 0;padding:.8mm 2mm;background:#fff;border-left:1pt solid #111;font-size:5.6pt;gap:2mm}
+  .preflight{display:block;font-size:6.5pt;margin-top:1mm;padding-top:1mm;border-top:.5pt solid #999}
+  .criterion,body.mode-audience .criterion,body.mode-rehearsal .criterion{grid-template-columns:minmax(0,1fr) 26mm 49mm;gap:2mm;padding:1.4mm 0;break-inside:avoid}
+  .crit-num{font-size:6pt}
+  .crit-top h4{font-size:9pt}
+  .core-badge{font-size:5.5pt;padding:0 1mm}
+  .crit-copy>p{font-size:7.2pt;line-height:1.3;margin-top:.8mm}
+  .drill{font-size:6.2pt;padding:.8mm;margin-top:.8mm}
+  .crit-cell{display:block!important}
+  .rehearsal-cell,.audience-cell{display:block!important}
+  .cell-label{font-size:5.5pt;margin-bottom:1mm}
+  .check{font-size:6.5pt;gap:1mm;white-space:nowrap}
+  .check input{appearance:auto;width:10px;height:10px;border:.5pt solid #111;accent-color:#111}
+  .check input::before{display:none}
+  .rating-row{display:block}
+  .rating-group{display:none}
+  .print-rating{display:block;min-height:3.5mm;border-bottom:.3pt solid #999;font:6pt/1.3 var(--mono);color:#333;padding-top:.5mm}
+  .note{display:none}
+  .print-note{display:block;min-height:5mm;border-bottom:.3pt solid #999;font:6pt/1.3 var(--mono);color:#333;white-space:pre-wrap}
+  .synthesis{padding:0;break-before:page;break-inside:avoid}
+  .synth-head{padding-top:2mm}
+  .synth-head h2{font-size:16pt}
+  .synth-grid{grid-template-columns:repeat(2,1fr);gap:2mm;margin-top:2mm}
+  .synth-card{padding:2mm;border:.5pt solid #999}
+  .synth-card label{font-size:6.5pt}
+  .synth-card .q{display:none}
+  .synth-card textarea{display:none}
+  .print-plan{display:block;margin-top:5mm;border-top:1pt solid #111;padding-top:3mm;break-inside:avoid}
+  .print-plan b{display:block;font:700 8pt/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2mm}
+  .print-plan p{font-size:8pt;line-height:1.8;margin:1mm 0;color:#333}
+  .print-plan p span{display:inline-block;min-width:75%;border-bottom:.3pt solid #999}
+  .print-log{display:block;margin-top:6mm;border-top:1pt solid #111;padding-top:3mm;break-inside:avoid}
+  .print-log>b{display:block;font:700 8pt/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2mm}
+  .print-log table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .print-log th{font:700 6.5pt/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#333;text-align:left;border-bottom:.6pt solid #111;padding:1mm 1mm 1mm 0}
+  .print-log td{border-bottom:.3pt solid #999;height:9mm}
+  .print-log th:nth-child(1),.print-log td:nth-child(1){width:15%}
+  .print-log th:nth-child(2),.print-log td:nth-child(2){width:8%}
+  .print-log th:nth-child(3),.print-log td:nth-child(3){width:12%}
+  .print-log th:nth-child(4),.print-log td:nth-child(4){width:12%}
+  .print-log th:nth-child(5),.print-log td:nth-child(5){width:10%}
+  .print-log .print-sign{margin:4mm 0 0;font-size:8pt;color:#333}
+  .print-log .print-sign span{display:inline-block;min-width:55mm;border-bottom:.3pt solid #999}
+  .synth-card .print-synth{display:block;min-height:12mm;border-bottom:.3pt solid #999;font:6.5pt/1.3 var(--mono);white-space:pre-wrap}
+}
+</style>
+</head>
+<body class="mode-dual level-full">
+<a class="skip" href="#checklist">Skip to the checklist</a>
+
+<header class="topbar">
+  <a class="brand" href="#top"><i aria-hidden="true"></i>Delivery<span> / Deck-Sync</span></a>
+  <nav class="site-nav" aria-label="Course pages">
+    <a href="index.html">Home</a>
+    <a href="week11.html" aria-current="page">Week 11</a>
+    <a href="final-report-guide.html">Week 12</a>
+    <a href="delivering-academic-presentation.html">Week 13</a>
+    <a href="live.html">Live room</a>
+  </nav>
+  <details class="week-menu">
+    <summary>Weeks</summary>
+    <nav aria-label="Course pages">
+      <a href="index.html">Home</a>
+      <a href="week11.html" aria-current="page">Week 11</a>
+      <a href="final-report-guide.html">Week 12</a>
+      <a href="delivering-academic-presentation.html">Week 13</a>
+      <a href="live.html">Live room</a>
+    </nav>
+  </details>
+  <div class="mode-switch" role="group" aria-label="Checklist view">
+    <button class="mode-btn is-active" type="button" data-mode="dual" aria-pressed="true">Dual</button>
+    <button class="mode-btn" type="button" data-mode="rehearsal" aria-pressed="false">Rehearse</button>
+    <button class="mode-btn" type="button" data-mode="audience" aria-pressed="false">Audience</button>
+  </div>
+  <div class="progress">
+    <span class="progress-label" id="progressLabel" aria-live="polite">0 / 18 checked</span>
+    <span class="progress-track" aria-hidden="true"><i id="progressBar"></i></span>
+  </div>
+  <button class="print-btn" type="button" onclick="window.print()">Print / PDF</button>
+</header>
+
+<main id="top">
+
+<!-- ============================================================ HERO -->
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="hero-lead">
+    <p class="kicker">Weeks 11–12 · Delivery &amp; Presence</p>
+    <h1 id="hero-title">Delivery<br><span class="line2"><span class="amp">&amp;</span> <em>deck-sync.</em></span></h1>
+  </div>
+  <div class="hero-side">
+    <p class="dek">A rehearsal checklist for the speaker. A live audit for the audience.</p>
+    <p class="intro">Eighteen observable criteria across five domains. Tick what you can do, or hand the page to a listener and let them rate what they see. Then choose one target for the next take.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#checklist">Start the checklist <span aria-hidden="true">→</span></a>
+      <a class="btn" href="#synthesis">Jump to synthesis</a>
+      <a class="btn" href="final-report-guide.html">Final report guide <span aria-hidden="true">↗</span></a>
+      <a class="btn" href="delivering-academic-presentation.html">Week 13 guide <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="hero-meta"><span>18 checks</span><span>13 Core</span><span>5 domains</span><span>Saved locally</span></p>
+  </div>
+</section>
+
+<!-- ============================================================ SESSION -->
+<section class="session wrap" aria-labelledby="session-title">
+  <div class="session-panel">
+    <div class="session-top">
+      <div>
+        <p class="kicker">Session setup</p>
+        <h2 id="session-title">Name the run.</h2>
+        <p>Fill this in before rehearsal or peer observation. The dashboard updates as you check and rate the criteria.</p>
+      </div>
+      <div class="dashboard" aria-label="Live dashboard">
+        <div class="metric">
+          <span class="metric-label">Rehearsal ready</span>
+          <span class="metric-value"><span id="rehearsalCount">0</span>/<span id="rehearsalTotal">18</span></span>
+          <span class="metric-bar"><i id="rehearsalBar"></i></span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Audit score</span>
+          <span class="metric-value red" id="auditScore">—</span>
+          <span class="metric-small" id="auditLabel">Not rated yet</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Speech timer</span>
+          <span class="metric-value" id="speechTimer">00:00</span>
+          <span class="timer-row"><button type="button" id="timerBtn">Start</button><button type="button" id="timerReset">Reset</button></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-fields">
+      <div class="field"><label for="metaPresenter">Presenter</label><input id="metaPresenter" data-meta="presenter" type="text" placeholder="Speaker's name" autocomplete="off"></div>
+      <div class="field"><label for="metaObserver">Observer</label><input id="metaObserver" data-meta="observer" type="text" placeholder="Self or peer reviewer" autocomplete="off"></div>
+      <div class="field"><label for="metaTopic">Topic</label><input id="metaTopic" data-meta="topic" type="text" placeholder="e.g. Campus cup deposit proposal" autocomplete="off"></div>
+    </div>
+
+    <p class="preflight"><b>Before you start</b> · phone silent · clicker tested · back-row legible · clear of the projector.</p>
+
+    <div class="live-strip">
+      <div>
+        <p class="live-kicker">Live audience</p>
+        <b>Let the room rate you from their phones.</b>
+        <span>Rate all 18 criteria from 1 to 5. The dashboard updates as students tap — no accounts, no app.</span>
+      </div>
+      <a class="btn amber" href="https://qiangmia.github.io/presenskills/live.html" target="_blank" rel="noopener">Open live dashboard →</a>
+    </div>
+  </div>
+</section>
+
+<div class=print-overview>
+  <h3>What this checklist covers</h3>
+  <div class=po-grid>
+    <p><b>01</b> Vocal &amp; pacing · 4 checks</p>
+    <p><b>02</b> Connection &amp; interaction · 3 checks</p>
+    <p><b>03</b> Visual design · 3 checks</p>
+    <p><b>04</b> Narrative arc &amp; SCQA · 5 checks</p>
+    <p><b>05</b> Presence &amp; Q&amp;A · 3 checks</p>
+  </div>
+  <p class=po-note>18 criteria total · 13 core. Start with the core; use the full audit to refine time, signal, gestures, and Q&amp;A.</p>
+</div>
+
+<!-- ============================================================ HOW -->
+<section class="how-strip" aria-label="How to use this checklist">
+  <div class="wrap">
+    <div class="how-item"><b>01 / Rehearse</b><span>Tick only what you can actually do in one run. Leave the rest blank.</span></div>
+    <div class="how-item"><b>02 / Audit</b><span>Hand it to a listener, or open a live room. Rate 1–5, and write one specific note.</span></div>
+    <div class="how-item"><b>03 / Compare</b><span>Read the score and the notes. Choose one observable target for the next take.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ CHECKLIST -->
+<section class="checklist" id="checklist" aria-labelledby="checklist-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no" aria-hidden="true">01</div>
+      <div>
+        <p class="kicker">The checklist</p>
+        <h2 id="checklist-title">Eighteen checks. <em>Five</em> domains.</h2>
+        <p class="lead">The full audit shows all 18. The core 13 covers the full narrative arc plus the delivery fundamentals. Dual view shows both the self-check and the audience rating.</p>
+        <div class="level-row">
+          <div class="level-switch" role="group" aria-label="Checklist level">
+            <button class="level-btn" type="button" data-level="beginner" aria-pressed="false">Core 13</button>
+            <button class="level-btn is-active" type="button" data-level="full" aria-pressed="true">Full 18</button>
+          </div>
+          <span class="level-hint" id="levelHint">Showing 18 criteria · 13 core</span>
+        </div>
+        <p class="mode-note"><i aria-hidden="true"></i><span id="modeNote"><b>Dual view</b> — self-check and audience rating together.</span></p>
+        <p class="scale-note"><b>Audience scale</b> · 1 needs work · 2 developing · 3 solid · 4 strong · 5 exemplary</p>
+      </div>
+    </div>
+
+    <div class="filterbar" role="group" aria-label="Filter by domain">
+      <span class="flabel">Domain</span>
+      <button class="filter-btn is-active" type="button" data-domain="all">All</button>
+      <button class="filter-btn" type="button" data-domain="vocal">01 · Vocal (4)</button>
+      <button class="filter-btn" type="button" data-domain="connection">02 · Connection (3)</button>
+      <button class="filter-btn" type="button" data-domain="visual">03 · Visual (3)</button>
+      <button class="filter-btn" type="button" data-domain="narrative">04 · Narrative (5)</button>
+      <button class="filter-btn" type="button" data-domain="presence">05 · Presence (3)</button>
+    </div>
+
+    <details class="clips">
+      <summary>Case-study videos · four examples + further practice</summary>
+      <div class="clips-grid">
+        <div class="clip">
+          <b>Delivering a bad presentation — spot the mistakes</b>
+          <span>University of Bedfordshire · 4:51</span>
+          <p><code>00:00</code> tech scramble · <code>00:40</code> dry agenda · <code>01:40</code> reading the screen · <code>02:26</code> rushed Q&amp;A</p>
+          <a href="https://www.youtube.com/watch?v=ATfY8dvbuFg" target="_blank" rel="noopener">Watch ↗</a>
+        </div>
+        <div class="clip">
+          <b>Presentation good / bad examples</b>
+          <span>Husain S. · 2:29</span>
+          <p><code>00:05</code> podium clutter · <code>00:23</code> paragraph walls · <code>01:29</code> improved open posture</p>
+          <a href="https://www.youtube.com/watch?v=S5c1susCPAE" target="_blank" rel="noopener">Watch ↗</a>
+        </div>
+        <div class="clip">
+          <b>Bad presentation vs good presentation</b>
+          <span>Kyle Murtagh · 5:31</span>
+          <p><code>00:14</code> note-clutching · <code>00:42</code> story hook · <code>01:15</code> five-point breakdown</p>
+          <a href="https://www.youtube.com/watch?v=y_NdFygTzew" target="_blank" rel="noopener">Watch ↗</a>
+        </div>
+        <div class="clip">
+          <b>Good presentation vs bad presentation</b>
+          <span>Project IDEA · 5:13</span>
+          <p><code>00:23</code> mumbling at paper · <code>03:16</code> clear projection and eye contact</p>
+          <a href="https://www.youtube.com/watch?v=V8eLdbKXGzk" target="_blank" rel="noopener">Watch ↗</a>
+        </div>
+        <div class="clip clip-wide">
+          <b>TGIF &amp; Born to Shine Toastmasters</b>
+          <span>YouTube channel · Taiwan</span>
+          <p>Bilingual speeches, table topics, and live peer evaluations for further practice.</p>
+          <a href="https://www.youtube.com/@TGIFBornToShine" target="_blank" rel="noopener">Visit channel ↗</a>
+        </div>
+      </div>
+    </details>
+
+    <div id="checklist-container">
+      <section class="domain" data-domain="vocal" aria-labelledby="domain-vocal">
+        <header class="domain-head"><span class="domain-no">01</span><div><h3 id="domain-vocal">Vocal &amp; Pacing</h3><p>Audibility, clarity, pacing, and time discipline.</p></div><span class="domain-count" id="count-vocal">0 / 4</span></header>
+        <div class="domain-items" id="items-vocal"></div>
+      </section>
+      <section class="domain" data-domain="connection" aria-labelledby="domain-connection">
+        <header class="domain-head"><span class="domain-no">02</span><div><h3 id="domain-connection">Connection &amp; Interaction</h3><p>Two-way sender–receiver engagement.</p></div><span class="domain-count" id="count-connection">0 / 3</span></header>
+        <div class="domain-items" id="items-connection"></div>
+      </section>
+      <section class="domain" data-domain="visual" aria-labelledby="domain-visual">
+        <header class="domain-head"><span class="domain-no">03</span><div><h3 id="domain-visual">Visual Design</h3><p>What the room sees: order, structure, and signal.</p></div><span class="domain-count" id="count-visual">0 / 3</span></header>
+        <div class="domain-items" id="items-visual"></div>
+      </section>
+      <section class="domain" data-domain="narrative" aria-labelledby="domain-narrative">
+        <header class="domain-head"><span class="domain-no">04</span><div><h3 id="domain-narrative">Narrative Arc &amp; SCQA</h3><p>The visible shape of the argument; SCQA is the micro-order.</p></div><span class="domain-count" id="count-narrative">0 / 5</span></header>
+        <div class="arc-strip" aria-label="Narrative arc"><b>The arc</b><span>Hook</span><i>→</i><span>Bridge</span><i>→</i><span>Climax</span><i>→</i><span>Resolution</span><i>→</i><span>Takeaway</span></div>
+        <div class="domain-items" id="items-narrative"></div>
+      </section>
+      <section class="domain" data-domain="presence" aria-labelledby="domain-presence">
+        <header class="domain-head"><span class="domain-no">05</span><div><h3 id="domain-presence">Presence &amp; Q&amp;A</h3><p>Stage authority, physical control, and Q&amp;A under pressure.</p></div><span class="domain-count" id="count-presence">0 / 3</span></header>
+        <div class="domain-items" id="items-presence"></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SYNTHESIS -->
+<section class="synthesis" id="synthesis" aria-labelledby="synthesis-title">
+  <div class="wrap">
+    <div class="synth-head">
+      <div>
+        <p class="kicker">Synthesis &amp; action plan</p>
+        <h2 id="synthesis-title">Glow. <em>Grow.</em></h2>
+        <p>Complete this immediately after the run. One strength, one fix.</p>
+      </div>
+      <div class="synth-actions">
+        <button class="btn" type="button" id="copyBtn">Copy summary</button>
+        <button class="btn" type="button" id="resetBtn">Reset</button>
+        <span class="copy-status" id="copyStatus" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="synth-grid">
+      <div class="synth-card glow">
+        <label for="synthGlow">1 · Top strength</label>
+        <p class="q">What specific vocal, timing, eye-contact, or slide-sync habit worked best?</p>
+        <textarea id="synthGlow" data-synth="glow" rows="4" placeholder="e.g. Clear back-row volume; the opening question made the room look up."></textarea>
+        <span class="print-synth" aria-hidden="true"></span>
+      </div>
+      <div class="synth-card grow">
+        <label for="synthGrow">2 · Highest-leverage fix</label>
+        <p class="q">What single adjustment will improve the next run-through most?</p>
+        <textarea id="synthGrow" data-synth="grow" rows="4" placeholder="e.g. Trim 30 seconds of background so the benefit slide is not rushed."></textarea>
+        <span class="print-synth" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="print-plan">
+      <b>Before the next take</b>
+      <p>One change I will make first: <span></span></p>
+      <p>When and where I will rehearse: <span></span></p>
+      <p>Who will watch and give one note: <span></span></p>
+      <p>What I will keep: <span></span></p>
+    </div>
+    <div class="print-log">
+      <b>Run log</b>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Take</th><th>Runtime</th><th>Checked</th><th>Audit</th><th>One note to carry forward</th></tr>
+        </thead>
+        <tbody>
+          <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="print-sign">Observer signature / date: <span></span></p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <span><b>Delivery &amp; Deck-Sync</b> · English Presentation Skills · Weeks 11–12</span>
+    <span>18 criteria · 13 core · 5 domains · Rehearsal + audience audit · Print A4</span>
+    <span><a href="final-report-guide.html">Final report guide</a> · Weeks 15–16</span>
+    <span><a href="delivering-academic-presentation.html">Week 13 guide</a> · Academic presentations</span>
+  </div>
+</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var DATA = [
+    {id:"vocal-1",domain:"vocal",core:true,title:"Back-row audibility & volume projection",cue:"Project your voice to the farthest back corner of the room without mumbling, whispering, or straining.",drill:"Aim your voice at the back wall, not the front row."},
+    {id:"vocal-2",domain:"vocal",core:true,title:"End-of-sentence clarity",cue:"Maintain breath support, articulation, and volume through the final two or three words of every sentence.",drill:"Keep your chin level through the last syllable; do not drop the ending into your collar."},
+    {id:"vocal-3",domain:"vocal",core:true,title:"Pacing, pauses & vocal variety",cue:"Speak at a steady, digestible tempo with clean 1.5–2 second pauses after slide changes and key points. Vary pitch and stress on rhetorical pivots instead of a flat monotone.",drill:"Mark // on your notes for a silent breath; highlight two or three power words and punch them vocally."},
+    {id:"vocal-4",domain:"vocal",core:false,title:"Time balance across sections",cue:"Allocate roughly 20% hook and bridge, 60% evidence and journey, 20% takeaway and close — without over-explaining the background or rushing the ending.",drill:"Write checkpoint times on your notes and rehearse with the speech timer."},
+
+    {id:"conn-1",domain:"connection",core:true,title:"Sustained eye contact: one thought, one look",cue:"Hold steady, friendly eye contact with one listener for a complete sentence, then move across left, center, and right zones.",drill:"Finish the entire sentence with one person before shifting your gaze."},
+    {id:"conn-2",domain:"connection",core:true,title:"Direct audience interaction",cue:"Involve listeners at least once with a quick show of hands, a direct or rhetorical question, a relatable scenario, or audience-centered “you / your” framing.",drill:"Build one 10-second interaction into the hook or bridge."},
+    {id:"conn-3",domain:"connection",core:false,title:"Warmth & real-time calibration",cue:"Use an approachable smile and expressions that match the message. Read nods, puzzled looks, and other cues, then adjust pace, clarify jargon, or invite reactions smoothly.",drill:"Pause after complex data and ask whether the distinction is clear."},
+
+    {id:"visual-1",domain:"visual",core:true,title:"Order — hierarchy & whitespace",cue:"Each slide has one clear first read: the claim dominates, whitespace separates ideas, and decoration does not compete with the point. No paragraph walls.",drill:"Squint at the projected slide from the back; if two elements fight for attention, demote one. Delete a third of the words."},
+    {id:"visual-2",domain:"visual",core:true,title:"Structure — grid & balance",cue:"Elements align to a consistent grid with even margins. The layout is balanced, with no accidental overlaps, drift, or edge-to-edge text.",drill:"Turn on the grid; align every element to it; check the slide from five metres away."},
+    {id:"visual-3",domain:"visual",core:false,title:"Signal — color, contrast & legibility",cue:"Text and background have strong contrast from the back row. The palette is consistent; color marks meaning rather than decoration; body type is large enough to read.",drill:"Check the projected deck from the back row; if the title or body blurs, increase contrast or size."},
+
+    {id:"narrative-1",domain:"narrative",core:true,title:"Hook",cue:"The first 20–30 seconds use a concrete moment, question, or statistic that earns the next line. No agenda, throat-clearing, or long self-introduction.",drill:"Write the first two sentences word for word; cut anything that comes before the hook."},
+    {id:"narrative-2",domain:"narrative",core:true,title:"Bridge & stakes",cue:"Supply the minimum context and the problem or why-now. Connect the hook to the body — SCQA Situation and Complication — without a second beginning or an extended background.",drill:"Read Hook + Bridge together; if the bridge becomes a new start, cut it back."},
+    {id:"narrative-3",domain:"narrative",core:true,title:"Climax / turn",cue:"A decisive piece of evidence, insight, or example creates the peak or the turn. The argument moves rather than listing; visual evidence is interpreted, not just shown.",drill:"Mark the one slide or moment the talk is built around; cut anything that delays it."},
+    {id:"narrative-4",domain:"narrative",core:true,title:"Resolution",cue:"The tension is answered. The change, benefit, or result is clear, with no new topic and no dropped thread.",drill:"Say the resolution in one sentence; if it introduces a new idea, move that idea earlier or cut it."},
+    {id:"narrative-5",domain:"narrative",core:true,title:"Takeaway & call to action",cue:"One memorable sentence states what the audience should think or do next. This is a call to action, not a summary or a trailing thank-you.",drill:"Write the final two sentences word for word; end on the action, not on logistics."},
+
+    {id:"presence-1",domain:"presence",core:true,title:"Face the audience & grounded stance",cue:"Face the room with feet planted and soft knees. Glance or touch the screen, turn back, then speak; advance on the beat. Never read the slide or turn your back.",drill:"Rehearse with the screen black; plant your feet for the opening and close."},
+    {id:"presence-2",domain:"presence",core:false,title:"Purposeful gestures, no podium leaning",cue:"Natural, open-palm gestures at waist or chest level support scale and contrast. No leaning on or gripping the podium, hands in pockets, or crossed arms.",drill:"Step half a step back from the podium so both hands are free."},
+    {id:"presence-3",domain:"presence",core:false,title:"PREP Q&A defense under pressure",cue:"Pause two seconds after a question. State the direct Point first, support it with a Reason and Example, then restate the Point concisely in under 45 seconds.",drill:"Never start with “Um, well…” — nod, pause, and answer “Yes / No, because…” first."}
+  ];
+
+  var DOMAINS = {
+    vocal:{label:"Vocal & Pacing",total:4},
+    connection:{label:"Connection & Interaction",total:3},
+    visual:{label:"Visual Design",total:3},
+    narrative:{label:"Narrative Arc & SCQA",total:5},
+    presence:{label:"Presence & Q&A",total:3}
+  };
+
+  var KEY = "eps-wk11-delivery-v3";
+  var state = {
+    mode:"dual", level:"full", domain:"all",
+    checks:{}, ratings:{}, notes:{}, meta:{presenter:"",observer:"",topic:""},
+    synth:{glow:"",grow:""}
+  };
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      state = Object.assign(state, parsed);
+      state.checks = state.checks || {};
+      state.ratings = state.ratings || {};
+      state.notes = state.notes || {};
+      state.meta = state.meta || {};
+      state.synth = state.synth || {};
+    }
+  } catch (e) {}
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* migrate the old Strong / Solid / Fix ratings to the 1–5 scale */
+  var LEGACY_RATINGS = {strong:5, solid:3, fix:1};
+  var ratingsMigrated = false;
+  Object.keys(state.ratings).forEach(function(id){
+    var value = state.ratings[id];
+    var score = typeof value === "string" ? LEGACY_RATINGS[value] : Number(value);
+    if (score >= 1 && score <= 5 && Math.floor(score) === score) {
+      state.ratings[id] = score;
+      if (score !== value) ratingsMigrated = true;
+    } else {
+      delete state.ratings[id];
+      ratingsMigrated = true;
+    }
+  });
+  if (ratingsMigrated) save();
+
+  /* the domain set changed from four domains to five */
+  var VALID_DOMAINS = ["all","vocal","connection","visual","narrative","presence"];
+  var domainMigrated = false;
+  if (VALID_DOMAINS.indexOf(state.domain) === -1) { state.domain = "all"; domainMigrated = true; }
+  if (domainMigrated) save();
+
+  var SCORE_LABELS = {1:"Needs work",2:"Developing",3:"Solid",4:"Strong",5:"Exemplary"};
+
+  function activeItems(){
+    return DATA.filter(function(item){ return state.level === "full" || item.core; });
+  }
+  function itemById(id){ return DATA.filter(function(i){ return i.id === id; })[0]; }
+
+  function cardHTML(item, index){
+    var core = item.core
+      ? '<span class="core-badge">Core</span>'
+      : '<span class="core-badge" style="border-color:var(--rule);background:var(--paper-2);color:var(--muted)">Polish</span>';
+    var ratingButtons = [1,2,3,4,5].map(function(score){
+      return '<button class="rate-btn" type="button" data-rate="' + item.id + '" data-score="' + score + '" aria-pressed="false" aria-label="' + score + " — " + SCORE_LABELS[score] + '" title="' + score + " — " + SCORE_LABELS[score] + '">' + score + '</button>';
+    }).join("");
+    return '' +
+      '<article class="criterion" data-id="' + item.id + '" data-core="' + item.core + '">' +
+        '<div class="crit-copy">' +
+          '<div class="crit-top"><span class="crit-num">' + String(index + 1).padStart(2, "0") + '</span><h4>' + item.title + '</h4>' + core + '</div>' +
+          '<p>' + item.cue + '</p>' +
+          '<p class="drill"><b>Rehearsal drill</b>' + item.drill + '</p>' +
+        '</div>' +
+        '<div class="crit-cell rehearsal-cell">' +
+          '<span class="cell-label">Rehearsal</span>' +
+          '<label class="check"><input type="checkbox" data-check="' + item.id + '"><span>Synced &amp; ready</span></label>' +
+        '</div>' +
+        '<div class="crit-cell audience-cell">' +
+          '<div class="rating-row"><span class="cell-label">Audience</span>' +
+            '<div class="rating-group" role="group" aria-label="Rating for ' + item.title.replace(/"/g, '&quot;') + '">' +
+              ratingButtons +
+            '</div>' +
+          '</div>' +
+          '<span class="print-rating" aria-hidden="true"></span>' +
+          '<input class="note" type="text" data-note="' + item.id + '" placeholder="One specific note...">' +
+          '<span class="print-note" aria-hidden="true"></span>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function render(){
+    Object.keys(DOMAINS).forEach(function(domain){
+      var host = document.getElementById("items-" + domain);
+      if (!host) return;
+      var html = DATA.filter(function(item){ return item.domain === domain; })
+        .map(function(item){ return cardHTML(item, DATA.indexOf(item)); })
+        .join("");
+      host.innerHTML = html;
+    });
+  }
+
+  function applyState(){
+    $$("[data-check]").forEach(function(box){
+      box.checked = !!state.checks[box.dataset.check];
+    });
+    $$("[data-rate]").forEach(function(btn){
+      var id = btn.dataset.rate;
+      var on = Number(state.ratings[id]) === Number(btn.dataset.score);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    $$("[data-note]").forEach(function(input){
+      var id = input.dataset.note;
+      input.value = state.notes[id] || "";
+      var mirror = input.parentElement.querySelector(".print-note");
+      if (mirror) mirror.textContent = input.value;
+    });
+    $$(".audience-cell").forEach(function(cell){
+      var btn = cell.querySelector("[data-rate]");
+      var mirror = cell.querySelector(".print-rating");
+      if (!btn || !mirror) return;
+      var score = state.ratings[btn.dataset.rate];
+      mirror.textContent = score ? score + " / 5" : "";
+    });
+    $$("[data-meta]").forEach(function(el){
+      var key = el.dataset.meta;
+      el.value = (state.meta && state.meta[key]) || "";
+    });
+    $$("[data-synth]").forEach(function(area){
+      var key = area.dataset.synth;
+      area.value = (state.synth && state.synth[key]) || "";
+      var mirror = area.parentElement.querySelector(".print-synth");
+      if (mirror) mirror.textContent = area.value;
+    });
+    setLevel(state.level, false);
+    setMode(state.mode, false);
+    filterDomain(state.domain, false);
+    update();
+  }
+
+  function update(){
+    var items = activeItems();
+    var total = items.length;
+    var checked = items.filter(function(item){ return !!state.checks[item.id]; }).length;
+    var rated = items.filter(function(item){
+      var score = Number(state.ratings[item.id]);
+      return score >= 1 && score <= 5;
+    });
+    var points = rated.reduce(function(sum, item){ return sum + Number(state.ratings[item.id]); }, 0);
+
+    $("#progressLabel").textContent = checked + " / " + total + " checked";
+    $("#progressBar").style.width = (total ? (checked / total * 100) : 0) + "%";
+    $("#rehearsalCount").textContent = checked;
+    $("#rehearsalTotal").textContent = total;
+    $("#rehearsalBar").style.width = (total ? (checked / total * 100) : 0) + "%";
+
+    if (!rated.length) {
+      $("#auditScore").textContent = "—";
+      $("#auditLabel").textContent = "Not rated yet";
+    } else {
+      $("#auditScore").textContent = (points / rated.length).toFixed(1) + "/5";
+      $("#auditLabel").textContent = rated.length + " / " + total + " criteria audited";
+    }
+
+    Object.keys(DOMAINS).forEach(function(domain){
+      var domainItems = items.filter(function(item){ return item.domain === domain; });
+      var done = domainItems.filter(function(item){ return !!state.checks[item.id]; }).length;
+      var count = document.getElementById("count-" + domain);
+      if (count) count.textContent = done + " / " + domainItems.length;
+    });
+
+    $("#levelHint").textContent = state.level === "beginner"
+      ? "Showing 13 core criteria"
+      : "Showing 18 criteria · 13 core";
+    $("#modeNote").innerHTML = state.mode === "audience"
+      ? "<b>Audience view</b> — rate and note what you see."
+      : state.mode === "rehearsal"
+        ? "<b>Rehearsal view</b> — tick what you can do in one run."
+        : "<b>Dual view</b> — self-check and audience rating together.";
+  }
+
+  function setMode(mode, persist){
+    state.mode = mode;
+    document.body.classList.remove("mode-dual", "mode-rehearsal", "mode-audience");
+    document.body.classList.add("mode-" + mode);
+    $$(".mode-btn").forEach(function(btn){
+      var on = btn.dataset.mode === mode;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    update();
+    if (persist !== false) save();
+  }
+
+  function setLevel(level, persist){
+    state.level = level;
+    document.body.classList.remove("level-beginner", "level-full");
+    document.body.classList.add("level-" + level);
+    $$(".level-btn").forEach(function(btn){
+      var on = btn.dataset.level === level;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    $$(".criterion").forEach(function(card){
+      var hide = level === "beginner" && card.dataset.core !== "true";
+      card.hidden = hide;
+    });
+    update();
+    if (persist !== false) save();
+  }
+
+  function filterDomain(domain, persist){
+    state.domain = domain;
+    $$(".filter-btn").forEach(function(btn){
+      btn.classList.toggle("is-active", btn.dataset.domain === domain);
+    });
+    $$(".domain").forEach(function(sec){
+      sec.hidden = domain !== "all" && sec.dataset.domain !== domain;
+    });
+    if (persist !== false) save();
+  }
+
+  function bind(){
+    $$("[data-check]").forEach(function(box){
+      box.addEventListener("change", function(){
+        state.checks[box.dataset.check] = box.checked;
+        save(); update();
+      });
+    });
+
+    $$("[data-rate]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.dataset.rate;
+        var score = Number(btn.dataset.score);
+        if (state.ratings[id] === score) delete state.ratings[id];
+        else state.ratings[id] = score;
+        $$('[data-rate="' + id + '"]').forEach(function(b){
+          b.setAttribute("aria-pressed", String(Number(state.ratings[id]) === Number(b.dataset.score)));
+        });
+        var cell = btn.closest(".audience-cell");
+        var mirror = cell && cell.querySelector(".print-rating");
+        if (mirror) mirror.textContent = state.ratings[id] ? state.ratings[id] + " / 5" : "";
+        save(); update();
+      });
+    });
+
+    $$("[data-note]").forEach(function(input){
+      input.addEventListener("input", function(){
+        state.notes[input.dataset.note] = input.value;
+        var mirror = input.parentElement.querySelector(".print-note");
+        if (mirror) mirror.textContent = input.value;
+        save();
+      });
+    });
+
+    $$("[data-meta]").forEach(function(el){
+      el.addEventListener("input", function(){
+        state.meta[el.dataset.meta] = el.value;
+        save();
+      });
+      el.addEventListener("change", function(){
+        state.meta[el.dataset.meta] = el.value;
+        save();
+      });
+    });
+
+    $$("[data-synth]").forEach(function(area){
+      area.addEventListener("input", function(){
+        state.synth[area.dataset.synth] = area.value;
+        var mirror = area.parentElement.querySelector(".print-synth");
+        if (mirror) mirror.textContent = area.value;
+        save();
+      });
+    });
+
+    $$(".mode-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){ setMode(btn.dataset.mode); });
+    });
+    $$(".level-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){ setLevel(btn.dataset.level); });
+    });
+    $$(".filter-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){ filterDomain(btn.dataset.domain); });
+    });
+  }
+
+  /* timer */
+  var timerSeconds = 0;
+  var timerInterval = null;
+  var timerBtn = $("#timerBtn");
+  var timerDisplay = $("#speechTimer");
+  function formatTime(total){
+    var m = Math.floor(total / 60), s = total % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  timerBtn.addEventListener("click", function(){
+    if (timerInterval) {
+      clearInterval(timerInterval); timerInterval = null; timerBtn.textContent = "Start";
+    } else {
+      timerInterval = setInterval(function(){ timerSeconds++; timerDisplay.textContent = formatTime(timerSeconds); }, 1000);
+      timerBtn.textContent = "Pause";
+    }
+  });
+  $("#timerReset").addEventListener("click", function(){
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    timerSeconds = 0; timerDisplay.textContent = "00:00"; timerBtn.textContent = "Start";
+  });
+
+  /* copy summary */
+  $("#copyBtn").addEventListener("click", function(){
+    var items = activeItems();
+    var lines = [];
+    lines.push("DELIVERY & DECK-SYNC — WEEKS 11–12");
+    lines.push("Presenter: " + (state.meta.presenter || "—"));
+    lines.push("Observer: " + (state.meta.observer || "—"));
+    lines.push("Topic: " + (state.meta.topic || "—"));
+    lines.push("Rehearsal: " + items.filter(function(i){ return !!state.checks[i.id]; }).length + " / " + items.length);
+    var rated = items.filter(function(i){
+      var score = Number(state.ratings[i.id]);
+      return score >= 1 && score <= 5;
+    });
+    var points = rated.reduce(function(sum,i){ return sum + Number(state.ratings[i.id]); }, 0);
+    lines.push("Audit: " + (rated.length ? (points / rated.length).toFixed(1) + " / 5 (" + rated.length + " rated)" : "not rated"));
+    lines.push("");
+    items.forEach(function(item){
+      var mark = state.checks[item.id] ? "[x]" : "[ ]";
+      var rating = state.ratings[item.id] ? state.ratings[item.id] + " / 5" : "—";
+      var note = (state.notes[item.id] || "").trim();
+      lines.push(mark + " " + item.title + " · " + rating + (note ? " — " + note : ""));
+    });
+    lines.push("");
+    lines.push("Glow: " + (state.synth.glow || "—"));
+    lines.push("Grow: " + (state.synth.grow || "—"));
+    var text = lines.join("\n");
+    var status = $("#copyStatus");
+    function done(){ status.textContent = "Copied to clipboard."; setTimeout(function(){ status.textContent = ""; }, 2200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ status.textContent = "Copy failed — select the text manually."; });
+    } else {
+      var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); done(); } catch (e) { status.textContent = "Copy failed — select the text manually."; }
+      t.remove();
+    }
+  });
+
+  $("#resetBtn").addEventListener("click", function(){
+    if (!window.confirm("Clear all checks, ratings, notes, session details, and synthesis?")) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    window.location.reload();
+  });
+
+  render();
+  bind();
+  applyState();
+})();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

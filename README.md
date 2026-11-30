@@ -1,13 +1,17 @@
-# Presentation Skills — Delivery & Deck-Sync
+# Presentation Skills — Course Site
 
-A responsive, dual-purpose rehearsal checklist and live audience audit for the
-Weeks 11–12 **Delivery & Presence** unit.
+A small course site for English Presentation Skills, Weeks 11–13: the delivery
+checklist, the final report guide, and the academic presentations guide.
 
-**Live page:** <https://qiangmia.github.io/presenskills/>
+**Course home:** <https://qiangmia.github.io/presenskills/>
 
-**Final report guide:** <https://qiangmia.github.io/presenskills/final-report-guide.html>
+**Week 11–12 checklist:** <https://qiangmia.github.io/presenskills/week11.html>
 
-**Week 13 guide:** <https://qiangmia.github.io/presenskills/delivering-academic-presentation.html>
+**Week 12 final report guide:** <https://qiangmia.github.io/presenskills/final-report-guide.html>
+
+**Week 13 academic presentations:** <https://qiangmia.github.io/presenskills/delivering-academic-presentation.html>
+
+**Live audience room:** <https://qiangmia.github.io/presenskills/live.html>
 
 ## What it is
 
@@ -102,15 +106,17 @@ The page links back to the checklist and the Week 12 guide.
 
 ## Files
 
-- `index.html` — the interactive checklist
+- `index.html` — course landing page with week navigation
+- `week11.html` — Week 11–12 interactive checklist
 - `live.html` — presenter live dashboard
 - `rate.html` — phone rating page
 - `live.css` — shared styles for the live pages
 - `live-core.js` — Firebase setup, checklist model, room helpers
 - `live.js` — dashboard logic
 - `rate.js` — rating page logic
+- `nav.js` — closes the mobile week menu on outside click or Escape
 - `qrcode.min.js` — QR rendering ([qrcodejs](https://github.com/davidshimjs/qrcodejs), MIT)
-- `delivery-deck-sync.pdf` — 4-page A4 print version
+- `delivery-deck-sync.pdf` — 4-page A4 print version of the checklist
 - `final-report-guide.html` — Week 12 final report guide
 - `final-report-guide.pdf` — 10-page A4 print version
 - `delivering-academic-presentation.html` — Week 13 academic presentations guide
