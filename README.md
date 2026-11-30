@@ -1,15 +1,15 @@
 # Presentation Skills — Course Site
 
-A small course site for English Presentation Skills, Weeks 11–13: the delivery
-checklist, the final report guide, and the academic presentations guide.
+A small course site for English Presentation Skills, Weeks 11–16: the delivery
+checklist, the academic presentations guide, and the final report guide.
 
 **Course home:** <https://qiangmia.github.io/presenskills/>
 
-**Week 11–12 checklist:** <https://qiangmia.github.io/presenskills/week11.html>
+**Weeks 11–12 checklist:** <https://qiangmia.github.io/presenskills/week11.html>
 
-**Week 12 final report guide:** <https://qiangmia.github.io/presenskills/final-report-guide.html>
+**Weeks 13–14 academic presentations:** <https://qiangmia.github.io/presenskills/delivering-academic-presentation.html>
 
-**Week 13 academic presentations:** <https://qiangmia.github.io/presenskills/delivering-academic-presentation.html>
+**Weeks 15–16 final report guide:** <https://qiangmia.github.io/presenskills/final-report-guide.html>
 
 **Live audience room:** <https://qiangmia.github.io/presenskills/live.html>
 
@@ -84,23 +84,23 @@ Fix values are read as 5 / 3 / 1.
 - Firestore rules: rooms are readable/writable by authenticated users; only the
   room creator can close a room; each rater can write only their own ratings.
 
-## Final report guide
+## Weeks 15–16 final report guide
 
-`final-report-guide.html` is the Week 12 guide for the final group presentation:
-topic choice, the one-page brief, script, deck design, rehearsal, delivery,
-teamwork, and assessment. It covers the Weeks 15–16 logistics (10-minute
-presentation plus 5-minute Q&A, seven groups drawn at the start of each week).
+`final-report-guide.html` is the final report guide for Weeks 15–16: topic
+choice, the one-page brief, script, deck design, rehearsal, delivery, teamwork,
+and assessment. It covers the presentation logistics (10-minute presentation
+plus 5-minute Q&A, seven groups drawn at the start of each week).
 
 The page links back to the checklist and the live room. `final-report-guide.pdf`
 is the 10-page A4 print version.
 
-## Week 13 guide
+## Weeks 13–14 academic presentations guide
 
-`delivering-academic-presentation.html` is the Week 13 guide to academic
+`delivering-academic-presentation.html` is the Weeks 13–14 guide to academic
 presentations. It covers the distinction between general and academic talks, the
 four shifts in audience and evidence, the IMRaD arc, six structural moves, the
-Q&A defense, the Claim-and-Evidence Report, deliverables, and peer review. Delivery
-guidance lives in the Weeks 11–12 materials.
+Q&A defense, the Claim-and-Evidence Report, deliverables, and peer review.
+Delivery guidance lives in the Weeks 11–12 materials.
 
 The page links back to the checklist and the Week 12 guide.
 
@@ -117,7 +117,7 @@ The page links back to the checklist and the Week 12 guide.
 - `nav.js` — closes the mobile week menu on outside click or Escape
 - `qrcode.min.js` — QR rendering ([qrcodejs](https://github.com/davidshimjs/qrcodejs), MIT)
 - `delivery-deck-sync.pdf` — 4-page A4 print version of the checklist
-- `final-report-guide.html` — Week 12 final report guide
+- `final-report-guide.html` — Weeks 15–16 final report guide
 - `final-report-guide.pdf` — 10-page A4 print version
-- `delivering-academic-presentation.html` — Week 13 academic presentations guide
+- `delivering-academic-presentation.html` — Weeks 13–14 academic presentations guide
 - `assets/` — Week 13 stage, Q&A, and QR images

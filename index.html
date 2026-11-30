@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>English Presentation Skills — Weeks 11–13</title>
-<meta name="description" content="Course site for English Presentation Skills: the Week 11–12 delivery checklist, the Week 12 final report guide, and the Week 13 academic presentations guide.">
+<title>English Presentation Skills — Weeks 11–16</title>
+<meta name="description" content="Course site for English Presentation Skills, Weeks 11–16: the delivery checklist, the academic presentations guide, and the final report guide.">
 <link rel="canonical" href="https://qiangmia.github.io/presenskills/">
 <meta name="theme-color" content="#15171a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="English Presentation Skills — Weeks 11–13">
-<meta property="og:description" content="The Week 11–12 delivery checklist, the Week 12 final report guide, and the Week 13 academic presentations guide.">
+<meta property="og:title" content="English Presentation Skills — Weeks 11–16">
+<meta property="og:description" content="The Weeks 11–12 delivery checklist, the Weeks 13–14 academic presentations guide, and the Weeks 15–16 final report guide.">
 <meta property="og:url" content="https://qiangmia.github.io/presenskills/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315171a'/%3E%3Crect x='7' y='8' width='18' height='3' fill='%23d9a22e'/%3E%3Crect x='7' y='15' width='12' height='2' fill='%23f3efe5'/%3E%3Crect x='7' y='21' width='18' height='2' fill='%23b23a2c'/%3E%3C/svg%3E">
 <style>
@@ -88,10 +88,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .course-card{background:var(--ink);color:var(--paper);padding:22px;border:1px solid #34373d;box-shadow:0 16px 38px rgba(21,23,26,.12)}
 .course-card .kicker{color:var(--amber)}
 .course-card h2{margin-top:5px;font-family:var(--display);font-size:30px;line-height:.96;text-transform:uppercase;letter-spacing:-.04em}
-.course-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid #3a3d43;padding:10px 0}
+.course-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid #3a3d43;padding:10px 0;text-decoration:none}
+.course-row:hover{background:rgba(255,255,255,.04)}
 .course-row:first-of-type{margin-top:18px}
 .course-row span{font:700 8.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#d8d1c3}
 .course-row b{font:800 14px/1.2 var(--display);letter-spacing:-.02em;color:var(--amber);text-align:right;text-transform:uppercase}
+.course-row b::after{content:" ↗";color:#9f998c;font-size:9px}
 .course-note{margin-top:16px;padding-top:12px;border-top:1px solid #3a3d43;font-size:13px;line-height:1.5;color:#bdb6a8}
 
 /* ---------- shared ---------- */
@@ -111,8 +113,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- weeks ---------- */
 .weeks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .week{background:var(--white);border:1px solid var(--rule);display:flex;flex-direction:column;padding:17px;--k:var(--red)}
-.week--12{--k:var(--amber)}
-.week--13{--k:var(--blue)}
+.week--delivery{--k:var(--red)}
+.week--academic{--k:var(--blue)}
+.week--final{--k:var(--amber)}
 .week__top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .week__no{font-family:var(--display);font-size:50px;line-height:.76;letter-spacing:-.06em;color:var(--k)}
 .week .tag{display:inline-block;padding:3px 6px;background:var(--paper-2);border:1px solid var(--rule);font:700 7.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
@@ -145,6 +148,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   .course-card{max-width:560px}
   .weeks{grid-template-columns:1fr 1fr}
 }
+@media (max-width:900px){
+  .top-links{display:none}
+  .week-menu{display:block}
+}
 @media (max-width:700px){
   body{padding-top:56px;font-size:16px}
   .topbar{height:56px;gap:8px;padding:7px 12px}
@@ -174,22 +181,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 <a class="skip" href="#weeks">Skip to the weeks</a>
 
 <header class="topbar">
-  <a class="brand" href="index.html"><i aria-hidden="true"></i>English Presentation Skills<span> / Weeks 11–13</span></a>
+  <a class="brand" href="index.html"><i aria-hidden="true"></i>English Presentation Skills<span> / Weeks 11–16</span></a>
   <span class="top-tag">Course site</span>
   <nav class="top-links" aria-label="Course pages">
     <a href="index.html" aria-current="page">Home</a>
-    <a href="week11.html">Week 11</a>
-    <a href="final-report-guide.html">Week 12</a>
-    <a href="delivering-academic-presentation.html">Week 13</a>
+    <a href="week11.html">Weeks 11–12</a>
+    <a href="delivering-academic-presentation.html">Weeks 13–14</a>
+    <a href="final-report-guide.html">Weeks 15–16</a>
     <a href="live.html">Live room</a>
   </nav>
   <details class="week-menu">
     <summary>Weeks</summary>
     <nav aria-label="Course pages">
       <a href="index.html" aria-current="page">Home</a>
-      <a href="week11.html">Week 11</a>
-      <a href="final-report-guide.html">Week 12</a>
-      <a href="delivering-academic-presentation.html">Week 13</a>
+      <a href="week11.html">Weeks 11–12</a>
+      <a href="delivering-academic-presentation.html">Weeks 13–14</a>
+      <a href="final-report-guide.html">Weeks 15–16</a>
       <a href="live.html">Live room</a>
     </nav>
   </details>
@@ -199,23 +206,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <section class="hero wrap" id="top" aria-labelledby="hero-title">
   <div>
-    <p class="kicker">English Presentation Skills · Weeks 11–13</p>
+    <p class="kicker">English Presentation Skills · Weeks 11–16</p>
     <h1 id="hero-title">Presentation<br><em>skills.</em></h1>
     <p class="dek">One clear argument. One designed deck. One live delivery.</p>
-    <p class="intro">Three weekly pages take you from the delivery checklist to the final report guide and the academic presentation. Each page links back to the others, so you can move between weeks as the project develops.</p>
+    <p class="intro">Three course blocks take you from the delivery checklist to the academic presentation and the final report. Each page links back to the others, so you can move between blocks as the project develops.</p>
     <div class="hero-actions">
-      <a class="btn primary" href="week11.html">Start with Week 11 <span aria-hidden="true">→</span></a>
-      <a class="btn" href="#weeks">Browse the weeks</a>
+      <a class="btn primary" href="week11.html">Start with Weeks 11–12 <span aria-hidden="true">→</span></a>
+      <a class="btn" href="#weeks">Browse the blocks</a>
     </div>
-    <p class="hero-meta"><span>3 weekly pages</span><span>18 delivery criteria</span><span>One through-line</span></p>
+    <p class="hero-meta"><span>3 course blocks</span><span>18 delivery criteria</span><span>One through-line</span></p>
   </div>
   <aside class="course-card" aria-label="Course through-line">
     <p class="kicker">The through-line</p>
     <h2>Build. Design. Deliver.</h2>
-    <div class="course-row"><span>Week 11</span><b>Delivery &amp; deck-sync</b></div>
-    <div class="course-row"><span>Week 12</span><b>Final report</b></div>
-    <div class="course-row"><span>Week 13</span><b>Academic presentations</b></div>
-    <p class="course-note">Each week adds one layer to the same talk.</p>
+    <a class="course-row" href="week11.html"><span>Weeks 11–12</span><b>Delivery &amp; deck-sync</b></a>
+    <a class="course-row" href="delivering-academic-presentation.html"><span>Weeks 13–14</span><b>Academic presentations</b></a>
+    <a class="course-row" href="final-report-guide.html"><span>Weeks 15–16</span><b>The guide for Final Report</b></a>
+    <p class="course-note">Each block adds one layer to the same talk.</p>
   </aside>
 </section>
 
@@ -223,16 +230,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="sec-head">
     <div class="sec-no" aria-hidden="true">01</div>
     <div>
-      <p class="kicker">The weekly pages</p>
-      <h2 id="weeks-title">Three weeks, one <em>through-line.</em></h2>
-      <p class="lead">Start with the checklist, build the final report, then take the academic talk to the room.</p>
+      <p class="kicker">The course blocks</p>
+      <h2 id="weeks-title">Three blocks, one <em>through-line.</em></h2>
+      <p class="lead">Start with delivery, move into academic presentations, then finish with the final report.</p>
     </div>
   </div>
 
   <div class="weeks">
-    <article class="week week--11">
+    <article class="week week--delivery">
       <div class="week__top">
-        <span class="week__no" aria-hidden="true">11</span>
+        <span class="week__no" aria-hidden="true">11–12</span>
         <span class="tag">Weeks 11–12</span>
       </div>
       <h3>Delivery &amp; deck-sync.</h3>
@@ -248,27 +255,10 @@ button{font:inherit;color:inherit;cursor:pointer}
       </div>
     </article>
 
-    <article class="week week--12">
+    <article class="week week--academic">
       <div class="week__top">
-        <span class="week__no" aria-hidden="true">12</span>
-        <span class="tag">Week 12</span>
-      </div>
-      <h3>Final report guide.</h3>
-      <p>Choose a purpose, build the one-page brief, write the script, design the deck, and rehearse the delivery.</p>
-      <ul>
-        <li>Purpose &amp; topics</li>
-        <li>Brief &amp; script</li>
-        <li>Deck &amp; assessment</li>
-      </ul>
-      <div class="week__actions">
-        <a class="btn primary" href="final-report-guide.html">Open the guide <span aria-hidden="true">→</span></a>
-      </div>
-    </article>
-
-    <article class="week week--13">
-      <div class="week__top">
-        <span class="week__no" aria-hidden="true">13</span>
-        <span class="tag">Week 13</span>
+        <span class="week__no" aria-hidden="true">13–14</span>
+        <span class="tag">Weeks 13–14</span>
       </div>
       <h3>Academic presentations.</h3>
       <p>How academic talks differ from general presentations, the IMRaD arc, the defense, and the Claim-and-Evidence Report.</p>
@@ -281,11 +271,28 @@ button{font:inherit;color:inherit;cursor:pointer}
         <a class="btn primary" href="delivering-academic-presentation.html">Open the guide <span aria-hidden="true">→</span></a>
       </div>
     </article>
+
+    <article class="week week--final">
+      <div class="week__top">
+        <span class="week__no" aria-hidden="true">15–16</span>
+        <span class="tag">Weeks 15–16</span>
+      </div>
+      <h3>Final report.</h3>
+      <p>Choose a purpose, build the one-page brief, write the script, design the deck, and rehearse the delivery.</p>
+      <ul>
+        <li>Purpose &amp; topics</li>
+        <li>Brief &amp; script</li>
+        <li>Deck &amp; assessment</li>
+      </ul>
+      <div class="week__actions">
+        <a class="btn primary" href="final-report-guide.html">The guide for Final Report <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
   </div>
 
   <div class="callout">
     <b>Start here</b>
-    <p>New to the site? Open Week 11 and run the checklist once, then use Week 12 for the final report and Week 13 for the academic talk.</p>
+    <p>New to the site? Open Weeks 11–12 and run the checklist once, then use Weeks 13–14 for the academic talk and Weeks 15–16 for the final report.</p>
   </div>
 </section>
 
@@ -295,14 +302,14 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div>
       <p class="kicker">Quick access</p>
       <h2 id="links-title">The pages you <em>need.</em></h2>
-      <p class="lead">Every weekly page carries the same top navigation, so the site works as one course rather than three separate documents.</p>
+      <p class="lead">Every course page carries the same top navigation, so the site works as one course rather than three separate documents.</p>
     </div>
   </div>
 
   <nav class="quick" aria-label="Quick links">
-    <a href="week11.html">Week 11 · Delivery checklist <span aria-hidden="true">→</span></a>
-    <a href="final-report-guide.html">Week 12 · Final report guide <span aria-hidden="true">→</span></a>
-    <a href="delivering-academic-presentation.html">Week 13 · Academic presentations <span aria-hidden="true">→</span></a>
+    <a href="week11.html">Weeks 11–12 · Delivery checklist <span aria-hidden="true">→</span></a>
+    <a href="delivering-academic-presentation.html">Weeks 13–14 · Academic presentations <span aria-hidden="true">→</span></a>
+    <a href="final-report-guide.html">Weeks 15–16 · Final report guide <span aria-hidden="true">→</span></a>
     <a href="live.html">Live audience room <span aria-hidden="true">→</span></a>
   </nav>
 </section>
@@ -311,9 +318,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <footer class="footer">
   <div class="wrap">
-    <span><b>English Presentation Skills</b> · Weeks 11–13</span>
-    <span>Checklist · Final report · Academic presentations</span>
-    <span><a href="week11.html">Week 11</a> · <a href="final-report-guide.html">Week 12</a> · <a href="delivering-academic-presentation.html">Week 13</a></span>
+    <span><b>English Presentation Skills</b> · Weeks 11–16</span>
+    <span>Checklist · Academic presentations · Final report</span>
+    <span><a href="week11.html">Weeks 11–12</a> · <a href="delivering-academic-presentation.html">Weeks 13–14</a> · <a href="final-report-guide.html">Weeks 15–16</a></span>
   </div>
 </footer>
 
