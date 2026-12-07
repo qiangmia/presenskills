@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Live Audience — Delivery &amp; Deck-Sync</title>
-<meta name="description" content="A live classroom dashboard for audience ratings of presentation delivery on a 1–5 scale across 18 criteria.">
+<title>Live Audience — Delivery &amp; Peer-review</title>
+<meta name="description" content="A live classroom dashboard for peer ratings of presentation delivery on a 1–5 scale across 18 criteria, one room per group.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315171a'/%3E%3Crect x='7' y='8' width='18' height='3' fill='%23d9a22e'/%3E%3Crect x='7' y='15' width='12' height='2' fill='%23f3efe5'/%3E%3Crect x='7' y='21' width='18' height='2' fill='%23b23a2c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="live.css">
 </head>
 <body>
 
 <header class="livebar">
-  <a class="brand" href="week11.html"><i aria-hidden="true"></i>Delivery<span> / Deck-Sync</span></a>
+  <a class="brand" href="week11.html"><i aria-hidden="true"></i>Delivery<span> / Peer-review</span></a>
   <span class="tag">Live audience</span>
+  <a class="bar-link" id="drawLink" href="live.html?view=draw">Draw order</a>
+  <a class="bar-link" id="groupsLink" href="live.html?view=groups">Groups</a>
   <a class="bar-link" href="index.html">Home</a>
-  <a class="bar-link" href="week11.html">Checklist ↗</a>
+  <a class="bar-link minor" href="week11.html">Checklist ↗</a>
 </header>
 
 <main>
@@ -25,12 +27,13 @@
       <div>
         <p class="kicker">Live audience room</p>
         <h1>Every phone.<br><em>One screen.</em></h1>
-        <p class="lead">Students open a link, rate the 18 criteria from 1 to 5, and this dashboard updates as they tap. No accounts, no app, no passing a tablet around.</p>
+        <p class="lead">Each group presents in its own room, so every set of ratings belongs to one group. Create a room per group, project its QR, and close it after the Q&amp;A.</p>
         <div class="setup-points">
           <span>18 criteria · 5 domains</span>
           <span>1–5 scale</span>
           <span>Live totals</span>
-          <span>Anonymous by default</span>
+          <span>Median peer score</span>
+          <span>Automatic export</span>
         </div>
       </div>
       <div class="setup-card">
@@ -38,12 +41,17 @@
         <p>The room code is the key. Share the QR or link with the class. Students rate each criterion from 1 to 5.</p>
         <form id="createForm">
           <div class="field">
-            <label for="roomTitle">Session label (optional)</label>
-            <input id="roomTitle" type="text" maxlength="80" placeholder="e.g. Weeks 11–12 — Campus cup proposal" autocomplete="off">
+            <label for="roomGroupNo">Group code</label>
+            <input id="roomGroupNo" type="text" maxlength="16" placeholder="e.g. G01" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="roomTitle">Group label</label>
+            <input id="roomTitle" type="text" maxlength="80" placeholder="e.g. G01 · Campus cup waste · Persuade" autocomplete="off">
           </div>
           <button class="btn primary" type="submit" id="createBtn">Create live room →</button>
         </form>
-        <p class="setup-note"><b>Free plan.</b> Ratings are anonymous unless a student adds initials. The room can be closed at any time.</p>
+        <p class="setup-note"><b>Free plan.</b> Ratings are anonymous unless a student adds initials. The room can be closed at any time, and closing downloads the group export.</p>
+        <p class="setup-note"><a class="btn ghost" href="live.html?view=draw" id="setupDrawLink">Draw the presentation order →</a></p>
       </div>
     </div>
   </section>
@@ -60,15 +68,40 @@
       <div>
         <p class="kicker">Live audience</p>
         <h1 id="roomTitleDisplay">Live room</h1>
-        <p class="room-status" id="roomStatusLine"><i class="dot" aria-hidden="true"></i><span id="roomStatusText">Open</span> · Room <b id="roomCodeText">------</b></p>
+        <p class="room-status" id="roomStatusLine"><i class="dot" aria-hidden="true"></i><span id="roomStatusText">Open</span> · Room <b id="roomCodeText">------</b><span id="roomGroupBadge" class="group-badge" hidden></span><span id="roomSlotBadge" class="group-badge alt" hidden></span></p>
       </div>
       <div class="room-actions">
         <button class="btn ghost" type="button" id="copyLinkBtn">Copy link</button>
         <button class="btn ghost" type="button" id="openRateBtn">Audience page ↗</button>
+        <button class="btn ghost" type="button" id="summaryBtn">Summary CSV</button>
+        <button class="btn ghost" type="button" id="ratersBtn">Rater CSV</button>
         <button class="btn ghost" type="button" id="closeRoomBtn">Close room</button>
-        <button class="btn ghost" type="button" id="newRoomBtn">New room</button>
+        <button class="btn ghost" type="button" id="reopenRoomBtn" hidden>Reopen room</button>
+        <button class="btn ghost" type="button" id="newRoomBtn">Next group</button>
       </div>
     </div>
+
+    <p class="export-status" id="exportStatus" role="status" aria-live="polite" hidden></p>
+
+    <details class="new-room" id="newRoomPanel">
+      <summary>Next group room</summary>
+      <form id="createNextForm">
+        <div class="field">
+          <label for="nextGroupNo">Group code</label>
+          <input id="nextGroupNo" type="text" maxlength="16" placeholder="G02" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="nextTitle">Group label</label>
+          <input id="nextTitle" type="text" maxlength="80" placeholder="G02 · Campus recycling · Inform" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="nextSlot">Slot</label>
+          <input id="nextSlot" type="text" maxlength="24" placeholder="Presentation order" autocomplete="off">
+        </div>
+        <button class="btn primary" type="submit" id="createNextBtn">Create room →</button>
+      </form>
+      <p class="setup-note" id="nextHint"></p>
+    </details>
 
     <div class="room-grid">
       <aside class="qr-card" aria-label="Audience link">
@@ -81,7 +114,9 @@
         <div class="stat"><span>Raters</span><b id="statRaters">0</b><small>at least one rating</small></div>
         <div class="stat"><span>Completed</span><b id="statCompleted">0</b><small>all 18 criteria</small></div>
         <div class="stat"><span>Class average</span><b class="red" id="statAverage">—</b><small>out of 5</small></div>
+        <div class="stat"><span>Peer score</span><b class="amber" id="statMedian">—</b><small>median of raters</small></div>
         <div class="stat"><span>Ratings in</span><b id="statRatings">0</b><small id="statRatingsSub">of 0 possible</small></div>
+        <div class="stat"><span>Notes</span><b id="statNotes">0</b><small>notes in this room</small></div>
       </div>
     </div>
 
@@ -91,7 +126,6 @@
       <div class="results-head">
         <h2 id="resultsTitle">Live results</h2>
         <button class="btn ghost" type="button" id="copyResultsBtn">Copy summary</button>
-        <button class="btn ghost" type="button" id="csvBtn">Download CSV</button>
         <span class="live-stamp" id="liveStamp">Waiting for the first rating…</span>
       </div>
 
@@ -102,6 +136,111 @@
 
       <div id="resultsList"></div>
     </section>
+  </section>
+
+  <!-- groups -->
+  <section class="event wrap" data-view="groups" hidden>
+    <div class="event-head">
+      <div>
+        <p class="kicker">Event groups</p>
+        <h1>Groups &amp; exports</h1>
+        <p class="lead">Every group has its own room, its own ratings, and its own export. Sorted by group code, with the presentation slot from the draw.</p>
+      </div>
+      <div class="room-actions">
+        <button class="btn ghost" type="button" id="eventRefreshBtn">Refresh</button>
+        <button class="btn ghost" type="button" id="eventExportBtn">All groups CSV</button>
+        <button class="btn" type="button" id="eventDrawBtn">Draw order</button>
+      </div>
+    </div>
+
+    <form class="event-form" id="eventForm">
+      <div class="field">
+        <label for="eventSession">Session</label>
+        <select id="eventSession">
+          <option value="">All sessions</option>
+          <option value="Week 15">Week 15</option>
+          <option value="Week 16">Week 16</option>
+        </select>
+      </div>
+      <button class="btn primary" type="submit">Show groups</button>
+      <span class="setup-note">The session comes from the draw.</span>
+    </form>
+
+    <div class="event-table-wrap">
+      <table class="event-table">
+        <thead>
+          <tr>
+            <th scope="col">Slot</th>
+            <th scope="col">Group</th>
+            <th scope="col">Label</th>
+            <th scope="col">Status</th>
+            <th scope="col">Raters</th>
+            <th scope="col">Done</th>
+            <th scope="col">Mean</th>
+            <th scope="col">Peer score</th>
+            <th scope="col">Export</th>
+          </tr>
+        </thead>
+        <tbody id="eventRows"></tbody>
+      </table>
+    </div>
+
+    <p class="setup-note" id="eventNote"></p>
+  </section>
+
+  <!-- draw -->
+  <section class="draw wrap" data-view="draw" hidden>
+    <div class="event-head">
+      <div>
+        <p class="kicker">Presentation order</p>
+        <h1>Draw the order.</h1>
+        <p class="lead">The pool is drawn once, at the start of Week 15. Every group gets a slot, a group code, and its own room for peer ratings.</p>
+      </div>
+      <div class="room-actions">
+        <button class="btn ghost" type="button" id="drawCopyBtn">Copy order</button>
+        <button class="btn ghost" type="button" id="drawCsvBtn">Download CSV</button>
+        <button class="btn ghost" type="button" id="drawResetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="draw-controls">
+      <button class="btn primary" type="button" id="drawBtn">Draw the order →</button>
+      <div class="field">
+        <label for="drawSplit">Week 15 slots</label>
+        <input id="drawSplit" type="number" min="1" max="13" value="7">
+      </div>
+      <p class="setup-note" id="drawStatus"></p>
+    </div>
+
+    <div class="draw-grid">
+      <div class="event-table-wrap">
+        <table class="event-table draw-table">
+          <thead>
+            <tr>
+              <th scope="col">Slot</th>
+              <th scope="col">Session</th>
+              <th scope="col">Group</th>
+              <th scope="col">Leader</th>
+              <th scope="col">Members</th>
+              <th scope="col">Room title</th>
+              <th scope="col">Room</th>
+            </tr>
+          </thead>
+          <tbody id="drawRows"></tbody>
+        </table>
+      </div>
+
+      <aside class="draw-pool">
+        <h2>Pool</h2>
+        <p id="poolSummary"></p>
+        <p class="setup-note">Members stay on this device. The room title carries the group code and label only.</p>
+        <details>
+          <summary>Custom pool</summary>
+          <textarea id="poolText" rows="10" spellcheck="false" placeholder="第 1 組學生名單&#10;1123513 組長&#9;李昕倫"></textarea>
+          <button class="btn" type="button" id="poolApplyBtn">Use this pool</button>
+        </details>
+      </aside>
+    </div>
   </section>
 
   <!-- error -->

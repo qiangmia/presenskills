@@ -1,12 +1,19 @@
 /* ==========================================================================
    LIVE AUDIENCE — shared Firebase + checklist data
    Used by live.html (presenter dashboard) and rate.html (audience phone)
+
+   Data model (Firestore rules allow exactly these fields):
+     rooms/{roomCode}            hostUid, open, title, createdAt, updatedAt
+     rooms/{roomCode}/raters/{uid} initials, ratings, updatedAt
+
+   The room title carries the group identity, because a room has one title
+   field: "W15-G01 · Campus cup waste · Persuade".
    ========================================================================== */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
+  getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* Firebase web API keys are public identifiers, not server secrets.
@@ -107,6 +114,52 @@ export function itemById(id) {
   return ALL_ITEMS.find(item => item.id === id) || null;
 }
 
+/* ---------- group helpers ---------- */
+
+/* "G06 · Cup waste · Persuade" -> { groupNo: "G06", label: "Cup waste · Persuade" } */
+export function splitGroupTitle(title) {
+  const text = String(title || "").trim();
+  if (!text) return { groupNo: "", label: "" };
+
+  const parts = text.split(/\s*[·•]\s*/);
+  const first = parts[0].trim();
+  const match = first.match(/^(?:G|GROUP)\s*[-_ ]?\s*(\d{1,3})$/i);
+
+  if (match && parts.length > 1) {
+    return { groupNo: "G" + String(Number(match[1])).padStart(2, "0"), label: parts.slice(1).join(" · ").trim() };
+  }
+  return { groupNo: "", label: text };
+}
+
+/* "G06" -> { week: 0, no: 6 }. Sorting uses the group number. */
+export function parseGroupNo(value) {
+  const text = String(value || "").trim().toUpperCase();
+  if (!text) return { week: 0, no: 0, sort: 999999 };
+
+  const groupMatch = text.match(/G(?:ROUP)?\s*[-_ ]?\s*(\d{1,3})/);
+  const trailing = text.match(/(\d{1,3})\s*$/);
+
+  const no = groupMatch ? Number(groupMatch[1]) : (trailing ? Number(trailing[1]) : 0);
+
+  return { week: 0, no, sort: no };
+}
+
+/* Filename stem for an export: "G06 · Cup waste · Persuade" -> "G06_cup-waste-persuade" */
+export function fileSlug(room) {
+  const title = String((room && room.title) || "").trim();
+  const { groupNo, label } = splitGroupTitle(title);
+  const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const stem = groupNo.replace(/[^A-Za-z0-9_-]+/g, "") || "group";
+  return slug ? stem + "_" + slug : stem;
+}
+
+export function medianOf(values) {
+  const list = values.filter(value => typeof value === "number" && Number.isFinite(value)).sort((a, b) => a - b);
+  if (!list.length) return null;
+  const middle = Math.floor(list.length / 2);
+  return list.length % 2 ? list[middle] : (list[middle - 1] + list[middle]) / 2;
+}
+
 /* ---------- auth ---------- */
 let authPromise = null;
 
@@ -168,6 +221,8 @@ export function rateUrl(code) {
   return url.href;
 }
 
+/* The room title carries the group identity, because the rules allow a fixed
+   field set on room documents. */
 export async function createRoom(title) {
   const user = await ensureAuth();
   const cleanTitle = String(title || "").trim().slice(0, 80);
@@ -215,6 +270,17 @@ export function watchRaters(code, callback, onError) {
   }, onError);
 }
 
+export async function getRaters(code) {
+  const snap = await getDocs(collection(db, "rooms", code, "raters"));
+  return snap.docs.map(entry => ({ id: entry.id, ...entry.data() }));
+}
+
+/* Every room is readable, so the groups view can list the whole course set. */
+export async function listRooms() {
+  const snap = await getDocs(collection(db, "rooms"));
+  return snap.docs.map(entry => ({ code: entry.id, ...entry.data() }));
+}
+
 export async function closeRoom(code) {
   await ensureAuth();
   await updateDoc(doc(db, "rooms", code), {
@@ -223,15 +289,26 @@ export async function closeRoom(code) {
   });
 }
 
+export async function reopenRoom(code) {
+  await ensureAuth();
+  await updateDoc(doc(db, "rooms", code), {
+    open: true,
+    updatedAt: serverTimestamp()
+  });
+}
+
 export async function loadMyRatings(code) {
   const user = await ensureAuth();
   const snap = await getDoc(doc(db, "rooms", code, "raters", user.uid));
-  if (!snap.exists()) return { initials: "", ratings: {} };
+  if (!snap.exists()) return { initials: "", ratings: {}, note: "" };
   const data = snap.data();
-  return { initials: data.initials || "", ratings: data.ratings || {} };
+  return { initials: data.initials || "", ratings: data.ratings || {}, note: data.note || "" };
 }
 
-export async function saveRatings(code, initials, ratings) {
+/* Notes live beside the ratings. The current security rules accept the
+   ratings fields only, so the note write can be refused; the caller keeps
+   the ratings either way. */
+export async function saveRatings(code, initials, ratings, note, options = {}) {
   const user = await ensureAuth();
   const cleanRatings = {};
   ALL_ITEMS.forEach(item => {
@@ -239,13 +316,29 @@ export async function saveRatings(code, initials, ratings) {
     if (score !== null) cleanRatings[item.id] = score;
   });
 
-  await setDoc(doc(db, "rooms", code, "raters", user.uid), {
+  const payload = {
     initials: String(initials || "").trim().slice(0, 24),
     ratings: cleanRatings,
     updatedAt: serverTimestamp()
-  });
+  };
 
+  if (options.withNote) {
+    payload.note = String(note || "").trim().slice(0, 240);
+  }
+
+  await setDoc(doc(db, "rooms", code, "raters", user.uid), payload);
   return user.uid;
+}
+
+/* One probe tells the page whether this room stores notes. */
+export async function probeNoteSupport(code, initials, ratings) {
+  try {
+    await saveRatings(code, initials, ratings, "probe", { withNote: true });
+    return true;
+  } catch (error) {
+    if (error.code === "permission-denied") return false;
+    throw error;
+  }
 }
 
 /* ---------- aggregation ---------- */
@@ -259,6 +352,7 @@ export function aggregateRaters(raters) {
   let raterCount = 0;
   let totalRatings = 0;
   let totalPoints = 0;
+  const raterSummaries = [];
 
   raters.forEach(rater => {
     const ratings = rater.ratings || {};
@@ -266,7 +360,19 @@ export function aggregateRaters(raters) {
       .map(item => item.id)
       .filter(id => normalizeScore(ratings[id]) !== null);
 
-    if (ratedIds.length) raterCount += 1;
+    if (ratedIds.length) {
+      raterCount += 1;
+      const points = ratedIds.reduce((sum, id) => sum + normalizeScore(ratings[id]), 0);
+      raterSummaries.push({
+        id: rater.id,
+        initials: rater.initials || "",
+        note: rater.note || "",
+        rated: ratedIds.length,
+        complete: ratedIds.length === MAX_RATINGS,
+        points,
+        mean: points / ratedIds.length
+      });
+    }
     if (ratedIds.length === MAX_RATINGS) completed += 1;
 
     ratedIds.forEach(id => {
@@ -280,19 +386,33 @@ export function aggregateRaters(raters) {
     });
   });
 
+  /* Peer score: the median of each rater's own mean, so one rater carries one voice. */
+  const peerScore = medianOf(raterSummaries.map(entry => entry.mean));
+
   return {
     byCriterion,
     raterCount,
     completed,
     totalRatings,
     totalPoints,
-    average: totalRatings ? totalPoints / totalRatings : null
+    average: totalRatings ? totalPoints / totalRatings : null,
+    peerScore,
+    raters: raterSummaries
   };
 }
 
 export function criterionAverage(cell) {
   if (!cell || !cell.total) return null;
   return cell.points / cell.total;
+}
+
+export function criterionMedian(cell) {
+  if (!cell || !cell.total) return null;
+  const scores = [];
+  for (let score = 1; score <= 5; score += 1) {
+    for (let i = 0; i < cell[score]; i += 1) scores.push(score);
+  }
+  return medianOf(scores);
 }
 
 export function domainSummary(agg) {

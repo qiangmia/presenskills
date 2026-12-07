@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rate the delivery — Live Audience</title>
+<title>Rate the delivery — Delivery &amp; Peer-review</title>
 <meta name="description" content="Rate a presentation on 18 delivery criteria from 1 to 5. Ratings save automatically.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315171a'/%3E%3Crect x='7' y='8' width='18' height='3' fill='%23d9a22e'/%3E%3Crect x='7' y='15' width='12' height='2' fill='%23f3efe5'/%3E%3Crect x='7' y='21' width='18' height='2' fill='%23b23a2c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="live.css">
@@ -11,7 +11,7 @@
 <body class="rate-page">
 
 <header class="livebar">
-  <a class="brand" href="week11.html"><i aria-hidden="true"></i>Delivery<span> / Deck-Sync</span></a>
+  <a class="brand" href="index.html"><i aria-hidden="true"></i>Delivery<span> / Peer-review</span></a>
   <span class="room-chip" id="roomChip">------</span>
 </header>
 
@@ -28,7 +28,7 @@
       <h1>Could not join.</h1>
       <p id="errorMessage">Check the room link and try again.</p>
       <button class="btn primary" type="button" id="retryBtn">Try again</button>
-      <a class="btn" href="week11.html">Back to checklist</a>
+      <a class="btn" href="index.html">Back to checklist</a>
       <p class="error-detail" id="errorDetail"></p>
     </div>
   </section>
@@ -38,7 +38,13 @@
       <p class="kicker">Live audience audit</p>
       <h1>Rate the delivery.</h1>
       <p class="lead" id="rateLead">Tap one rating for each criterion. Your feedback saves as you go — no submit button.</p>
-      <p class="room-label">Room <b id="roomCodeLabel">------</b> · <span id="roomTitleText">Delivery &amp; Deck-Sync</span></p>
+      <div class="group-banner">
+        <span class="group-banner__label">You are rating</span>
+        <b id="groupBannerTitle">Delivery &amp; Peer-review</b>
+        <span class="group-banner__meta">Room <b id="groupBannerCode">------</b></span>
+        <span class="group-banner__hint">Check the group on the screen matches this page. A different group has its own room.</span>
+      </div>
+      <p class="room-label">Session <b id="roomTitleText">Delivery &amp; Peer-review</b></p>
     </div>
 
     <div class="scale-key" aria-label="Rating scale">
@@ -69,6 +75,13 @@
     </div>
 
     <div class="rate-list" id="rateList"></div>
+
+    <section class="note-field" id="noteField" hidden>
+      <h2>One specific note</h2>
+      <p>Name one thing that worked and one thing to improve. This note goes to the presenters with your ratings.</p>
+      <textarea id="noteInput" rows="3" maxlength="240" placeholder="e.g. The opening line was clear and the room stayed with you. The second slide had a lot of text to read."></textarea>
+      <span class="note-count" id="noteCount">0 / 240</span>
+    </section>
 
     <div class="done-note" id="doneNote" hidden>
       All 18 rated. Thank you — you can close this page.

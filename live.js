@@ -1,14 +1,22 @@
 /* ==========================================================================
    LIVE AUDIENCE — presenter dashboard
+   One room per group. Export on close. Draw the order. Groups overview.
    ========================================================================== */
 
 import {
-  DOMAINS, ALL_ITEMS, ARC_STRIP_HTML, ensureAuth, createRoom, getRoom, watchRoom, watchRaters,
-  closeRoom, aggregateRaters, criterionAverage, domainSummary, rateUrl,
-  normalizeRoomCode, isValidRoomCode, formatDate, formatScore
+  DOMAINS, ALL_ITEMS, ARC_STRIP_HTML, ensureAuth, createRoom, getRoom, watchRoom,
+  watchRaters, getRaters, listRooms, closeRoom, reopenRoom, aggregateRaters, criterionAverage,
+  domainSummary, rateUrl, normalizeRoomCode, isValidRoomCode, formatDate, formatScore,
+  parseGroupNo, splitGroupTitle, fileSlug
 } from "./live-core.js";
 
+import { GROUPING_TEXT, parsePool, defaultPool, shuffle, groupCode } from "./course-groups.js";
+
 const HOST_KEY = "eps-live-host-room";
+const DRAW_KEY = "eps-draw-order";
+const POOL_KEY = "eps-pool-text";
+const SESSION_KEY = "eps-session-filter";
+
 const $ = (selector, root = document) => (root || document).querySelector(selector);
 const $$ = (selector, root = document) => Array.from((root || document).querySelectorAll(selector));
 
@@ -21,8 +29,13 @@ const state = {
   isHost: false,
   unsubRoom: null,
   unsubRaters: null,
-  qr: null
+  pollTimer: null,
+  qr: null,
+  session: "",
+  groupRows: []
 };
+
+const exportedKeys = new Set();
 
 function escapeHTML(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
@@ -34,6 +47,22 @@ function showView(name) {
   $$("[data-view]").forEach(view => {
     view.hidden = view.dataset.view !== name;
   });
+}
+
+/* ---------- local storage helpers ---------- */
+function readStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (error) {
+    return fallback;
+  }
+}
+
+function writeStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) { /* ignore */ }
 }
 
 function savedRoom() {
@@ -48,6 +77,108 @@ function forgetRoom() {
   try { localStorage.removeItem(HOST_KEY); } catch (error) { /* ignore */ }
 }
 
+function savedSession() {
+  try { return localStorage.getItem(SESSION_KEY) || ""; } catch (error) { return ""; }
+}
+
+function rememberSession(value) {
+  try { localStorage.setItem(SESSION_KEY, value); } catch (error) { /* ignore */ }
+}
+
+/* ---------- pool and draw ---------- */
+function poolText() {
+  try {
+    return localStorage.getItem(POOL_KEY) || GROUPING_TEXT;
+  } catch (error) {
+    return GROUPING_TEXT;
+  }
+}
+
+function currentPool() {
+  const groups = parsePool(poolText());
+  return groups.length ? groups : defaultPool();
+}
+
+function drawState() {
+  return readStore(DRAW_KEY, null);
+}
+
+function setDrawState(value) {
+  writeStore(DRAW_KEY, value);
+}
+
+function buildDraw() {
+  const split = Math.max(1, Math.min(13, Number($("#drawSplit").value) || 7));
+  const groups = shuffle(currentPool());
+
+  const slots = groups.map((group, index) => {
+    const slot = index + 1;
+    const code = groupCode(group.no);
+    return {
+      slot,
+      session: slot <= split ? "Week 15" : "Week 16",
+      poolNo: group.no,
+      groupNo: code,
+      leader: group.leader,
+      size: group.size,
+      members: group.members,
+      title: code + " · Group " + group.no,
+      roomCode: ""
+    };
+  });
+
+  const state = {
+    drawnAt: new Date().toISOString(),
+    split,
+    slots
+  };
+  setDrawState(state);
+  return state;
+}
+
+function drawText() {
+  const draw = drawState();
+  if (!draw) return "";
+
+  const lines = [
+    "FINAL REPORT — PRESENTATION ORDER",
+    "Drawn: " + new Date(draw.drawnAt).toLocaleString("en-GB"),
+    ""
+  ];
+
+  draw.slots.forEach(slot => {
+    lines.push(
+      String(slot.slot).padStart(2, "0") + " · " + slot.session + " · " + slot.groupNo +
+      " · Group " + slot.poolNo + " · Leader " + slot.leader +
+      (slot.roomCode ? " · Room " + slot.roomCode : "")
+    );
+  });
+
+  return lines.join("\n");
+}
+
+function drawCsvText() {
+  const draw = drawState();
+  if (!draw) return "";
+
+  const header = ["Slot", "Session", "Group code", "Pool group", "Leader", "Members", "Student numbers", "Room code", "Audience link"];
+  const rows = [header];
+
+  draw.slots.forEach(slot => {
+    rows.push([
+      slot.slot, slot.session, slot.groupNo, slot.poolNo, slot.leader, slot.size,
+      slot.members.map(member => member.id + " " + member.name).join(" | "),
+      slot.roomCode || "",
+      slot.roomCode ? rateUrl(slot.roomCode) : ""
+    ]);
+  });
+
+  return rows.map(row => row.map(value => {
+    const text = String(value == null ? "" : value);
+    return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }).join(",")).join("\r\n");
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   showView("loading");
@@ -55,6 +186,19 @@ async function boot() {
     state.user = await ensureAuth();
 
     const params = new URLSearchParams(window.location.search);
+    const view = (params.get("view") || "").trim().toLowerCase();
+    state.session = savedSession();
+    $("#eventSession").value = state.session;
+
+    if (view === "draw") {
+      openDraw();
+      return;
+    }
+    if (view === "groups") {
+      openGroups();
+      return;
+    }
+
     const urlCode = normalizeRoomCode(params.get("room") || "");
     const storedCode = normalizeRoomCode(savedRoom());
     const code = urlCode || storedCode;
@@ -85,6 +229,7 @@ async function boot() {
   }
 }
 
+/* ---------- single group room ---------- */
 function openRoom(code, room) {
   state.code = code;
   state.room = room;
@@ -93,9 +238,19 @@ function openRoom(code, room) {
   state.agg = aggregateRaters([]);
 
   if (state.isHost) rememberRoom(code);
+
   try {
     history.replaceState(null, "", "?room=" + encodeURIComponent(code));
   } catch (error) { /* ignore */ }
+
+  const { groupNo } = splitGroupTitle(room.title);
+  const draw = drawState();
+  const slot = draw ? draw.slots.find(entry => entry.groupNo === groupNo) : null;
+  if (slot) {
+    state.session = slot.session;
+    rememberSession(state.session);
+    $("#eventSession").value = state.session;
+  }
 
   renderRoom();
   renderStats();
@@ -113,10 +268,15 @@ function subscribe(code) {
       showError(new Error("This room no longer exists."));
       return;
     }
+    const previous = state.room;
     state.room = room;
     state.isHost = !!state.user && room.hostUid === state.user.uid;
     renderStatus();
     renderRoomTitle();
+
+    if (room.open === false && previous && previous.open !== false) {
+      exportRoom(code, room);
+    }
   }, error => {
     $("#liveStamp").textContent = "Live updates paused — " + error.message;
   });
@@ -129,6 +289,25 @@ function subscribe(code) {
   }, error => {
     $("#liveStamp").textContent = "Could not read ratings — " + error.message;
   });
+
+  startPolling(code);
+}
+
+/* The live channel keeps the dashboard fresh; this short poll catches a
+   dropped stream on a classroom network. */
+function startPolling(code) {
+  if (state.pollTimer) window.clearInterval(state.pollTimer);
+  state.pollTimer = window.setInterval(async () => {
+    if (state.code !== code) return;
+    try {
+      const raters = await getRaters(code);
+      if (raters.length === state.raters.length) return;
+      state.raters = raters;
+      state.agg = aggregateRaters(raters);
+      renderStats();
+      renderResults();
+    } catch (error) { /* the live channel covers this */ }
+  }, 8000);
 }
 
 /* ---------- room rendering ---------- */
@@ -141,13 +320,75 @@ function renderRoom() {
   $("#qrCode").textContent = state.code;
   renderQR(url);
 
-  $("#roomTitle").value = state.room && state.room.title ? state.room.title : "";
+  const { groupNo, label } = splitGroupTitle(state.room && state.room.title ? state.room.title : "");
+  $("#roomGroupNo").value = groupNo;
+  $("#roomTitle").value = label || (state.room && state.room.title) || "";
+
+  const draw = drawState();
+  const slot = draw ? draw.slots.find(entry => entry.groupNo === groupNo) : null;
+  if (slot) {
+    $("#nextSlot").value = "Slot " + slot.slot + " · " + slot.session;
+  }
+
+  renderNextGroup(groupNo);
+}
+
+function renderNextGroup(currentGroupNo) {
+  const draw = drawState();
+  const hint = $("#nextHint");
+
+  if (!draw) {
+    $("#nextGroupNo").value = "";
+    $("#nextTitle").value = "";
+    $("#nextSlot").value = "";
+    hint.textContent = "Draw the order to fill the next group automatically.";
+    return;
+  }
+
+  const next = draw.slots.find(entry => entry.groupNo !== currentGroupNo && !entry.roomCode);
+  if (!next) {
+    $("#nextGroupNo").value = "";
+    $("#nextTitle").value = "";
+    $("#nextSlot").value = "";
+    hint.textContent = "Every slot in the draw has a room.";
+    return;
+  }
+
+  $("#nextGroupNo").value = next.groupNo;
+  $("#nextTitle").value = next.title;
+  $("#nextSlot").value = "Slot " + next.slot + " · " + next.session;
+  hint.textContent = "Slot " + next.slot + " of " + draw.slots.length + " · Group " + next.poolNo +
+    " · Leader " + next.leader + " · " + next.size + " members";
 }
 
 function renderRoomTitle() {
-  const title = state.room && state.room.title ? state.room.title : "Delivery & Deck-Sync";
+  const room = state.room || {};
+  const { groupNo, label } = splitGroupTitle(room.title);
+  const title = label || room.title || "Delivery & Peer-review";
+
   $("#roomTitleDisplay").textContent = title;
   document.title = title + " — Live Audience";
+
+  const groupBadge = $("#roomGroupBadge");
+  if (groupNo) {
+    groupBadge.textContent = groupNo;
+    groupBadge.hidden = false;
+  } else {
+    groupBadge.hidden = true;
+  }
+
+  const draw = drawState();
+  const slot = draw ? draw.slots.find(entry => entry.groupNo === groupNo) : null;
+  const slotBadge = $("#roomSlotBadge");
+  if (slot) {
+    slotBadge.textContent = "Slot " + slot.slot + " · " + slot.session;
+    slotBadge.hidden = false;
+  } else {
+    slotBadge.hidden = true;
+  }
+
+  $("#groupsLink").href = "live.html?view=groups";
+  $("#drawLink").href = "live.html?view=draw";
 }
 
 function renderStatus() {
@@ -161,6 +402,10 @@ function renderStatus() {
   const closeButton = $("#closeRoomBtn");
   closeButton.disabled = !state.isHost || !open;
   closeButton.textContent = open ? "Close room" : "Room closed";
+
+  const reopenButton = $("#reopenRoomBtn");
+  reopenButton.hidden = open;
+  reopenButton.disabled = !state.isHost;
 }
 
 function renderQR(url) {
@@ -187,7 +432,6 @@ function renderQR(url) {
   if (image) image.alt = "QR code for the audience rating page, room " + state.code;
 }
 
-/* ---------- stats ---------- */
 function renderStats() {
   const agg = state.agg;
   const summaries = domainSummary(agg);
@@ -195,8 +439,10 @@ function renderStats() {
   $("#statRaters").textContent = agg.raterCount;
   $("#statCompleted").textContent = agg.completed;
   $("#statAverage").textContent = formatScore(agg.average);
+  $("#statMedian").textContent = formatScore(agg.peerScore);
   $("#statRatings").textContent = agg.totalRatings;
   $("#statRatingsSub").textContent = "of " + (agg.raterCount * ALL_ITEMS.length) + " possible";
+  $("#statNotes").textContent = agg.raters.filter(rater => (rater.note || "").trim()).length;
 
   $("#waitingNote").hidden = agg.raterCount > 0;
 
@@ -242,7 +488,7 @@ function renderResults() {
             "</div>" +
             '<div class="bar-counts">' +
               [1, 2, 3, 4, 5].map(score => (
-                '<span class="c-' + score + '">' + score + ':<b>' + cell[score] + "</b></span>"
+                '<span class="c-' + score + '">' + score + ":<b>" + cell[score] + "</b></span>"
               )).join("") +
             "</div>" +
           "</div>" +
@@ -267,7 +513,7 @@ function renderResults() {
   $("#resultsList").innerHTML = html;
 }
 
-/* ---------- actions ---------- */
+/* ---------- helpers ---------- */
 async function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     await navigator.clipboard.writeText(text);
@@ -290,13 +536,38 @@ function flashButton(button, message) {
   window.setTimeout(() => { button.textContent = original; }, 1800);
 }
 
+function csvCell(value) {
+  const text = String(value == null ? "" : value);
+  return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+
+function csvRows(rows) {
+  return rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+}
+
+function download(filename, text) {
+  const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- exports ---------- */
 function summaryText() {
   const agg = state.agg;
+  const { groupNo, label } = splitGroupTitle(state.room && state.room.title ? state.room.title : "");
   const lines = [
-    "DELIVERY & DECK-SYNC — LIVE AUDIENCE",
+    "DELIVERY & PEER-REVIEW — LIVE AUDIENCE",
+    "Group: " + (groupNo || "—") + (label ? " · " + label : ""),
     "Room: " + state.code,
-    "Session: " + ((state.room && state.room.title) || "Delivery & Deck-Sync"),
-    "Raters: " + agg.raterCount + " · Completed: " + agg.completed + " · Class average: " + (agg.average === null ? "—" : formatScore(agg.average) + " / 5"),
+    "Raters: " + agg.raterCount + " · Completed: " + agg.completed +
+      " · Class average: " + (agg.average === null ? "—" : formatScore(agg.average) + " / 5") +
+      " · Peer score (median): " + (agg.peerScore === null ? "—" : formatScore(agg.peerScore) + " / 5"),
     ""
   ];
 
@@ -316,39 +587,307 @@ function summaryText() {
   return lines.join("\n").trim();
 }
 
-function csvText() {
-  const rows = [["Room", "Session", "Domain", "Criterion", "1", "2", "3", "4", "5", "Average /5"]];
-  const session = (state.room && state.room.title) || "Delivery & Deck-Sync";
+function summaryCsvText(agg, room, code) {
+  const rows = [["Room", "Group", "Session", "Domain", "Criterion", "1", "2", "3", "4", "5", "Average /5"]];
+  const { groupNo, label } = splitGroupTitle((room && room.title) || "");
   DOMAINS.forEach(domain => {
     domain.items.forEach(item => {
-      const cell = state.agg.byCriterion[item.id];
+      const cell = agg.byCriterion[item.id];
       const average = criterionAverage(cell);
       rows.push([
-        state.code, session, domain.label, item.title,
+        code, groupNo, label || "Delivery & Peer-review", domain.label, item.title,
         cell[1], cell[2], cell[3], cell[4], cell[5],
         average === null ? "" : formatScore(average)
       ]);
     });
   });
 
-  return rows.map(row => row.map(value => {
-    const text = String(value == null ? "" : value);
-    return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
-  }).join(",")).join("\r\n");
+  return csvRows(rows);
 }
 
-function downloadCSV() {
-  const blob = new Blob([csvText()], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "delivery-live-" + state.code + ".csv";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+function ratersCsvText(agg, room, code) {
+  const header = [
+    "Room", "Group", "Session", "Rater ID", "Initials", "Rated", "Complete", "Mean",
+    "Note", ...ALL_ITEMS.map(item => item.id), "Total"
+  ];
+  const { groupNo, label } = splitGroupTitle((room && room.title) || "");
+  const rows = [header];
+
+  agg.raters.forEach(rater => {
+    const scores = ALL_ITEMS.map(item => {
+      const value = rater.scores && rater.scores[item.id];
+      return value === undefined || value === null ? "" : value;
+    });
+    rows.push([
+      code, groupNo, label || "Delivery & Peer-review", rater.id, rater.initials,
+      rater.rated, rater.complete ? "yes" : "no", rater.mean.toFixed(2),
+      rater.note || "", ...scores, rater.points
+    ]);
+  });
+
+  return csvRows(rows);
 }
 
+function raterRowsWithScores(raters) {
+  const agg = aggregateRaters(raters);
+  agg.raters = agg.raters.map(entry => {
+    const source = raters.find(rater => rater.id === entry.id) || {};
+    return { ...entry, scores: source.ratings || {} };
+  });
+  return agg;
+}
+
+async function exportRoom(code, room, options = {}) {
+  const updated = room && room.updatedAt && room.updatedAt.toMillis ? room.updatedAt.toMillis() : "open";
+  const key = code + "|" + updated;
+  if (exportedKeys.has(key)) return false;
+  exportedKeys.add(key);
+
+  let raters = options.raters;
+  if (!raters) {
+    try {
+      raters = await getRaters(code);
+    } catch (error) {
+      raters = [];
+    }
+  }
+
+  const agg = raterRowsWithScores(raters);
+  const slug = fileSlug(room);
+  download(slug + "_raters.csv", ratersCsvText(agg, room, code));
+  download(slug + "_summary.csv", summaryCsvText(agg, room, code));
+
+  const status = $("#exportStatus");
+  if (status) {
+    status.hidden = false;
+    status.textContent = "Export ready · " + slug + "_raters.csv and " + slug + "_summary.csv downloaded.";
+  }
+  return true;
+}
+
+/* ---------- groups view ---------- */
+function openGroups() {
+  showView("groups");
+  $("#groupsLink").href = "live.html?view=groups";
+  $("#drawLink").href = "live.html?view=draw";
+  try {
+    history.replaceState(null, "", "?view=groups");
+  } catch (error) { /* ignore */ }
+  loadGroups();
+}
+
+async function loadGroups() {
+  const rows = $("#eventRows");
+  rows.innerHTML = '<tr><td colspan="9">Loading groups…</td></tr>';
+  const note = $("#eventNote");
+  note.textContent = "";
+
+  let rooms = [];
+  try {
+    rooms = await listRooms();
+  } catch (error) {
+    note.textContent = "The group list is unavailable on this connection.";
+  }
+
+  const session = ($("#eventSession").value || "").trim();
+  state.session = session;
+  rememberSession(session);
+
+  const draw = drawState();
+  const slotByGroup = {};
+  if (draw) draw.slots.forEach(slot => { slotByGroup[slot.groupNo] = slot; });
+
+  const withGroups = rooms
+    .map(room => {
+      const { groupNo, label } = splitGroupTitle(room.title);
+      return { room, groupNo, label };
+    })
+    .filter(entry => {
+      if (!entry.groupNo) return false;
+      if (!session) return true;
+      const slot = slotByGroup[entry.groupNo];
+      return slot ? slot.session === session : true;
+    })
+    .sort((a, b) => {
+      const left = parseGroupNo(a.groupNo);
+      const right = parseGroupNo(b.groupNo);
+      if (left.sort !== right.sort) return left.sort - right.sort;
+      return a.label.localeCompare(b.label);
+    });
+
+  const enriched = [];
+  for (const entry of withGroups) {
+    let agg = aggregateRaters([]);
+    try {
+      agg = raterRowsWithScores(await getRaters(entry.room.code));
+    } catch (error) { /* keep empty aggregate */ }
+    enriched.push({ ...entry, agg });
+  }
+
+  state.groupRows = enriched;
+  renderGroupRows();
+
+  note.textContent = enriched.length
+    ? enriched.length + " group rooms" + (session ? " in " + session : "") + ". Each room exports separately."
+    : "No group rooms" + (session ? " in " + session : "") + " yet.";
+}
+
+function renderGroupRows() {
+  const rows = $("#eventRows");
+  if (!state.groupRows.length) {
+    rows.innerHTML = '<tr><td colspan="9">No groups yet.</td></tr>';
+    return;
+  }
+
+  const draw = drawState();
+  const slotByGroup = {};
+  if (draw) draw.slots.forEach(slot => { slotByGroup[slot.groupNo] = slot; });
+
+  rows.innerHTML = state.groupRows.map(entry => {
+    const room = entry.room;
+    const agg = entry.agg;
+    const slot = slotByGroup[entry.groupNo];
+    const status = room.open === false ? "Closed" : "Open";
+    const statusClass = room.open === false ? "st-closed" : "st-open";
+
+    return (
+      "<tr>" +
+        "<td>" + (slot ? "Slot " + slot.slot : "—") + "</td>" +
+        "<td><b>" + escapeHTML(entry.groupNo) + "</b></td>" +
+        "<td>" + escapeHTML(entry.label) + "</td>" +
+        '<td><span class="status-chip ' + statusClass + '">' + status + "</span></td>" +
+        "<td>" + agg.raterCount + "</td>" +
+        "<td>" + agg.completed + "</td>" +
+        "<td>" + formatScore(agg.average) + "</td>" +
+        "<td>" + formatScore(agg.peerScore) + "</td>" +
+        '<td class="row-actions">' +
+          '<a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '">Open</a>' +
+          '<button class="btn ghost" type="button" data-export="' + escapeHTML(room.code) + '">CSV</button>' +
+        "</td>" +
+      "</tr>"
+    );
+  }).join("");
+}
+
+function groupsCsvText() {
+  const header = [
+    "Slot", "Session", "Group", "Room", "Label", "Status", "Raters", "Completed", "Mean", "Peer score",
+    ...DOMAINS.map(domain => domain.label)
+  ];
+  const rows = [header];
+
+  const draw = drawState();
+  const slotByGroup = {};
+  if (draw) draw.slots.forEach(slot => { slotByGroup[slot.groupNo] = slot; });
+
+  state.groupRows.forEach(entry => {
+    const room = entry.room;
+    const agg = entry.agg;
+    const slot = slotByGroup[entry.groupNo];
+    const domains = domainSummary(agg);
+
+    rows.push([
+      slot ? slot.slot : "", slot ? slot.session : "",
+      entry.groupNo, room.code, entry.label,
+      room.open === false ? "Closed" : "Open",
+      agg.raterCount, agg.completed,
+      agg.average === null ? "" : formatScore(agg.average),
+      agg.peerScore === null ? "" : formatScore(agg.peerScore),
+      ...domains.map(domain => domain.average === null ? "" : formatScore(domain.average))
+    ]);
+  });
+
+  return csvRows(rows);
+}
+
+async function exportGroupRow(code) {
+  const entry = state.groupRows.find(item => item.room.code === code);
+  if (!entry) return;
+  let raters = [];
+  try {
+    raters = await getRaters(code);
+  } catch (error) { /* keep empty */ }
+  const agg = raterRowsWithScores(raters);
+  const slug = fileSlug(entry.room);
+  download(slug + "_raters.csv", ratersCsvText(agg, entry.room, code));
+  download(slug + "_summary.csv", summaryCsvText(agg, entry.room, code));
+}
+
+/* ---------- draw view ---------- */
+function openDraw() {
+  showView("draw");
+  $("#groupsLink").href = "live.html?view=groups";
+  $("#drawLink").href = "live.html?view=draw";
+  try {
+    history.replaceState(null, "", "?view=draw");
+  } catch (error) { /* ignore */ }
+  renderDraw();
+}
+
+function renderDraw() {
+  const draw = drawState();
+  const pool = currentPool();
+  const rows = $("#drawRows");
+
+  $("#poolSummary").textContent = pool.length + " groups · " +
+    pool.reduce((sum, group) => sum + group.size, 0) + " students";
+  $("#poolText").value = poolText();
+
+  if (!draw) {
+    rows.innerHTML = '<tr><td colspan="7">No draw yet. Draw the order to set the presentation slots.</td></tr>';
+    $("#drawStatus").textContent = "The pool is ready.";
+    $("#drawSplit").value = 7;
+    return;
+  }
+
+  $("#drawSplit").value = draw.split;
+  $("#drawStatus").textContent = "Drawn " + new Date(draw.drawnAt).toLocaleString("en-GB") +
+    " · " + draw.slots.length + " slots · Week 15 holds slots 1–" + draw.split;
+
+  rows.innerHTML = draw.slots.map((slot, index) => (
+    "<tr>" +
+      "<td><b>" + slot.slot + "</b></td>" +
+      "<td>" + escapeHTML(slot.session) + "</td>" +
+      "<td><b>" + escapeHTML(slot.groupNo) + "</b><br><small>Group " + slot.poolNo + "</small></td>" +
+      "<td>" + escapeHTML(slot.leader) + "</td>" +
+      "<td>" + slot.size + "</td>" +
+      '<td><input class="draw-title" type="text" maxlength="80" data-slot="' + index + '" value="' + escapeHTML(slot.title) + '"></td>' +
+      "<td>" + (
+        slot.roomCode
+          ? '<a class="btn ghost" href="live.html?room=' + encodeURIComponent(slot.roomCode) + '">' + escapeHTML(slot.roomCode) + "</a>"
+          : '<button class="btn ghost" type="button" data-create="' + index + '">Create</button>'
+      ) + "</td>" +
+    "</tr>"
+  )).join("");
+}
+
+async function createRoomForSlot(index) {
+  const draw = drawState();
+  if (!draw) return;
+  const slot = draw.slots[index];
+  if (!slot) return;
+
+  const input = $(".draw-title[data-slot='" + index + "']");
+  const title = input && input.value.trim() ? input.value.trim() : slot.title;
+
+  const button = $("button[data-create='" + index + "']");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Creating…";
+  }
+
+  try {
+    const code = await createRoom(title);
+    slot.roomCode = code;
+    slot.title = title;
+    setDrawState(draw);
+    renderDraw();
+  } catch (error) {
+    showError(error);
+  }
+}
+
+/* ---------- errors ---------- */
 function showError(error) {
   showView("error");
   $("#errorMessage").textContent = error && error.message
@@ -364,8 +903,12 @@ $("#createForm").addEventListener("submit", async event => {
   button.disabled = true;
   button.textContent = "Creating room…";
 
+  const groupNo = $("#roomGroupNo").value.trim();
+  const label = $("#roomTitle").value.trim();
+  const title = groupNo && label ? groupNo + " · " + label : (groupNo || label);
+
   try {
-    const code = await createRoom($("#roomTitle").value);
+    const code = await createRoom(title);
     const room = await getRoom(code);
     openRoom(code, room);
   } catch (error) {
@@ -373,6 +916,48 @@ $("#createForm").addEventListener("submit", async event => {
   } finally {
     button.disabled = false;
     button.textContent = "Create live room →";
+  }
+});
+
+$("#createNextForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("#createNextBtn");
+  button.disabled = true;
+  button.textContent = "Creating room…";
+
+  try {
+    const previousCode = state.code;
+    const previousRoom = state.room;
+    if (previousCode && previousRoom && previousRoom.open !== false) {
+      await closeRoom(previousCode);
+      const fresh = await getRoom(previousCode);
+      if (fresh) await exportRoom(previousCode, fresh);
+    }
+
+    const groupNo = $("#nextGroupNo").value.trim();
+    const label = $("#nextTitle").value.trim();
+    const title = groupNo && label ? groupNo + " · " + label : (groupNo || label);
+
+    const code = await createRoom(title);
+    const room = await getRoom(code);
+
+    const draw = drawState();
+    if (draw) {
+      const slot = draw.slots.find(entry => entry.groupNo === groupNo);
+      if (slot) {
+        slot.roomCode = code;
+        slot.title = title;
+        setDrawState(draw);
+      }
+    }
+
+    $("#newRoomPanel").open = false;
+    openRoom(code, room);
+  } catch (error) {
+    showError(error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create room →";
   }
 });
 
@@ -393,33 +978,37 @@ $("#openRateBtn").addEventListener("click", () => {
 $("#closeRoomBtn").addEventListener("click", async event => {
   const button = event.currentTarget;
   if (!state.isHost) return;
-  if (!window.confirm("Close this room? Students will no longer be able to submit ratings. Results stay visible here.")) return;
+  if (!window.confirm("Close this room? Ratings stop, the group export downloads, and students can still review their answers.")) return;
 
   button.disabled = true;
   try {
     await closeRoom(state.code);
+    const fresh = await getRoom(state.code);
+    if (fresh) await exportRoom(state.code, fresh);
+    const status = $("#exportStatus");
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Room closed. The export files are in your downloads folder.";
+    }
   } catch (error) {
     $("#liveStamp").textContent = "Could not close the room — " + error.message;
     button.disabled = false;
   }
 });
 
-$("#newRoomBtn").addEventListener("click", async () => {
-  const message = state.isHost
-    ? "Start a new room with a new code? The current room will be closed."
-    : "Start a new room with a new code?";
-  if (!window.confirm(message)) return;
-
+$("#reopenRoomBtn").addEventListener("click", async () => {
+  if (!state.isHost) return;
   try {
-    if (state.isHost && state.room && state.room.open !== false) {
-      await closeRoom(state.code);
-    }
-    const code = await createRoom(state.room && state.room.title ? state.room.title : "");
-    const room = await getRoom(code);
-    openRoom(code, room);
+    await reopenRoom(state.code);
   } catch (error) {
-    showError(error);
+    $("#liveStamp").textContent = "Could not reopen the room — " + error.message;
   }
+});
+
+$("#newRoomBtn").addEventListener("click", () => {
+  const panel = $("#newRoomPanel");
+  panel.open = !panel.open;
+  if (panel.open) $("#nextGroupNo").focus();
 });
 
 $("#copyResultsBtn").addEventListener("click", async event => {
@@ -432,7 +1021,94 @@ $("#copyResultsBtn").addEventListener("click", async event => {
   }
 });
 
-$("#csvBtn").addEventListener("click", downloadCSV);
+$("#summaryBtn").addEventListener("click", () => {
+  const slug = fileSlug(state.room);
+  download(slug + "_summary.csv", summaryCsvText(state.agg, state.room, state.code));
+});
+
+$("#ratersBtn").addEventListener("click", () => {
+  const slug = fileSlug(state.room);
+  download(slug + "_raters.csv", ratersCsvText(raterRowsWithScores(state.raters), state.room, state.code));
+});
+
+/* groups view */
+$("#eventForm").addEventListener("submit", event => {
+  event.preventDefault();
+  loadGroups();
+});
+
+$("#eventRefreshBtn").addEventListener("click", () => loadGroups());
+
+$("#eventExportBtn").addEventListener("click", () => {
+  download("live-groups-" + (state.session || "all").toLowerCase().replace(/\s+/g, "-") + ".csv", groupsCsvText());
+});
+
+$("#eventDrawBtn").addEventListener("click", () => openDraw());
+
+$("#eventRows").addEventListener("click", event => {
+  const button = event.target.closest("button[data-export]");
+  if (!button) return;
+  exportGroupRow(button.dataset.export);
+});
+
+/* draw view */
+$("#drawBtn").addEventListener("click", () => {
+  const existing = drawState();
+  if (existing && !window.confirm("Draw a new order? The current order and its rooms stay in place.")) return;
+  buildDraw();
+  renderDraw();
+});
+
+$("#drawResetBtn").addEventListener("click", () => {
+  if (!window.confirm("Clear the drawn order? The rooms stay in place.")) return;
+  setDrawState(null);
+  renderDraw();
+});
+
+$("#drawCopyBtn").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  try {
+    await copyText(drawText());
+    flashButton(button, "Copied");
+  } catch (error) {
+    flashButton(button, "Copy failed");
+  }
+});
+
+$("#drawCsvBtn").addEventListener("click", () => {
+  download("presentation-order.csv", drawCsvText());
+});
+
+$("#drawRows").addEventListener("input", event => {
+  const input = event.target.closest(".draw-title");
+  if (!input) return;
+  const draw = drawState();
+  if (!draw) return;
+  const slot = draw.slots[Number(input.dataset.slot)];
+  if (!slot) return;
+  slot.title = input.value;
+  setDrawState(draw);
+});
+
+$("#drawRows").addEventListener("click", event => {
+  const button = event.target.closest("button[data-create]");
+  if (!button) return;
+  createRoomForSlot(Number(button.dataset.create));
+});
+
+$("#poolApplyBtn").addEventListener("click", () => {
+  const text = $("#poolText").value.trim();
+  if (!text) return;
+  try {
+    localStorage.setItem(POOL_KEY, text);
+  } catch (error) { /* ignore */ }
+  renderDraw();
+});
+
+$("#setupDrawLink").addEventListener("click", event => {
+  event.preventDefault();
+  openDraw();
+});
 
 $("#retryBtn").addEventListener("click", () => window.location.reload());
 

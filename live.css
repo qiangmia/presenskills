@@ -389,6 +389,168 @@ button{cursor:pointer}
   .bar-track i,.progress-strip .track i{transition:none}
 }
 
+/* ---------- group identity ---------- */
+.group-badge{
+  display:inline-block;margin-left:8px;padding:2px 6px;
+  font:700 8px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  background:var(--red);color:#fff;vertical-align:middle;
+}
+.group-badge.alt{background:var(--amber);color:var(--ink)}
+.stat b.amber{color:var(--amber)}
+
+.export-status{
+  margin:0 0 14px;padding:10px 12px;border:1px solid var(--green);
+  background:var(--green-soft);font:600 10.5px/1.5 var(--mono);color:#2f5c3b;
+}
+
+/* ---------- next group panel ---------- */
+.new-room{
+  margin:0 0 16px;border:1px solid var(--ink);background:var(--paper-2);
+}
+.new-room>summary{
+  cursor:pointer;padding:10px 13px;
+  font:800 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);
+}
+.new-room>summary:hover{background:var(--ink);color:var(--paper)}
+.new-room form{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) auto;
+  gap:12px;align-items:end;padding:0 13px 14px;
+}
+.new-room .field{margin-top:0}
+.new-room .btn{min-height:38px}
+
+/* ---------- event view ---------- */
+.event{padding:clamp(28px,4vw,48px) 0 60px}
+.event-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.event-head h1{
+  margin-top:6px;font-family:var(--display);font-size:clamp(28px,4vw,42px);
+  line-height:.95;letter-spacing:-.035em;text-transform:uppercase;
+}
+.event-head .lead{margin-top:10px;max-width:52ch}
+.event-form{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:end;
+  margin-top:18px;padding:14px;border:1px solid var(--rule);background:var(--paper-2);
+}
+.event-form .field{margin-top:0;min-width:220px}
+.event-form .btn{min-height:40px}
+.event-table-wrap{margin-top:16px;overflow-x:auto;border:1px solid var(--ink);background:var(--paper);min-width:0}
+.event-form select{
+  width:100%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);
+  padding:10px;font:14px/1.4 var(--sans);
+}
+.event-form select:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+.event-table{width:100%;border-collapse:collapse;min-width:760px}
+.event-table th{
+  text-align:left;padding:9px 11px;background:var(--ink);color:var(--paper);
+  font:700 8px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;
+}
+.event-table td{padding:9px 11px;border-bottom:1px solid var(--rule-2);font-size:12.5px;vertical-align:middle}
+.event-table tr:last-child td{border-bottom:0}
+.event-table tbody tr:nth-child(even){background:var(--paper-2)}
+.event-table td b{font-family:var(--display);font-size:13px;letter-spacing:-.01em}
+.status-chip{
+  display:inline-block;padding:3px 7px;font:700 8px/1.4 var(--mono);
+  letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);
+}
+.status-chip.st-open{background:var(--green-soft);border-color:var(--green);color:#2f5c3b}
+.status-chip.st-closed{background:var(--rose-soft);border-color:var(--rose);color:#6f2a21}
+.status-chip.st-local{background:var(--amber-soft);border-color:var(--amber);color:#8a6410}
+.row-actions{display:flex;gap:6px;white-space:nowrap}
+.row-actions .btn{min-height:30px;padding:6px 9px;font-size:8px;text-decoration:none}
+
+/* ---------- rate page: group banner ---------- */
+.group-banner{
+  margin-top:14px;padding:13px 14px;border:1px solid var(--ink);
+  border-left:3px solid var(--red);background:var(--paper-2);
+}
+.group-banner__label{
+  display:block;font:700 8px/1.4 var(--mono);letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);
+}
+.group-banner__label::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;background:var(--red);border-radius:50%}
+.group-banner b{
+  display:block;margin-top:4px;font-family:var(--display);font-size:clamp(18px,3.4vw,24px);
+  line-height:1.05;letter-spacing:-.025em;text-transform:uppercase;
+}
+.group-banner__meta{
+  display:block;margin-top:6px;font:700 8.5px/1.4 var(--mono);
+  letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+}
+.group-banner__meta b{font-family:var(--mono);color:var(--red);letter-spacing:.1em}
+.group-banner__hint{
+  display:block;margin-top:7px;padding-top:7px;border-top:1px solid var(--rule);
+  font:400 10px/1.5 var(--mono);color:var(--muted);
+}
+
+/* ---------- rate page: one note ---------- */
+.note-field{
+  margin:22px 0 0;padding:15px 16px;border:1px solid var(--ink);background:var(--paper-2);
+}
+.note-field h2{
+  font-family:var(--display);font-size:16px;line-height:1.1;letter-spacing:-.02em;
+  text-transform:uppercase;
+}
+.note-field p{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.note-field textarea{
+  width:100%;margin-top:10px;border:1px solid var(--rule);background:var(--white);
+  padding:10px 11px;font:14px/1.5 var(--sans);color:var(--ink);resize:vertical;min-height:78px;
+}
+.note-field textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+.note-field textarea:disabled{background:var(--paper);color:var(--muted)}
+.note-count{display:block;margin-top:5px;font:600 9px/1.4 var(--mono);color:var(--muted)}
+
+/* ---------- draw view ---------- */
+.draw{padding:clamp(28px,4vw,48px) 0 60px}
+.draw-controls{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:end;
+  margin-top:18px;padding:14px;border:1px solid var(--rule);background:var(--paper-2);
+}
+.draw-controls .field{margin-top:0;min-width:150px}
+.draw-controls .btn{min-height:40px}
+.draw-controls .setup-note{flex:1;min-width:220px;margin:0}
+.draw-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:16px;align-items:start}
+.draw-grid>*{min-width:0}
+.draw-table .draw-title{
+  width:100%;min-width:200px;border:1px solid var(--rule);background:var(--white);
+  padding:7px 8px;font:12.5px/1.4 var(--sans);color:var(--ink);
+}
+.draw-table .draw-title:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+.draw-table small{font:600 8px/1.4 var(--mono);color:var(--muted)}
+.draw-pool{
+  border:1px solid var(--ink);background:var(--paper-2);padding:14px 15px;
+}
+.draw-pool h2{font-family:var(--display);font-size:16px;line-height:1.1;letter-spacing:-.02em;text-transform:uppercase}
+.draw-pool p{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.draw-pool details{margin-top:12px}
+.draw-pool summary{
+  cursor:pointer;font:700 8.5px/1.4 var(--mono);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink);
+}
+.draw-pool textarea{
+  width:100%;margin-top:9px;border:1px solid var(--rule);background:var(--white);
+  padding:9px 10px;font:11.5px/1.5 var(--mono);color:var(--ink);resize:vertical;
+}
+.draw-pool textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+.draw-pool .btn{margin-top:9px;min-height:34px;font-size:8px}
+
+@media (max-width:980px){
+  .draw-grid{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .new-room form{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .new-room form{grid-template-columns:1fr}
+  .group-badge{font-size:7px;padding:2px 5px}
+  .event-form .field{min-width:100%}
+  .draw-controls .field{min-width:100%}
+  .livebar .bar-link.minor{display:none}
+}
+@media (max-width:420px){
+  .livebar{gap:6px}
+  .livebar .bar-link{font-size:7.5px}
+}
+
 /* ---------- print ---------- */
 @media print{
   @page{size:A4;margin:12mm}

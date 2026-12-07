@@ -45,20 +45,68 @@ browser, and prints as a compact A4 handout (`Print / PDF` button).
 
 The **Open live dashboard** button on the checklist opens `live.html`.
 
-1. Create a room and give it a session label.
+1. Create a room for a group and give it a session label.
 2. Project or share the QR code / audience link.
 3. Students open `rate.html?room=CODE` on their phones and rate each criterion
    from 1 to 5: **1** needs work, **3** solid, **5** exemplary. Initials are optional.
 4. The dashboard updates live with rater count, completion, class average
-   (out of 5), per-domain averages, and per-criterion 1–5 distributions across
-   the five domains.
-5. Close the room when the class is done. The results remain visible; the
-   rating page becomes read-only.
+   (out of 5), the **peer score** (the median of each rater's own mean), and
+   per-criterion 1–5 distributions across the five domains.
+5. Close the room when the group is done. The group export downloads
+   automatically, and the results remain visible; the rating page becomes
+   read-only.
 
-Ratings are stored in Firestore, not in the presenter's browser. A student can
-change an answer until the room is closed; the dashboard replaces the old rating
-rather than counting it twice. Scores are numeric 1–5; legacy Strong / Solid /
-Fix values are read as 5 / 3 / 1.
+### One room per group
+
+Each group presents in its own room, so the ratings of one group never mix
+with the next. The room code is the group key.
+
+- The room **title carries the group identity**: `G06 · Campus cup waste · Persuade`.
+  The first segment is the group code, the rest is the label.
+- **Close the room after the Q&A.** A closed room is read-only, so late taps
+  stay with the group they belong to.
+- **Reopen room** brings a room back for corrections.
+- **Next group** closes the current room, downloads its export, and creates
+  the next room.
+
+### Draw the presentation order
+
+`live.html?view=draw` draws the order from the course pool at the start of
+Week 15.
+
+- The pool is the 13 groups in `grouping.txt`, embedded in `course-groups.js`.
+  A custom list can be pasted in the same format.
+- The draw is a crypto-backed shuffle: every slot is equally likely.
+- Each slot gets a group code (`G01`–`G13`), a session (Week 15 or Week 16),
+  and a room title you can edit to add the topic.
+- **Create** makes the room for that slot; the code appears beside the slot.
+- The order copies as text or downloads as a CSV with the full roster.
+- The drawn order stays on the teacher's device and fills the **Next group**
+  form automatically.
+
+### Groups view
+
+`live.html?view=groups` lists every group room with its slot, status, rater
+count, class average, peer score, and its own export. Filter by session, and
+download one CSV for the whole set.
+
+### Exports
+
+Every room exports two files when it closes:
+
+- `<group>_raters.csv` — one row per rater: initials, rated count, mean, and
+  every criterion score. This is the file for the median peer score and for
+  later analysis.
+- `<group>_summary.csv` — criterion distributions and averages.
+
+The groups view adds one CSV for the whole set, one row per group.
+
+### Notes
+
+The rate page shows a **one specific note** field when the room accepts notes.
+The current Firestore rules accept the ratings fields only, so the field stays
+hidden until the rules allow a `note` field on rater documents. The page
+checks this once when it joins the room.
 
 ### Privacy and practical notes
 
@@ -68,6 +116,8 @@ Fix values are read as 5 / 3 / 1.
 - Do not put sensitive information in the session label or initials.
 - The host is tied to the browser that created the room. Create the room on the
   device you will use to run the dashboard.
+- Each student should rate from their own device: a shared browser keeps one
+  rater record.
 - Old rooms are not deleted automatically; they are tiny. Closing a room is
   enough for classroom use.
 - The free Firebase Spark plan is sufficient for normal class sizes.
@@ -83,6 +133,20 @@ Fix values are read as 5 / 3 / 1.
   APIs used by the app. It is a public client key, not a server secret.
 - Firestore rules: rooms are readable/writable by authenticated users; only the
   room creator can close a room; each rater can write only their own ratings.
+
+### Firestore field allow-list
+
+The rules accept a fixed field set, so the app keeps its group data in the
+fields that exist:
+
+| Document | Fields |
+|---|---|
+| `rooms/{roomCode}` | `hostUid`, `open`, `title`, `createdAt`, `updatedAt` |
+| `rooms/{roomCode}/raters/{uid}` | `initials`, `ratings`, `updatedAt` |
+
+A room title is fixed at creation, so the group code travels inside the title.
+To let the app store the one specific note, add `note` to the allowed fields of
+rater documents in the Firestore rules.
 
 ## Weeks 15–16 final report guide
 
@@ -114,6 +178,7 @@ The page links back to the checklist and the Week 12 guide.
 - `live-core.js` — Firebase setup, checklist model, room helpers
 - `live.js` — dashboard logic
 - `rate.js` — rating page logic
+- `course-groups.js` — course pool and the draw
 - `nav.js` — closes the mobile week menu on outside click or Escape
 - `qrcode.min.js` — QR rendering ([qrcodejs](https://github.com/davidshimjs/qrcodejs), MIT)
 - `delivery-deck-sync.pdf` — 4-page A4 print version of the checklist

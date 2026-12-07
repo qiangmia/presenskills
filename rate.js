@@ -1,10 +1,12 @@
 /* ==========================================================================
    LIVE AUDIENCE — phone rating page
+   One group per room. Ratings and one note save automatically.
    ========================================================================== */
 
 import {
   DOMAINS, ALL_ITEMS, MAX_RATINGS, RATING_LABELS, ARC_STRIP_HTML, ensureAuth, getRoom,
-  watchRoom, loadMyRatings, saveRatings, normalizeRoomCode, isValidRoomCode, normalizeScore
+  watchRoom, loadMyRatings, saveRatings, probeNoteSupport, normalizeRoomCode, isValidRoomCode,
+  normalizeScore
 } from "./live-core.js";
 
 const $ = (selector, root = document) => (root || document).querySelector(selector);
@@ -16,6 +18,8 @@ const state = {
   room: null,
   ratings: {},
   initials: "",
+  note: "",
+  noteSupported: false,
   closed: false,
   saving: false,
   pending: false,
@@ -42,14 +46,15 @@ function storageKey() {
 function readLocal() {
   try {
     const raw = localStorage.getItem(storageKey());
-    if (!raw) return { initials: "", ratings: {} };
+    if (!raw) return { initials: "", ratings: {}, note: "" };
     const parsed = JSON.parse(raw);
     return {
       initials: typeof parsed.initials === "string" ? parsed.initials : "",
-      ratings: parsed.ratings && typeof parsed.ratings === "object" ? parsed.ratings : {}
+      ratings: parsed.ratings && typeof parsed.ratings === "object" ? parsed.ratings : {},
+      note: typeof parsed.note === "string" ? parsed.note : ""
     };
   } catch (error) {
-    return { initials: "", ratings: {} };
+    return { initials: "", ratings: {}, note: "" };
   }
 }
 
@@ -57,7 +62,8 @@ function writeLocal() {
   try {
     localStorage.setItem(storageKey(), JSON.stringify({
       initials: state.initials,
-      ratings: state.ratings
+      ratings: state.ratings,
+      note: state.note
     }));
   } catch (error) { /* ignore */ }
 }
@@ -110,7 +116,7 @@ function renderRateList() {
 
     return (
       '<section class="rate-domain" data-domain="' + domain.id + '">' +
-        "<header>" +
+        '<header>' +
           '<span class="no">' + domain.no + "</span>" +
           "<h2>" + escapeHTML(domain.label) + "</h2>" +
           "<small>0 / " + domain.items.length + "</small>" +
@@ -142,6 +148,23 @@ function renderProgress() {
   });
 }
 
+function renderNote() {
+  const input = $("#noteInput");
+  input.value = state.note;
+  $("#noteCount").textContent = state.note.length + " / 240";
+  input.disabled = state.closed || !state.noteSupported;
+  $("#noteField").hidden = !state.noteSupported;
+}
+
+function renderGroupBanner() {
+  const room = state.room || {};
+  const label = room.groupNo || room.title || "Delivery & Peer-review";
+  $("#groupBannerTitle").textContent = label;
+  $("#groupBannerCode").textContent = state.code;
+  $("#roomTitleText").textContent = room.title || "Delivery & Peer-review";
+  document.title = "Rate — " + label;
+}
+
 function updateButtons(id) {
   $$(".rate-btn").forEach(button => {
     if (button.dataset.id !== id) return;
@@ -154,6 +177,8 @@ function updateClosed() {
   $$(".rate-btn").forEach(button => {
     button.disabled = state.closed;
   });
+  $("#initialsInput").disabled = state.closed;
+  $("#noteInput").disabled = state.closed;
   if (state.closed) {
     $("#doneNote").hidden = true;
     setSaveState("Room closed", true);
@@ -179,10 +204,11 @@ async function saveNow() {
   state.saving = true;
   const ratings = { ...state.ratings };
   const initials = state.initials;
+  const note = state.note;
 
   setSaveState("Saving…");
   try {
-    await saveRatings(state.code, initials, ratings);
+    await saveRatings(state.code, initials, ratings, note, { withNote: state.noteSupported });
     writeLocal();
     setSaveState("Saved");
   } catch (error) {
@@ -217,32 +243,28 @@ async function boot() {
 
     state.code = code;
     $("#roomChip").textContent = code;
-    $("#roomCodeLabel").textContent = code;
+    $("#groupBannerCode").textContent = code;
 
     state.user = await ensureAuth();
 
     const room = await getRoom(code);
     if (!room) {
-      throw new Error("That room was not found. Ask the presenter for a new link.");
+      throw new Error("That room was not found. Ask the presenter for the current link.");
     }
 
     state.room = room;
     state.closed = room.open === false;
-    if (room.title) {
-      $("#roomTitleText").textContent = room.title;
-      document.title = "Rate — " + room.title;
-    } else {
-      document.title = "Rate — Room " + code;
-    }
+    renderGroupBanner();
 
     const local = readLocal();
-    const remote = await loadMyRatings(code).catch(() => ({ initials: "", ratings: {} }));
+    const remote = await loadMyRatings(code).catch(() => ({ initials: "", ratings: {}, note: "" }));
     const localRatings = normalizeRatings(local.ratings);
     const remoteRatings = normalizeRatings(remote.ratings);
     const hasRemote = Object.keys(remoteRatings).length > 0;
 
     state.ratings = hasRemote ? remoteRatings : localRatings;
     state.initials = remote.initials || local.initials || "";
+    state.note = remote.note || local.note || "";
     $("#initialsInput").value = state.initials;
 
     renderRateList();
@@ -250,20 +272,27 @@ async function boot() {
     updateClosed();
     showView("rate");
 
+    /* The note field is a room-level capability: it appears when the room
+       stores notes, and stays out of the way when it does not. */
+    state.noteSupported = await probeNoteSupport(state.code, state.initials, state.ratings)
+      .catch(() => false);
+    if (!state.noteSupported) state.note = "";
+    renderNote();
+
     if (!state.closed) {
       setSaveState(Object.keys(state.ratings).length ? "Saved" : "Ready");
     }
 
-    if (!hasRemote && Object.keys(localRatings).length && !state.closed) {
+    if (state.noteSupported && !state.closed) {
+      scheduleSave(0);
+    } else if (!hasRemote && Object.keys(localRatings).length && !state.closed) {
       scheduleSave(0);
     }
 
     state.unsubRoom = watchRoom(code, current => {
       state.room = current;
       state.closed = !current || current.open === false;
-      if (current && current.title) {
-        $("#roomTitleText").textContent = current.title;
-      }
+      if (current) renderGroupBanner();
       updateClosed();
     }, () => {
       setSaveState("Live status unavailable", true);
@@ -304,6 +333,13 @@ $("#rateList").addEventListener("click", event => {
 $("#initialsInput").addEventListener("input", event => {
   if (!state.code) return;
   state.initials = event.target.value.slice(0, 24);
+  if (!state.closed) scheduleSave(500);
+});
+
+$("#noteInput").addEventListener("input", event => {
+  if (!state.code || !state.noteSupported) return;
+  state.note = event.target.value.slice(0, 240);
+  $("#noteCount").textContent = state.note.length + " / 240";
   if (!state.closed) scheduleSave(500);
 });
 
