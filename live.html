@@ -194,7 +194,7 @@
       <div>
         <p class="kicker">Presentation order</p>
         <h1>Draw the order.</h1>
-        <p class="lead">The pool is drawn once, at the start of Week 15. Every group gets a slot, a group code, and its own room for peer ratings.</p>
+        <p class="lead">The pool is drawn at the start of each week. The drawn groups take the first slots of that session, and the rest of the pool waits for the next draw.</p>
       </div>
       <div class="room-actions">
         <button class="btn ghost" type="button" id="drawCopyBtn">Copy order</button>
@@ -206,8 +206,15 @@
     <div class="draw-controls">
       <button class="btn primary" type="button" id="drawBtn">Draw the order →</button>
       <div class="field">
-        <label for="drawSplit">Week 15 slots</label>
-        <input id="drawSplit" type="number" min="1" max="13" value="7">
+        <label for="drawSession">Session</label>
+        <select id="drawSession">
+          <option value="Week 15">Week 15</option>
+          <option value="Week 16">Week 16</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="drawCount">Groups to draw</label>
+        <input id="drawCount" type="number" min="1" max="13" value="7">
       </div>
       <p class="setup-note" id="drawStatus"></p>
     </div>

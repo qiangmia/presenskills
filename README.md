@@ -71,14 +71,16 @@ with the next. The room code is the group key.
 
 ### Draw the presentation order
 
-`live.html?view=draw` draws the order from the course pool at the start of
-Week 15.
+`live.html?view=draw` draws the groups for each session, at the start of that
+week.
 
 - The pool is the 13 groups in `grouping.txt`, embedded in `course-groups.js`.
   A custom list can be pasted in the same format.
-- The draw is a crypto-backed shuffle: every slot is equally likely.
-- Each slot gets a group code (`G01`–`G13`), a session (Week 15 or Week 16),
-  and a room title you can edit to add the topic.
+- The draw is a crypto-backed shuffle: every group is equally likely.
+- **Week 15** takes seven groups, **Week 16** takes the six that remain. The
+  page shows only the groups drawn for the selected session.
+- Each drawn group gets a slot, a group code (`G01`–`G13`), the leader, the
+  member count, and a room title you can edit to add the topic.
 - **Create** makes the room for that slot; the code appears beside the slot.
 - The order copies as text or downloads as a CSV with the full roster.
 - The drawn order stays on the teacher's device and fills the **Next group**

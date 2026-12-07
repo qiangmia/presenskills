@@ -99,24 +99,68 @@ function currentPool() {
   return groups.length ? groups : defaultPool();
 }
 
-function drawState() {
-  return readStore(DRAW_KEY, null);
+/* One draw per session, so Week 15 and Week 16 keep their own order. */
+function drawsStore() {
+  const store = readStore(DRAW_KEY, {});
+  return store && typeof store === "object" ? store : {};
 }
 
-function setDrawState(value) {
-  writeStore(DRAW_KEY, value);
+function drawState(session) {
+  return drawsStore()[session] || null;
 }
 
-function buildDraw() {
-  const split = Math.max(1, Math.min(13, Number($("#drawSplit").value) || 7));
-  const groups = shuffle(currentPool());
+function setDrawState(session, value) {
+  const store = drawsStore();
+  if (value) store[session] = value;
+  else delete store[session];
+  writeStore(DRAW_KEY, store);
+}
 
-  const slots = groups.map((group, index) => {
-    const slot = index + 1;
+/* Groups already drawn in another session wait for their own week. */
+function drawnGroupNos(exceptSession) {
+  const store = drawsStore();
+  const taken = new Set();
+  Object.keys(store).forEach(key => {
+    if (key === exceptSession) return;
+    (store[key].slots || []).forEach(slot => taken.add(slot.groupNo));
+  });
+  return taken;
+}
+
+function slotForGroup(groupNo) {
+  const store = drawsStore();
+  const keys = Object.keys(store);
+  for (const key of keys) {
+    const slot = (store[key].slots || []).find(entry => entry.groupNo === groupNo);
+    if (slot) return { ...slot, session: store[key].session || key };
+  }
+  return null;
+}
+
+/* Every drawn group, from every session. */
+function slotMap() {
+  const map = {};
+  const store = drawsStore();
+  Object.keys(store).forEach(key => {
+    (store[key].slots || []).forEach(slot => {
+      map[slot.groupNo] = { ...slot, session: store[key].session || key };
+    });
+  });
+  return map;
+}
+
+function buildDraw(session, count) {
+  const taken = drawnGroupNos(session);
+  const pool = currentPool();
+  const remaining = pool.filter(group => !taken.has(groupCode(group.no)));
+  const source = remaining.length ? remaining : pool;
+  const size = Math.max(1, Math.min(source.length, count));
+
+  const slots = shuffle(source).slice(0, size).map((group, index) => {
     const code = groupCode(group.no);
     return {
-      slot,
-      session: slot <= split ? "Week 15" : "Week 16",
+      slot: index + 1,
+      session,
       poolNo: group.no,
       groupNo: code,
       leader: group.leader,
@@ -129,19 +173,19 @@ function buildDraw() {
 
   const state = {
     drawnAt: new Date().toISOString(),
-    split,
+    session,
     slots
   };
-  setDrawState(state);
+  setDrawState(session, state);
   return state;
 }
 
 function drawText() {
-  const draw = drawState();
+  const draw = drawState(currentDrawSession());
   if (!draw) return "";
 
   const lines = [
-    "FINAL REPORT — PRESENTATION ORDER",
+    "FINAL REPORT — PRESENTATION ORDER · " + draw.session,
     "Drawn: " + new Date(draw.drawnAt).toLocaleString("en-GB"),
     ""
   ];
@@ -158,15 +202,15 @@ function drawText() {
 }
 
 function drawCsvText() {
-  const draw = drawState();
+  const draw = drawState(currentDrawSession());
   if (!draw) return "";
 
-  const header = ["Slot", "Session", "Group code", "Pool group", "Leader", "Members", "Student numbers", "Room code", "Audience link"];
+  const header = ["Session", "Slot", "Group code", "Pool group", "Leader", "Members", "Student numbers", "Room code", "Audience link"];
   const rows = [header];
 
   draw.slots.forEach(slot => {
     rows.push([
-      slot.slot, slot.session, slot.groupNo, slot.poolNo, slot.leader, slot.size,
+      slot.session, slot.slot, slot.groupNo, slot.poolNo, slot.leader, slot.size,
       slot.members.map(member => member.id + " " + member.name).join(" | "),
       slot.roomCode || "",
       slot.roomCode ? rateUrl(slot.roomCode) : ""
@@ -183,17 +227,21 @@ function drawCsvText() {
 async function boot() {
   showView("loading");
   try {
-    state.user = await ensureAuth();
-
     const params = new URLSearchParams(window.location.search);
     const view = (params.get("view") || "").trim().toLowerCase();
-    state.session = savedSession();
-    $("#eventSession").value = state.session;
 
+    /* The draw works on this device alone, so it opens straight away. */
     if (view === "draw") {
+      $("#drawSession").value = savedSession() || "Week 15";
       openDraw();
       return;
     }
+
+    state.user = await ensureAuth();
+
+    state.session = savedSession();
+    $("#eventSession").value = state.session;
+
     if (view === "groups") {
       openGroups();
       return;
@@ -244,8 +292,7 @@ function openRoom(code, room) {
   } catch (error) { /* ignore */ }
 
   const { groupNo } = splitGroupTitle(room.title);
-  const draw = drawState();
-  const slot = draw ? draw.slots.find(entry => entry.groupNo === groupNo) : null;
+  const slot = slotForGroup(groupNo);
   if (slot) {
     state.session = slot.session;
     rememberSession(state.session);
@@ -324,8 +371,7 @@ function renderRoom() {
   $("#roomGroupNo").value = groupNo;
   $("#roomTitle").value = label || (state.room && state.room.title) || "";
 
-  const draw = drawState();
-  const slot = draw ? draw.slots.find(entry => entry.groupNo === groupNo) : null;
+  const slot = slotForGroup(groupNo);
   if (slot) {
     $("#nextSlot").value = "Slot " + slot.slot + " · " + slot.session;
   }
@@ -334,8 +380,10 @@ function renderRoom() {
 }
 
 function renderNextGroup(currentGroupNo) {
-  const draw = drawState();
   const hint = $("#nextHint");
+  const current = slotForGroup(currentGroupNo);
+  const session = current ? current.session : currentDrawSession();
+  const draw = drawState(session);
 
   if (!draw) {
     $("#nextGroupNo").value = "";
@@ -350,7 +398,7 @@ function renderNextGroup(currentGroupNo) {
     $("#nextGroupNo").value = "";
     $("#nextTitle").value = "";
     $("#nextSlot").value = "";
-    hint.textContent = "Every slot in the draw has a room.";
+    hint.textContent = "Every slot in the " + session + " draw has a room.";
     return;
   }
 
@@ -703,9 +751,7 @@ async function loadGroups() {
   state.session = session;
   rememberSession(session);
 
-  const draw = drawState();
-  const slotByGroup = {};
-  if (draw) draw.slots.forEach(slot => { slotByGroup[slot.groupNo] = slot; });
+  const slotByGroup = slotMap();
 
   const withGroups = rooms
     .map(room => {
@@ -749,9 +795,7 @@ function renderGroupRows() {
     return;
   }
 
-  const draw = drawState();
-  const slotByGroup = {};
-  if (draw) draw.slots.forEach(slot => { slotByGroup[slot.groupNo] = slot; });
+  const slotByGroup = slotMap();
 
   rows.innerHTML = state.groupRows.map(entry => {
     const room = entry.room;
@@ -762,7 +806,7 @@ function renderGroupRows() {
 
     return (
       "<tr>" +
-        "<td>" + (slot ? "Slot " + slot.slot : "—") + "</td>" +
+        "<td>" + (slot ? "Slot " + slot.slot + "<br><small>" + escapeHTML(slot.session) + "</small>" : "—") + "</td>" +
         "<td><b>" + escapeHTML(entry.groupNo) + "</b></td>" +
         "<td>" + escapeHTML(entry.label) + "</td>" +
         '<td><span class="status-chip ' + statusClass + '">' + status + "</span></td>" +
@@ -786,9 +830,7 @@ function groupsCsvText() {
   ];
   const rows = [header];
 
-  const draw = drawState();
-  const slotByGroup = {};
-  if (draw) draw.slots.forEach(slot => { slotByGroup[slot.groupNo] = slot; });
+  const slotByGroup = slotMap();
 
   state.groupRows.forEach(entry => {
     const room = entry.room;
@@ -828,31 +870,51 @@ function openDraw() {
   showView("draw");
   $("#groupsLink").href = "live.html?view=groups";
   $("#drawLink").href = "live.html?view=draw";
+  $("#drawSession").value = savedSession() || "Week 15";
   try {
     history.replaceState(null, "", "?view=draw");
   } catch (error) { /* ignore */ }
   renderDraw();
 }
 
+function currentDrawSession() {
+  const select = $("#drawSession");
+  const value = select ? select.value : "";
+  return value || "Week 15";
+}
+
+/* How many groups this session takes: seven in Week 15, the rest in Week 16. */
+function suggestedCount(session) {
+  const draw = drawState(session);
+  if (draw) return draw.slots.length;
+
+  const taken = drawnGroupNos(session);
+  const pool = currentPool();
+  const remaining = pool.filter(group => !taken.has(groupCode(group.no))).length;
+  const target = session === "Week 15" ? 7 : Math.max(1, pool.length - 7);
+
+  return Math.max(1, Math.min(target, remaining || pool.length, 13));
+}
+
 function renderDraw() {
-  const draw = drawState();
+  const session = currentDrawSession();
+  const draw = drawState(session);
   const pool = currentPool();
   const rows = $("#drawRows");
 
   $("#poolSummary").textContent = pool.length + " groups · " +
     pool.reduce((sum, group) => sum + group.size, 0) + " students";
   $("#poolText").value = poolText();
+  $("#drawCount").value = suggestedCount(session);
 
   if (!draw) {
-    rows.innerHTML = '<tr><td colspan="7">No draw yet. Draw the order to set the presentation slots.</td></tr>';
-    $("#drawStatus").textContent = "The pool is ready.";
-    $("#drawSplit").value = 7;
+    rows.innerHTML = '<tr><td colspan="7">No draw yet for ' + session + ". Draw the groups for this session.</td></tr>";
+    $("#drawStatus").textContent = suggestedCount(session) + " groups ready for " + session + ".";
     return;
   }
 
-  $("#drawSplit").value = draw.split;
   $("#drawStatus").textContent = "Drawn " + new Date(draw.drawnAt).toLocaleString("en-GB") +
-    " · " + draw.slots.length + " slots · Week 15 holds slots 1–" + draw.split;
+    " · " + draw.slots.length + " groups for " + session + " · slots 1–" + draw.slots.length;
 
   rows.innerHTML = draw.slots.map((slot, index) => (
     "<tr>" +
@@ -872,7 +934,8 @@ function renderDraw() {
 }
 
 async function createRoomForSlot(index) {
-  const draw = drawState();
+  const session = currentDrawSession();
+  const draw = drawState(session);
   if (!draw) return;
   const slot = draw.slots[index];
   if (!slot) return;
@@ -890,7 +953,7 @@ async function createRoomForSlot(index) {
     const code = await createRoom(title);
     slot.roomCode = code;
     slot.title = title;
-    setDrawState(draw);
+    setDrawState(session, draw);
     renderDraw();
   } catch (error) {
     showError(error);
@@ -951,14 +1014,16 @@ $("#createNextForm").addEventListener("submit", async event => {
     const code = await createRoom(title);
     const room = await getRoom(code);
 
-    const draw = drawState();
-    if (draw) {
+    const store = drawsStore();
+    const drawKeys = Object.keys(store);
+    for (const key of drawKeys) {
+      const draw = store[key];
       const slot = draw.slots.find(entry => entry.groupNo === groupNo);
-      if (slot) {
-        slot.roomCode = code;
-        slot.title = title;
-        setDrawState(draw);
-      }
+      if (!slot) continue;
+      slot.roomCode = code;
+      slot.title = title;
+      setDrawState(key, draw);
+      break;
     }
 
     $("#newRoomPanel").open = false;
@@ -1063,15 +1128,19 @@ $("#eventRows").addEventListener("click", event => {
 
 /* draw view */
 $("#drawBtn").addEventListener("click", () => {
-  const existing = drawState();
-  if (existing && !window.confirm("Draw a new order? The current order and its rooms stay in place.")) return;
-  buildDraw();
+  const session = currentDrawSession();
+  const existing = drawState(session);
+  if (existing && !window.confirm("Draw again for " + session + "? The rooms you already made stay in place.")) return;
+  buildDraw(session, Number($("#drawCount").value) || suggestedCount(session));
   renderDraw();
 });
 
+$("#drawSession").addEventListener("change", () => renderDraw());
+
 $("#drawResetBtn").addEventListener("click", () => {
-  if (!window.confirm("Clear the drawn order? The rooms stay in place.")) return;
-  setDrawState(null);
+  const session = currentDrawSession();
+  if (!window.confirm("Clear the " + session + " draw? The rooms stay in place.")) return;
+  setDrawState(session, null);
   renderDraw();
 });
 
@@ -1086,18 +1155,20 @@ $("#drawCopyBtn").addEventListener("click", async event => {
 });
 
 $("#drawCsvBtn").addEventListener("click", () => {
-  download("presentation-order.csv", drawCsvText());
+  const session = currentDrawSession();
+  download("presentation-order-" + session.toLowerCase().replace(/\s+/g, "-") + ".csv", drawCsvText());
 });
 
 $("#drawRows").addEventListener("input", event => {
   const input = event.target.closest(".draw-title");
   if (!input) return;
-  const draw = drawState();
+  const session = currentDrawSession();
+  const draw = drawState(session);
   if (!draw) return;
   const slot = draw.slots[Number(input.dataset.slot)];
   if (!slot) return;
   slot.title = input.value;
-  setDrawState(draw);
+  setDrawState(session, draw);
 });
 
 $("#drawRows").addEventListener("click", event => {
