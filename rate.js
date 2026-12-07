@@ -6,7 +6,7 @@
 import {
   DOMAINS, ALL_ITEMS, MAX_RATINGS, RATING_LABELS, ARC_STRIP_HTML, ensureAuth, getRoom,
   watchRoom, loadMyRatings, saveRatings, probeNoteSupport, normalizeRoomCode, isValidRoomCode,
-  normalizeScore
+  normalizeScore, splitGroupTitle
 } from "./live-core.js";
 
 const $ = (selector, root = document) => (root || document).querySelector(selector);
@@ -158,11 +158,13 @@ function renderNote() {
 
 function renderGroupBanner() {
   const room = state.room || {};
-  const label = room.groupNo || room.title || "Delivery & Peer-review";
-  $("#groupBannerTitle").textContent = label;
+  const { groupNo, label } = splitGroupTitle(room.title);
+  const name = groupNo || label || "Delivery & Peer-review";
+
+  $("#groupBannerTitle").textContent = name;
   $("#groupBannerCode").textContent = state.code;
-  $("#roomTitleText").textContent = room.title || "Delivery & Peer-review";
-  document.title = "Rate — " + label;
+  $("#roomTitleText").textContent = label || room.title || "Delivery & Peer-review";
+  document.title = "Rate — " + name;
 }
 
 function updateButtons(id) {

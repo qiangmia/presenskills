@@ -536,6 +536,16 @@ function flashButton(button, message) {
   window.setTimeout(() => { button.textContent = original; }, 1800);
 }
 
+/* The room title carries the group identity: "G06 · Cup waste · Persuade". */
+function composeTitle(groupNo, label) {
+  const code = String(groupNo || "").trim();
+  const text = String(label || "").trim();
+  if (!code) return text;
+  if (!text) return code;
+  if (text.toUpperCase().startsWith(code.toUpperCase())) return text;
+  return code + " · " + text;
+}
+
 function csvCell(value) {
   const text = String(value == null ? "" : value);
   return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
@@ -905,7 +915,7 @@ $("#createForm").addEventListener("submit", async event => {
 
   const groupNo = $("#roomGroupNo").value.trim();
   const label = $("#roomTitle").value.trim();
-  const title = groupNo && label ? groupNo + " · " + label : (groupNo || label);
+  const title = composeTitle(groupNo, label);
 
   try {
     const code = await createRoom(title);
@@ -936,7 +946,7 @@ $("#createNextForm").addEventListener("submit", async event => {
 
     const groupNo = $("#nextGroupNo").value.trim();
     const label = $("#nextTitle").value.trim();
-    const title = groupNo && label ? groupNo + " · " + label : (groupNo || label);
+    const title = composeTitle(groupNo, label);
 
     const code = await createRoom(title);
     const room = await getRoom(code);
