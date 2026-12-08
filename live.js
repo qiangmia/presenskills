@@ -1230,6 +1230,9 @@ function authMessage(error) {
   if (code === "auth/invalid-email") return "Enter a valid email address.";
   if (code === "auth/too-many-requests") return "Too many attempts. Wait a moment and try again.";
   if (code === "auth/operation-not-allowed") return "Email sign-in is not enabled for this project yet.";
+  if (code === "auth/permission-denied-on-the-service" || code === "auth/unauthorized-domain") {
+    return "This page address is not allowed for sign-in. Open the hosted page at qiangmia.github.io/presenskills/live.html, or run the local server on port 8944.";
+  }
   return (error && error.message) || "Could not sign in. Try again.";
 }
 
