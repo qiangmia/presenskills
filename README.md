@@ -85,6 +85,18 @@ changes their order.
 **Test room** in the draw opens a rehearsal room that is not part of the order.
 Use it to check the QR, the roster, and the submit flow before class.
 
+### Reset all rooms
+
+**Reset all rooms** on the draw page removes every live room in the project,
+including old test rooms, clears this browser's draw and room registry, and
+creates the 13 group rooms again. It asks you to type `RESET` first. Use it
+before the course starts or whenever a clean slate is needed.
+
+The reset also tries to delete each room's rating documents. If the published
+rules do not allow the teacher to delete a rater document, the room is still
+removed but the old rating files remain in Firestore. Publish the rater-delete
+rule below before running the reset for a complete cleanup.
+
 ### Student door
 
 - **Join page:** <https://qiangmia.github.io/presenskills/rate.html>
@@ -130,8 +142,8 @@ with the next. The room code is the group key.
 - **Close the room after the Q&A.** A closed room is read-only, so late taps
   stay with the group they belong to.
 - **Reopen room** brings a room back for corrections.
-- **Next group** closes the current room, downloads its export, and creates
-  the next room.
+- **Next group** opens the next room in the drawn order and downloads the
+  current room's export when it closes.
 - **Delete room** removes the room and its ratings. The teacher-only rule
   allows it; the groups view has the same button on every row.
 - The **groups view** lists only the rooms created by the signed-in teacher.
@@ -186,8 +198,8 @@ as soon as the rules are published. The page checks once when it joins the room.
   device you will use to run the dashboard.
 - Each student should rate from their own device: a shared browser keeps one
   rater record.
-- Old rooms are not deleted automatically; they are tiny. Closing a room is
-  enough for classroom use.
+- Old rooms are not deleted automatically. **Reset all rooms** on the draw
+  page removes them and rebuilds the 13 group rooms.
 - The free Firebase Spark plan is sufficient for normal class sizes.
 
 ### Backend
@@ -242,6 +254,7 @@ service cloud.firestore {
           && raterId == request.auth.uid
           && request.resource.data.keys()
           .hasOnly(['initials', 'ratings', 'updatedAt', 'note']);
+        allow delete: if teacher();
       }
     }
   }

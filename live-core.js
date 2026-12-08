@@ -352,6 +352,31 @@ export async function deleteRoom(code) {
   await deleteDoc(doc(db, "rooms", code));
 }
 
+/* Remove the room and its rating documents. Deleting a room document does not
+   delete its subcollection, so the raters go first. The current rules may not
+   allow a teacher to delete rater documents; in that case the room is still
+   removed and the caller is told how many rating files were left behind. */
+export async function deleteRoomDeep(code) {
+  await ensureAuth();
+
+  let raters = [];
+  try {
+    raters = await getRaters(code);
+  } catch (error) { /* unreadable raters do not block the room */ }
+
+  let blocked = 0;
+  for (const rater of raters) {
+    try {
+      await deleteDoc(doc(db, "rooms", code, "raters", rater.id));
+    } catch (error) {
+      blocked += 1;
+    }
+  }
+
+  await deleteDoc(doc(db, "rooms", code));
+  return { raters: raters.length, blocked };
+}
+
 export async function loadMyRatings(code) {
   const user = await ensureAuth();
   const snap = await getDoc(doc(db, "rooms", code, "raters", user.uid));

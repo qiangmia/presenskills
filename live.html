@@ -13,11 +13,13 @@
 <header class="livebar">
   <a class="brand" href="week11.html"><i aria-hidden="true"></i>Delivery<span> / Peer-review</span></a>
   <span class="tag">Live audience</span>
-  <a class="bar-link" id="drawLink" href="live.html?view=draw" hidden>Draw order</a>
-  <a class="bar-link" id="groupsLink" href="live.html?view=groups" hidden>Groups</a>
-  <a class="bar-link" href="index.html">Home</a>
-  <a class="bar-link minor" href="week11.html">Checklist ↗</a>
-  <a class="bar-link" id="signOutLink" href="#" hidden>Sign out</a>
+  <nav class="bar-links" aria-label="Dashboard">
+    <a class="bar-link" id="drawLink" href="live.html?view=draw" hidden>Draw order</a>
+    <a class="bar-link" id="groupsLink" href="live.html?view=groups" hidden>Groups</a>
+    <a class="bar-link" href="index.html">Home</a>
+    <a class="bar-link minor" href="week11.html">Checklist ↗</a>
+    <a class="bar-link" id="signOutLink" href="#" hidden>Sign out</a>
+  </nav>
 </header>
 
 <main>
@@ -50,41 +52,6 @@
           <button class="btn primary" type="submit" id="signInBtn">Sign in →</button>
         </form>
         <p class="setup-note" id="signInNote">Students: scan the QR on the screen and rate the current group.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- setup -->
-  <section class="setup wrap" data-view="setup">
-    <div class="setup-grid">
-      <div>
-        <p class="kicker">Live audience room</p>
-        <h1>Every phone.<br><em>One screen.</em></h1>
-        <p class="lead">Each group presents in its own room, so every set of ratings belongs to one group. Create a room per group, project its QR, and close it after the Q&amp;A.</p>
-        <div class="setup-points">
-          <span>18 criteria · 5 domains</span>
-          <span>1–5 scale</span>
-          <span>Live totals</span>
-          <span>Median peer score</span>
-          <span>Automatic export</span>
-        </div>
-      </div>
-      <div class="setup-card">
-        <h2>Start a room</h2>
-        <p>The room code is the key. Share the QR or link with the class. Students rate each criterion from 1 to 5.</p>
-        <form id="createForm">
-          <div class="field">
-            <label for="roomGroupNo">Group code</label>
-            <input id="roomGroupNo" type="text" maxlength="16" placeholder="e.g. G01" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="roomTitle">Group label</label>
-            <input id="roomTitle" type="text" maxlength="80" placeholder="e.g. G01 · Campus cup waste · Persuade" autocomplete="off">
-          </div>
-          <button class="btn primary" type="submit" id="createBtn">Create live room →</button>
-        </form>
-        <p class="setup-note"><b>Free plan.</b> Ratings are anonymous unless a student adds initials. The room can be closed at any time, and closing downloads the group export.</p>
-        <p class="setup-note"><a class="btn ghost" href="live.html?view=draw" id="setupDrawLink">Draw the presentation order →</a></p>
       </div>
     </div>
   </section>
@@ -210,12 +177,12 @@
       <div>
         <p class="kicker">Presentation order</p>
         <h1>Draw the order.</h1>
-        <p class="lead">The pool is drawn at the start of each week. The drawn groups take the first slots of that session, and the rest of the pool waits for the next draw.</p>
+        <p class="lead">The 13 group rooms stand for the whole course. Draw the order at the start of each week; the draw changes the sequence, not the rooms.</p>
       </div>
       <div class="room-actions">
         <button class="btn ghost" type="button" id="drawCopyBtn">Copy order</button>
         <button class="btn ghost" type="button" id="drawCsvBtn">Download CSV</button>
-        <button class="btn ghost" type="button" id="drawResetBtn">Reset</button>
+        <button class="btn ghost" type="button" id="drawResetBtn">Reset order</button>
       </div>
     </div>
 
@@ -234,6 +201,7 @@
       </div>
       <button class="btn" type="button" id="setupRoomsBtn">Set up group rooms</button>
       <button class="btn ghost" type="button" id="testRoomBtn">Test room</button>
+      <button class="btn ghost danger" type="button" id="resetRoomsBtn">Reset all rooms</button>
       <p class="setup-note" id="drawStatus"></p>
     </div>
 

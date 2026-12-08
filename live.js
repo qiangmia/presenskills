@@ -5,7 +5,8 @@
 
 import {
   DOMAINS, ALL_ITEMS, ARC_STRIP_HTML, createRoom, getRoom, watchRoom,
-  watchRaters, getRaters, listRooms, closeRoom, reopenRoom, deleteRoom, updateRoomTitle,
+  watchRaters, getRaters, listRooms, closeRoom, reopenRoom, deleteRoomDeep,
+  updateRoomTitle,
   aggregateRaters, criterionAverage, domainSummary, rateUrl, normalizeRoomCode, isValidRoomCode,
   formatDate, formatScore, parseGroupNo, splitGroupTitle, fileSlug, watchAuth, isTeacher,
   signInTeacher, signOutTeacher, TEACHER_EMAIL
@@ -457,18 +458,6 @@ function renderRoom() {
   $("#rateLink").href = url;
   $("#qrCode").textContent = state.code;
   renderQR(url);
-
-  const { groupNo, label } = splitGroupTitle(state.room && state.room.title ? state.room.title : "");
-  $("#roomGroupNo").value = groupNo;
-  $("#roomTitle").value = label || (state.room && state.room.title) || "";
-
-  const next = nextSlotFor(groupNo);
-  const note = $("#nextHint");
-  if (note) {
-    note.textContent = next
-      ? "Next: slot " + next.slot + " · " + next.groupNo + " · Group " + next.poolNo + " · Leader " + next.leader
-      : "This is the last group in the drawn order.";
-  }
 }
 
 /* The slot after this group in its session, if any. */
@@ -708,16 +697,6 @@ function flashButton(button, message) {
   window.setTimeout(() => { button.textContent = original; }, 1800);
 }
 
-/* The room title carries the group identity: "G06 · Cup waste · Persuade". */
-function composeTitle(groupNo, label) {
-  const code = String(groupNo || "").trim();
-  const text = String(label || "").trim();
-  if (!code) return text;
-  if (!text) return code;
-  if (text.toUpperCase().startsWith(code.toUpperCase())) return text;
-  return code + " · " + text;
-}
-
 function csvCell(value) {
   const text = String(value == null ? "" : value);
   return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
@@ -935,15 +914,15 @@ function renderGroupRows() {
 
     return (
       "<tr>" +
-        "<td>" + (slot ? "Slot " + slot.slot + "<br><small>" + escapeHTML(slot.session) + "</small>" : "—") + "</td>" +
-        "<td><b>" + escapeHTML(entry.groupNo) + "</b></td>" +
-        "<td>" + escapeHTML(entry.label) + "</td>" +
-        '<td><span class="status-chip ' + statusClass + '">' + status + "</span></td>" +
-        "<td>" + agg.raterCount + "</td>" +
-        "<td>" + agg.completed + "</td>" +
-        "<td>" + formatScore(agg.average) + "</td>" +
-        "<td>" + formatScore(agg.peerScore) + "</td>" +
-        '<td class="row-actions">' +
+        '<td data-label="Slot">' + (slot ? "Slot " + slot.slot + "<br><small>" + escapeHTML(slot.session) + "</small>" : "—") + "</td>" +
+        '<td data-label="Group"><b>' + escapeHTML(entry.groupNo) + "</b></td>" +
+        '<td data-label="Label">' + escapeHTML(entry.label) + "</td>" +
+        '<td data-label="Status"><span class="status-chip ' + statusClass + '">' + status + "</span></td>" +
+        '<td data-label="Raters">' + agg.raterCount + "</td>" +
+        '<td data-label="Done">' + agg.completed + "</td>" +
+        '<td data-label="Mean">' + formatScore(agg.average) + "</td>" +
+        '<td data-label="Peer score">' + formatScore(agg.peerScore) + "</td>" +
+        '<td class="row-actions" data-label="Export">' +
           '<a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '">Open</a>' +
           '<button class="btn ghost" type="button" data-export="' + escapeHTML(room.code) + '">CSV</button>' +
           '<button class="btn ghost danger" type="button" data-delete="' + escapeHTML(room.code) + '">Delete</button>' +
@@ -1064,7 +1043,8 @@ function renderDraw() {
 
   if (!draw) {
     rows.innerHTML = '<tr><td colspan="5">No draw yet for ' + session +
-      ". Set up the group rooms, then draw the order.</td></tr>";
+      (missing ? ". Set up the group rooms, then draw the order." : ". Press Draw the order when you are ready.") +
+      "</td></tr>";
     $("#drawStatus").textContent = missing
       ? "Set up the 13 group rooms once, then the draw only changes their order."
       : "All 13 rooms are ready. Draw the order for " + session + ".";
@@ -1079,11 +1059,11 @@ function renderDraw() {
     const room = rooms[slot.groupNo];
     return (
       "<tr>" +
-        "<td><b>" + slot.slot + "</b></td>" +
-        "<td><b>" + escapeHTML(slot.groupNo) + "</b><br><small>Group " + slot.poolNo + "</small></td>" +
-        '<td class="draw-people">' + peopleCell(slot) + "</td>" +
-        '<td><input class="draw-title" type="text" maxlength="80" data-slot="' + index + '" value="' + escapeHTML((room && room.title) || slot.title) + '"></td>' +
-        "<td>" + (
+        '<td data-label="Slot"><b>' + slot.slot + "</b></td>" +
+        '<td data-label="Group"><b>' + escapeHTML(slot.groupNo) + "</b><br><small>Group " + slot.poolNo + "</small></td>" +
+        '<td class="draw-people" data-label="Leader &amp; members">' + peopleCell(slot) + "</td>" +
+        '<td data-label="Room title"><input class="draw-title" type="text" maxlength="80" data-slot="' + index + '" value="' + escapeHTML((room && room.title) || slot.title) + '"></td>' +
+        '<td data-label="Room">' + (
           room
             ? '<div class="room-cell"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '">Enter</a><small>' + escapeHTML(room.code) + "</small></div>"
             : '<span class="room-missing">Not set up</span>'
@@ -1201,6 +1181,86 @@ async function verifyGroupRooms() {
   loadCombined();
 }
 
+/* ---------- reset all rooms ---------- */
+function clearLocalLiveState() {
+  [GROUP_ROOMS_KEY, TEST_ROOM_KEY, DRAW_KEY, HOST_KEY].forEach(key => {
+    try { localStorage.removeItem(key); } catch (error) { /* ignore */ }
+  });
+  exportedKeys.clear();
+  state.groupRows = [];
+  state.code = "";
+  state.room = null;
+  state.pendingCode = "";
+  state.combinedLoading = false;
+  stopRoom();
+  stopCombined();
+}
+
+/* Delete every room in the project, clear this browser's registries, and
+   rebuild the 13 standing group rooms. Old rehearsal rooms are removed too. */
+async function resetAllRooms() {
+  const button = $("#resetRoomsBtn");
+  const status = $("#drawStatus");
+
+  const answer = window.prompt(
+    "Reset every live room?\n\n" +
+    "This deletes all rooms and their ratings, clears this browser's draw and room registry, then creates the 13 group rooms again.\n\n" +
+    "Type RESET to continue.",
+    ""
+  );
+  if (!answer || answer.trim().toUpperCase() !== "RESET") return;
+
+  button.disabled = true;
+  button.textContent = "Resetting…";
+
+  try {
+    let rooms = [];
+    try {
+      rooms = await listRooms();
+    } catch (error) {
+      throw new Error("Could not list the rooms — " + (error.message || error.code));
+    }
+
+    let removed = 0;
+    let blocked = 0;
+    const failed = [];
+
+    for (let index = 0; index < rooms.length; index += 1) {
+      const room = rooms[index];
+      status.textContent = "Removing room " + (index + 1) + " of " + rooms.length + "…";
+      try {
+        const result = await deleteRoomDeep(room.code);
+        blocked += result.blocked;
+        removed += 1;
+      } catch (error) {
+        failed.push(room.code);
+      }
+    }
+
+    clearLocalLiveState();
+    renderDraw();
+    loadCombined();
+
+    status.textContent = "Removed " + removed + " rooms" +
+      (failed.length ? " · " + failed.length + " could not be removed" : "") +
+      (blocked ? " · " + blocked + " old rating files need the rater-delete rule" : "") +
+      ". Setting up 13 fresh rooms…";
+
+    await setupGroupRooms();
+
+    const ready = Object.keys(groupRooms()).length;
+    status.textContent = "Reset complete · " + removed + " old rooms removed · " + ready +
+      " of " + currentPool().length + " group rooms ready." +
+      (blocked ? " " + blocked + " old rating files could not be deleted; publish the rater-delete rule." : "") +
+      (failed.length ? " Not removed: " + failed.join(", ") : "");
+  } catch (error) {
+    status.textContent = "Reset stopped — " + (error.message || error.code);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Reset all rooms";
+  }
+}
+
 /* ---------- combined results ---------- */
 function stopCombined() {
   if (state.combinedTimer) {
@@ -1302,14 +1362,14 @@ async function loadCombined() {
       const open = room.open !== false;
       return (
         "<tr>" +
-          "<td>" + entry.slot.slot + "</td>" +
-          "<td><b>" + escapeHTML(entry.slot.groupNo) + "</b></td>" +
-          '<td><span class="status-chip ' + (open ? "st-open" : "st-closed") + '">' + (open ? "Open" : "Closed") + "</span></td>" +
-          "<td>" + agg.raterCount + "</td>" +
-          "<td>" + agg.completed + "</td>" +
-          "<td>" + formatScore(agg.average) + "</td>" +
-          "<td>" + formatScore(agg.peerScore) + "</td>" +
-          '<td><a class="btn ghost" href="live.html?room=' + encodeURIComponent(entry.code) + '">Enter</a></td>' +
+          '<td data-label="Slot">' + entry.slot.slot + "</td>" +
+          '<td data-label="Group"><b>' + escapeHTML(entry.slot.groupNo) + "</b></td>" +
+          '<td data-label="Status"><span class="status-chip ' + (open ? "st-open" : "st-closed") + '">' + (open ? "Open" : "Closed") + "</span></td>" +
+          '<td data-label="Raters">' + agg.raterCount + "</td>" +
+          '<td data-label="Done">' + agg.completed + "</td>" +
+          '<td data-label="Mean">' + formatScore(agg.average) + "</td>" +
+          '<td data-label="Peer score">' + formatScore(agg.peerScore) + "</td>" +
+          '<td data-label="Room"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(entry.code) + '">Enter</a></td>' +
         "</tr>"
       );
     }).join("");
@@ -1334,28 +1394,6 @@ function showError(error) {
 }
 
 /* ---------- bind ---------- */
-$("#createForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = $("#createBtn");
-  button.disabled = true;
-  button.textContent = "Creating room…";
-
-  const groupNo = $("#roomGroupNo").value.trim();
-  const label = $("#roomTitle").value.trim();
-  const title = composeTitle(groupNo, label);
-
-  try {
-    const code = await createRoom(title);
-    const room = await getRoom(code);
-    openRoom(code, room);
-  } catch (error) {
-    showError(error);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Create live room →";
-  }
-});
-
 $("#copyLinkBtn").addEventListener("click", async event => {
   const button = event.currentTarget;
   try {
@@ -1415,9 +1453,19 @@ $("#newRoomBtn").addEventListener("click", async () => {
     return;
   }
 
-  const fresh = await getRoom(room.code).catch(() => null);
-  if (fresh) openRoom(room.code, fresh);
-  else $("#liveStamp").textContent = "That room is missing. Set up the group rooms again.";
+  try {
+    if (state.code && state.room && state.room.open !== false && state.isHost) {
+      await closeRoom(state.code);
+      const closed = await getRoom(state.code);
+      if (closed) await exportRoom(state.code, closed);
+    }
+
+    const fresh = await getRoom(room.code);
+    if (fresh) openRoom(room.code, fresh);
+    else $("#liveStamp").textContent = "That room is missing. Set up the group rooms again.";
+  } catch (error) {
+    $("#liveStamp").textContent = "Could not move to the next group — " + (error.message || error.code);
+  }
 });
 
 $("#copyResultsBtn").addEventListener("click", async event => {
@@ -1478,6 +1526,8 @@ $("#setupRoomsBtn").addEventListener("click", () => setupGroupRooms());
 
 $("#testRoomBtn").addEventListener("click", () => openTestRoom());
 
+$("#resetRoomsBtn").addEventListener("click", () => resetAllRooms());
+
 $("#combinedRefresh").addEventListener("click", () => loadCombined());
 
 $("#drawResetBtn").addEventListener("click", () => {
@@ -1537,11 +1587,6 @@ $("#poolApplyBtn").addEventListener("click", () => {
   renderDraw();
 });
 
-$("#setupDrawLink").addEventListener("click", event => {
-  event.preventDefault();
-  openDraw();
-});
-
 /* ---------- teacher session ---------- */
 function authMessage(error) {
   const code = error && error.code ? error.code : "";
@@ -1593,7 +1638,7 @@ $("#deleteRoomBtn").addEventListener("click", async () => {
 
   try {
     const code = state.code;
-    await deleteRoom(code);
+    await deleteRoomDeep(code);
 
     const rooms = groupRooms();
     Object.keys(rooms).forEach(key => {
@@ -1614,7 +1659,7 @@ $("#deleteRoomBtn").addEventListener("click", async () => {
     state.code = "";
     state.room = null;
     state.pendingCode = "";
-    showView("setup");
+    openDraw();
   } catch (error) {
     $("#liveStamp").textContent = "Could not delete the room — " + (error.message || error.code);
   }
@@ -1629,7 +1674,7 @@ $("#eventRows").addEventListener("click", async event => {
 
   button.disabled = true;
   try {
-    await deleteRoom(code);
+    await deleteRoomDeep(code);
     await loadGroups();
   } catch (error) {
     $("#eventNote").textContent = "Could not delete the room — " + (error.message || error.code);
