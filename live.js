@@ -34,6 +34,8 @@ const state = {
   unsubRoom: null,
   unsubRaters: null,
   pollTimer: null,
+  combinedTimer: null,
+  combinedLoading: false,
   qr: null,
   session: "",
   groupRows: []
@@ -233,7 +235,7 @@ async function boot() {
 
   const params = new URLSearchParams(window.location.search);
   state.view = (params.get("view") || "").trim().toLowerCase();
-  state.pendingCode = normalizeRoomCode(params.get("room") || "") || normalizeRoomCode(savedRoom());
+  state.pendingCode = normalizeRoomCode(params.get("room") || "");
 
   watchAuth(user => {
     const uid = user ? user.uid : null;
@@ -253,14 +255,8 @@ async function boot() {
   });
 }
 
-/* The teacher session unlocks the dashboard; the route remembers what was asked. */
+/* The teacher session unlocks the dashboard. The first stop is the draw. */
 function route() {
-  if (state.view === "draw") {
-    $("#drawSession").value = savedSession() || "Week 15";
-    openDraw();
-    return;
-  }
-
   if (state.view === "groups") {
     state.session = savedSession();
     $("#eventSession").value = state.session;
@@ -268,30 +264,33 @@ function route() {
     return;
   }
 
+  if (state.view === "draw") {
+    $("#drawSession").value = savedSession() || "Week 15";
+    openDraw();
+    return;
+  }
+
   const code = state.pendingCode;
 
   if (!code) {
-    showView("setup");
+    openDraw();
     return;
   }
 
   if (!isValidRoomCode(code)) {
-    forgetRoom();
-    showView("setup");
+    openDraw();
     return;
   }
 
   getRoom(code).then(room => {
     if (room) openRoom(code, room);
-    else {
-      forgetRoom();
-      showView("setup");
-    }
+    else openDraw();
   }).catch(showError);
 }
 
 function showGate() {
   $("#teacherEmail").value = TEACHER_EMAIL;
+  stopCombined();
   showView("gate");
 }
 
@@ -304,6 +303,7 @@ function stopRoom() {
 /* ---------- single group room ---------- */
 function openRoom(code, room) {
   stopRoom();
+  stopCombined();
   state.code = code;
   state.pendingCode = code;
   state.room = room;
@@ -451,8 +451,9 @@ function renderRoomTitle() {
     groupBadge.hidden = true;
   }
 
-  const draw = drawState();
-  const slot = draw ? draw.slots.find(entry => entry.groupNo === groupNo) : null;
+  renderRoster(groupNo);
+
+  const slot = slotForGroup(groupNo);
   const slotBadge = $("#roomSlotBadge");
   if (slot) {
     slotBadge.textContent = "Slot " + slot.slot + " · " + slot.session;
@@ -463,6 +464,29 @@ function renderRoomTitle() {
 
   $("#groupsLink").href = "live.html?view=groups";
   $("#drawLink").href = "live.html?view=draw";
+}
+
+/* Leader and members from the draw, under the group title. */
+function renderRoster(groupNo) {
+  const element = $("#roomRoster");
+  const slot = slotForGroup(groupNo);
+  const members = slot && Array.isArray(slot.members) ? slot.members : [];
+
+  if (!members.length) {
+    element.hidden = true;
+    element.textContent = "";
+    return;
+  }
+
+  const leaderName = slot.leader || (members.find(member => member.leader) || {}).name || "";
+  const others = members
+    .filter(member => member.name && member.name !== leaderName)
+    .map(member => member.name);
+
+  element.innerHTML =
+    (leaderName ? "<b>Leader</b> " + escapeHTML(leaderName) : "") +
+    (others.length ? (leaderName ? " · " : "") + "<b>Members</b> " + others.map(escapeHTML).join(" · ") : "");
+  element.hidden = false;
 }
 
 function renderStatus() {
@@ -751,6 +775,8 @@ async function exportRoom(code, room, options = {}) {
 
 /* ---------- groups view ---------- */
 function openGroups() {
+  stopRoom();
+  stopCombined();
   showView("groups");
   $("#groupsLink").href = "live.html?view=groups";
   $("#drawLink").href = "live.html?view=draw";
@@ -897,6 +923,8 @@ async function exportGroupRow(code) {
 
 /* ---------- draw view ---------- */
 function openDraw() {
+  stopRoom();
+  stopCombined();
   showView("draw");
   $("#groupsLink").href = "live.html?view=groups";
   $("#drawLink").href = "live.html?view=draw";
@@ -905,6 +933,7 @@ function openDraw() {
     history.replaceState(null, "", "?view=draw");
   } catch (error) { /* ignore */ }
   renderDraw();
+  loadCombined();
 }
 
 function currentDrawSession() {
@@ -926,11 +955,27 @@ function suggestedCount(session) {
   return Math.max(1, Math.min(target, remaining || pool.length, 13));
 }
 
+function peopleCell(slot) {
+  const members = Array.isArray(slot.members) ? slot.members : [];
+  if (!members.length) return "—";
+
+  const leaderName = slot.leader || (members.find(member => member.leader) || {}).name || "";
+  const others = members
+    .filter(member => member.name && member.name !== leaderName)
+    .map(member => member.name);
+
+  return (
+    (leaderName ? "<b>Leader</b> " + escapeHTML(leaderName) : "") +
+    (others.length ? "<br><span>" + others.map(escapeHTML).join(" · ") + "</span>" : "")
+  );
+}
+
 function renderDraw() {
   const session = currentDrawSession();
   const draw = drawState(session);
   const pool = currentPool();
   const rows = $("#drawRows");
+  const createAll = $("#createAllBtn");
 
   $("#poolSummary").textContent = pool.length + " groups · " +
     pool.reduce((sum, group) => sum + group.size, 0) + " students";
@@ -938,29 +983,71 @@ function renderDraw() {
   $("#drawCount").value = suggestedCount(session);
 
   if (!draw) {
-    rows.innerHTML = '<tr><td colspan="7">No draw yet for ' + session + ". Draw the groups for this session.</td></tr>";
+    rows.innerHTML = '<tr><td colspan="5">No draw yet for ' + session + ". Draw the groups for this session.</td></tr>";
     $("#drawStatus").textContent = suggestedCount(session) + " groups ready for " + session + ".";
+    createAll.disabled = true;
     return;
   }
 
+  const pending = draw.slots.filter(slot => !slot.roomCode).length;
+  createAll.disabled = pending === 0;
+  createAll.textContent = pending ? "Create all rooms (" + pending + ")" : "All rooms created";
+
   $("#drawStatus").textContent = "Drawn " + new Date(draw.drawnAt).toLocaleString("en-GB") +
-    " · " + draw.slots.length + " groups for " + session + " · slots 1–" + draw.slots.length;
+    " · " + draw.slots.length + " groups for " + session +
+    (pending ? " · " + pending + " rooms to create" : " · all rooms created");
 
   rows.innerHTML = draw.slots.map((slot, index) => (
     "<tr>" +
       "<td><b>" + slot.slot + "</b></td>" +
-      "<td>" + escapeHTML(slot.session) + "</td>" +
       "<td><b>" + escapeHTML(slot.groupNo) + "</b><br><small>Group " + slot.poolNo + "</small></td>" +
-      "<td>" + escapeHTML(slot.leader) + "</td>" +
-      "<td>" + slot.size + "</td>" +
+      '<td class="draw-people">' + peopleCell(slot) + "</td>" +
       '<td><input class="draw-title" type="text" maxlength="80" data-slot="' + index + '" value="' + escapeHTML(slot.title) + '"></td>' +
       "<td>" + (
         slot.roomCode
-          ? '<a class="btn ghost" href="live.html?room=' + encodeURIComponent(slot.roomCode) + '">' + escapeHTML(slot.roomCode) + "</a>"
+          ? '<div class="room-cell"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(slot.roomCode) + '">Enter</a><small>' + escapeHTML(slot.roomCode) + "</small></div>"
           : '<button class="btn ghost" type="button" data-create="' + index + '">Create</button>'
       ) + "</td>" +
     "</tr>"
   )).join("");
+}
+
+/* Create a room for every drawn group that does not have one yet. */
+async function createAllRooms() {
+  const session = currentDrawSession();
+  const draw = drawState(session);
+  if (!draw) return;
+
+  const button = $("#createAllBtn");
+  const status = $("#drawStatus");
+  const pending = draw.slots.filter(slot => !slot.roomCode);
+  if (!pending.length) return;
+
+  button.disabled = true;
+  let made = 0;
+  let failure = "";
+
+  for (const slot of pending) {
+    const index = draw.slots.indexOf(slot);
+    const input = $(".draw-title[data-slot='" + index + "']");
+    const title = input && input.value.trim() ? input.value.trim() : slot.title;
+    button.textContent = "Creating " + (made + 1) + " of " + pending.length + "…";
+
+    try {
+      const code = await createRoom(title);
+      slot.roomCode = code;
+      slot.title = title;
+      setDrawState(session, draw);
+      made += 1;
+    } catch (error) {
+      failure = "Stopped at room " + (made + 1) + " — " + (error.message || error.code);
+      break;
+    }
+  }
+
+  renderDraw();
+  loadCombined();
+  if (failure) $("#drawStatus").textContent = failure;
 }
 
 async function createRoomForSlot(index) {
@@ -985,8 +1072,127 @@ async function createRoomForSlot(index) {
     slot.title = title;
     setDrawState(session, draw);
     renderDraw();
+    loadCombined();
   } catch (error) {
-    showError(error);
+    $("#drawStatus").textContent = error.message || "Could not create the room.";
+  }
+}
+
+/* ---------- combined results ---------- */
+function stopCombined() {
+  if (state.combinedTimer) {
+    window.clearInterval(state.combinedTimer);
+    state.combinedTimer = null;
+  }
+}
+
+function startCombined() {
+  stopCombined();
+  state.combinedTimer = window.setInterval(() => {
+    const view = $('[data-view="draw"]');
+    if (!view || view.hidden) {
+      stopCombined();
+      return;
+    }
+    loadCombined();
+  }, 10000);
+}
+
+function combinedStat(label, value, note) {
+  return '<div class="stat"><span>' + escapeHTML(label) + "</span><b>" +
+    escapeHTML(value) + "</b><small>" + escapeHTML(note) + "</small></div>";
+}
+
+/* One pooled reading across every created room of the session. */
+async function loadCombined() {
+  if (state.combinedLoading) return;
+  state.combinedLoading = true;
+
+  const session = currentDrawSession();
+  const draw = drawState(session);
+  const stats = $("#combinedStats");
+  const domains = $("#combinedDomains");
+  const rows = $("#combinedRows");
+  const note = $("#combinedNote");
+  const stamp = $("#combinedStamp");
+
+  try {
+    if (!draw) {
+      stats.innerHTML = "";
+      domains.innerHTML = "";
+      rows.innerHTML = '<tr><td colspan="8">Draw the order first.</td></tr>';
+      note.textContent = "Combined results appear once the draw has rooms.";
+      stamp.textContent = "";
+      return;
+    }
+
+    const created = draw.slots.filter(slot => slot.roomCode);
+    if (!created.length) {
+      stats.innerHTML = "";
+      domains.innerHTML = "";
+      rows.innerHTML = '<tr><td colspan="8">No rooms yet. Create a room for each drawn group.</td></tr>';
+      note.textContent = "Combined results appear as soon as the first room receives ratings.";
+      stamp.textContent = "";
+      return;
+    }
+
+    const entries = [];
+    const pooled = [];
+
+    for (const slot of created) {
+      let room = null;
+      let raters = [];
+      try {
+        room = await getRoom(slot.roomCode);
+        raters = await getRaters(slot.roomCode);
+      } catch (error) { /* an unreadable room still lists */ }
+      pooled.push(...raters);
+      entries.push({ slot, room, agg: aggregateRaters(raters) });
+    }
+
+    const poolAgg = aggregateRaters(pooled);
+    const summaries = domainSummary(poolAgg);
+
+    stats.innerHTML = [
+      combinedStat("Groups", String(created.length), "rooms in " + session),
+      combinedStat("Ratings in", String(poolAgg.totalRatings), "across groups"),
+      combinedStat("Average", formatScore(poolAgg.average), "out of 5"),
+      combinedStat("Peer score", formatScore(poolAgg.peerScore), "median across groups")
+    ].join("");
+
+    domains.innerHTML = summaries.map(domain => (
+      '<div class="domain-card">' +
+        "<span>" + domain.no + " · " + escapeHTML(domain.label) + "</span>" +
+        "<b>" + formatScore(domain.average) + "</b>" +
+        "<small>" + (domain.total ? domain.total + " ratings · out of 5" : "No ratings yet") + "</small>" +
+      "</div>"
+    )).join("");
+
+    rows.innerHTML = entries.map(entry => {
+      const room = entry.room || {};
+      const agg = entry.agg;
+      const open = room.open !== false;
+      return (
+        "<tr>" +
+          "<td>" + entry.slot.slot + "</td>" +
+          "<td><b>" + escapeHTML(entry.slot.groupNo) + "</b></td>" +
+          '<td><span class="status-chip ' + (open ? "st-open" : "st-closed") + '">' + (open ? "Open" : "Closed") + "</span></td>" +
+          "<td>" + agg.raterCount + "</td>" +
+          "<td>" + agg.completed + "</td>" +
+          "<td>" + formatScore(agg.average) + "</td>" +
+          "<td>" + formatScore(agg.peerScore) + "</td>" +
+          '<td><a class="btn ghost" href="live.html?room=' + encodeURIComponent(entry.slot.roomCode) + '">Enter</a></td>' +
+        "</tr>"
+      );
+    }).join("");
+
+    const rated = entries.filter(entry => entry.agg.raterCount > 0).length;
+    note.textContent = rated + " of " + created.length + " groups have ratings. " +
+      "The pooled average counts every rating from every group.";
+    stamp.textContent = "Updated " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+    startCombined();
+  } finally {
+    state.combinedLoading = false;
   }
 }
 
@@ -1165,7 +1371,14 @@ $("#drawBtn").addEventListener("click", () => {
   renderDraw();
 });
 
-$("#drawSession").addEventListener("change", () => renderDraw());
+$("#drawSession").addEventListener("change", () => {
+  renderDraw();
+  loadCombined();
+});
+
+$("#createAllBtn").addEventListener("click", () => createAllRooms());
+
+$("#combinedRefresh").addEventListener("click", () => loadCombined());
 
 $("#drawResetBtn").addEventListener("click", () => {
   const session = currentDrawSession();

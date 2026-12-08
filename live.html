@@ -101,6 +101,7 @@
       <div>
         <p class="kicker">Live audience</p>
         <h1 id="roomTitleDisplay">Live room</h1>
+        <p class="room-roster" id="roomRoster" hidden></p>
         <p class="room-status" id="roomStatusLine"><i class="dot" aria-hidden="true"></i><span id="roomStatusText">Open</span> · Room <b id="roomCodeText">------</b><span id="roomGroupBadge" class="group-badge" hidden></span><span id="roomSlotBadge" class="group-badge alt" hidden></span></p>
       </div>
       <div class="room-actions">
@@ -250,6 +251,7 @@
         <label for="drawCount">Groups to draw</label>
         <input id="drawCount" type="number" min="1" max="13" value="7">
       </div>
+      <button class="btn" type="button" id="createAllBtn">Create all rooms</button>
       <p class="setup-note" id="drawStatus"></p>
     </div>
 
@@ -259,10 +261,8 @@
           <thead>
             <tr>
               <th scope="col">Slot</th>
-              <th scope="col">Session</th>
               <th scope="col">Group</th>
-              <th scope="col">Leader</th>
-              <th scope="col">Members</th>
+              <th scope="col">Leader &amp; members</th>
               <th scope="col">Room title</th>
               <th scope="col">Room</th>
             </tr>
@@ -282,6 +282,34 @@
         </details>
       </aside>
     </div>
+
+    <section class="combined" aria-labelledby="combinedTitle">
+      <div class="results-head">
+        <h2 id="combinedTitle">Combined results</h2>
+        <button class="btn ghost" type="button" id="combinedRefresh">Refresh</button>
+        <span class="live-stamp" id="combinedStamp"></span>
+      </div>
+      <div class="combined-stats" id="combinedStats"></div>
+      <div class="domain-summary" id="combinedDomains"></div>
+      <div class="event-table-wrap">
+        <table class="event-table">
+          <thead>
+            <tr>
+              <th scope="col">Slot</th>
+              <th scope="col">Group</th>
+              <th scope="col">Status</th>
+              <th scope="col">Raters</th>
+              <th scope="col">Done</th>
+              <th scope="col">Mean</th>
+              <th scope="col">Peer score</th>
+              <th scope="col">Room</th>
+            </tr>
+          </thead>
+          <tbody id="combinedRows"></tbody>
+        </table>
+      </div>
+      <p class="setup-note" id="combinedNote"></p>
+    </section>
   </section>
 
   <!-- error -->
