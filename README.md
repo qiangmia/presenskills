@@ -45,7 +45,24 @@ browser, and prints as a compact A4 handout (`Print / PDF` button).
 
 The **Open live dashboard** button on the checklist opens `live.html`.
 
-1. Create a room for a group and give it a session label.
+### Teacher sign-in
+
+The dashboard, the draw, and the exports are for the teacher account.
+`live.html` asks for the teacher email and password, and Firebase keeps the
+session in the browser.
+
+- Teacher email: `qiangmia@gmail.com` (see `TEACHER_EMAIL` in `live-core.js`).
+- Students only need the rating link or the QR code; `rate.html` stays
+  anonymous.
+- The rules in the Firebase console decide who can create rooms. With the
+  rules below applied, a student's anonymous account cannot create, close,
+  edit, or delete a room.
+- **Sign out** is in the top bar. The next visitor to `live.html` on that
+  browser sees the sign-in card.
+
+### One room per group
+
+1. Create a room for a group and give it a group code and label.
 2. Project or share the QR code / audience link.
 3. Students open `rate.html?room=CODE` on their phones and rate each criterion
    from 1 to 5: **1** needs work, **3** solid, **5** exemplary. Initials are optional.
@@ -55,8 +72,6 @@ The **Open live dashboard** button on the checklist opens `live.html`.
 5. Close the room when the group is done. The group export downloads
    automatically, and the results remain visible; the rating page becomes
    read-only.
-
-### One room per group
 
 Each group presents in its own room, so the ratings of one group never mix
 with the next. The room code is the group key.
@@ -68,6 +83,9 @@ with the next. The room code is the group key.
 - **Reopen room** brings a room back for corrections.
 - **Next group** closes the current room, downloads its export, and creates
   the next room.
+- **Delete room** removes the room and its ratings. The teacher-only rule
+  allows it; the groups view has the same button on every row.
+- The **groups view** lists only the rooms created by the signed-in teacher.
 
 ### Draw the presentation order
 
@@ -106,9 +124,8 @@ The groups view adds one CSV for the whole set, one row per group.
 ### Notes
 
 The rate page shows a **one specific note** field when the room accepts notes.
-The current Firestore rules accept the ratings fields only, so the field stays
-hidden until the rules allow a `note` field on rater documents. The page
-checks this once when it joins the room.
+The rules below allow a `note` field on rater documents, so the field appears
+as soon as the rules are published. The page checks once when it joins the room.
 
 ### Privacy and practical notes
 
@@ -133,22 +150,68 @@ checks this once when it joins the room.
 - The browser API key is restricted to `https://qiangmia.github.io/*`,
   `http://localhost:8944/*`, and `http://127.0.0.1:8944/*`, and to the Firebase
   APIs used by the app. It is a public client key, not a server secret.
-- Firestore rules: rooms are readable/writable by authenticated users; only the
-  room creator can close a room; each rater can write only their own ratings.
+- Firestore rules: rooms are readable by signed-in users; the teacher creates,
+  closes, and deletes rooms; each rater writes only their own ratings.
 
-### Firestore field allow-list
+### Firestore rules
 
-The rules accept a fixed field set, so the app keeps its group data in the
-fields that exist:
+Paste this in the Firebase console under **Firestore Database → Rules**, with
+the teacher address already in `live-core.js` (`qiangmia@gmail.com`):
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function teacher() {
+      return signedIn()
+        && request.auth.token.email == 'qiangmia@gmail.com';
+    }
+
+    match /rooms/{roomCode} {
+      allow read: if signedIn();
+
+      allow create: if teacher()
+        && request.resource.data.keys()
+        .hasOnly(['hostUid', 'open', 'title', 'createdAt', 'updatedAt']);
+
+      allow update: if teacher()
+        || (signedIn()
+          && resource.data.hostUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['open', 'updatedAt']));
+
+      allow delete: if teacher();
+
+      match /raters/{raterId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn()
+          && raterId == request.auth.uid
+          && request.resource.data.keys()
+          .hasOnly(['initials', 'ratings', 'updatedAt', 'note']);
+      }
+    }
+  }
+}
+```
+
+Before publishing the rules, enable **Authentication → Sign-in method →
+Email/Password** and add the teacher account under **Authentication → Users**.
+
+The allowed fields stay fixed, so the app keeps its group data in the fields
+that exist:
 
 | Document | Fields |
 |---|---|
 | `rooms/{roomCode}` | `hostUid`, `open`, `title`, `createdAt`, `updatedAt` |
-| `rooms/{roomCode}/raters/{uid}` | `initials`, `ratings`, `updatedAt` |
+| `rooms/{roomCode}/raters/{uid}` | `initials`, `ratings`, `updatedAt`, `note` |
 
 A room title is fixed at creation, so the group code travels inside the title.
-To let the app store the one specific note, add `note` to the allowed fields of
-rater documents in the Firestore rules.
+The `note` field is what switches the one specific note on.
 
 ## Weeks 15–16 final report guide
 

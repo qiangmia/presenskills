@@ -90,6 +90,8 @@ button{cursor:pointer}
 .btn.amber:hover{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 .btn.ghost{border-color:var(--rule);color:var(--ink-2);background:var(--white)}
 .btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.ghost.danger{border-color:var(--rose);color:var(--rose)}
+.btn.ghost.danger:hover{background:var(--rose);border-color:var(--rose);color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 
 /* ---------- presenter: setup ---------- */
@@ -122,6 +124,7 @@ button{cursor:pointer}
 .setup-card .btn{width:100%;margin-top:14px;min-height:46px}
 .setup-note{margin-top:12px;font:400 10px/1.5 var(--mono);color:var(--muted)}
 .setup-note b{color:var(--ink)}
+.setup-note.is-error{color:var(--rose);font-weight:600}
 
 /* ---------- presenter: room ---------- */
 .room{padding:clamp(28px,4vw,48px) 0 60px}

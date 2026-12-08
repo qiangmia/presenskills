@@ -4,10 +4,11 @@
    ========================================================================== */
 
 import {
-  DOMAINS, ALL_ITEMS, ARC_STRIP_HTML, ensureAuth, createRoom, getRoom, watchRoom,
-  watchRaters, getRaters, listRooms, closeRoom, reopenRoom, aggregateRaters, criterionAverage,
-  domainSummary, rateUrl, normalizeRoomCode, isValidRoomCode, formatDate, formatScore,
-  parseGroupNo, splitGroupTitle, fileSlug
+  DOMAINS, ALL_ITEMS, ARC_STRIP_HTML, createRoom, getRoom, watchRoom,
+  watchRaters, getRaters, listRooms, closeRoom, reopenRoom, deleteRoom, aggregateRaters,
+  criterionAverage, domainSummary, rateUrl, normalizeRoomCode, isValidRoomCode, formatDate,
+  formatScore, parseGroupNo, splitGroupTitle, fileSlug, watchAuth, isTeacher, signInTeacher,
+  signOutTeacher, TEACHER_EMAIL
 } from "./live-core.js";
 
 import { GROUPING_TEXT, parsePool, defaultPool, shuffle, groupCode } from "./course-groups.js";
@@ -22,6 +23,9 @@ const $$ = (selector, root = document) => Array.from((root || document).querySel
 
 const state = {
   user: null,
+  authUid: undefined,
+  view: "",
+  pendingCode: "",
   code: "",
   room: null,
   raters: [],
@@ -226,60 +230,82 @@ function drawCsvText() {
 /* ---------- boot ---------- */
 async function boot() {
   showView("loading");
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const view = (params.get("view") || "").trim().toLowerCase();
 
-    /* The draw works on this device alone, so it opens straight away. */
-    if (view === "draw") {
-      $("#drawSession").value = savedSession() || "Week 15";
-      openDraw();
+  const params = new URLSearchParams(window.location.search);
+  state.view = (params.get("view") || "").trim().toLowerCase();
+  state.pendingCode = normalizeRoomCode(params.get("room") || "") || normalizeRoomCode(savedRoom());
+
+  watchAuth(user => {
+    const uid = user ? user.uid : null;
+    if (uid === state.authUid) return;
+    state.authUid = uid;
+    state.user = user;
+    const teacher = isTeacher(user);
+    $("#signOutLink").hidden = !teacher;
+
+    if (!teacher) {
+      stopRoom();
+      showGate();
       return;
     }
 
-    state.user = await ensureAuth();
+    route();
+  });
+}
 
+/* The teacher session unlocks the dashboard; the route remembers what was asked. */
+function route() {
+  if (state.view === "draw") {
+    $("#drawSession").value = savedSession() || "Week 15";
+    openDraw();
+    return;
+  }
+
+  if (state.view === "groups") {
     state.session = savedSession();
     $("#eventSession").value = state.session;
-
-    if (view === "groups") {
-      openGroups();
-      return;
-    }
-
-    const urlCode = normalizeRoomCode(params.get("room") || "");
-    const storedCode = normalizeRoomCode(savedRoom());
-    const code = urlCode || storedCode;
-
-    if (!code) {
-      showView("setup");
-      return;
-    }
-
-    if (!isValidRoomCode(code)) {
-      if (urlCode) throw new Error("That room code is not valid. Use the six-character link from the presenter.");
-      forgetRoom();
-      showView("setup");
-      return;
-    }
-
-    const room = await getRoom(code);
-    if (!room) {
-      if (urlCode) throw new Error("That room was not found. It may have been closed or replaced.");
-      forgetRoom();
-      showView("setup");
-      return;
-    }
-
-    openRoom(code, room);
-  } catch (error) {
-    showError(error);
+    openGroups();
+    return;
   }
+
+  const code = state.pendingCode;
+
+  if (!code) {
+    showView("setup");
+    return;
+  }
+
+  if (!isValidRoomCode(code)) {
+    forgetRoom();
+    showView("setup");
+    return;
+  }
+
+  getRoom(code).then(room => {
+    if (room) openRoom(code, room);
+    else {
+      forgetRoom();
+      showView("setup");
+    }
+  }).catch(showError);
+}
+
+function showGate() {
+  $("#teacherEmail").value = TEACHER_EMAIL;
+  showView("gate");
+}
+
+function stopRoom() {
+  if (state.unsubRoom) { state.unsubRoom(); state.unsubRoom = null; }
+  if (state.unsubRaters) { state.unsubRaters(); state.unsubRaters = null; }
+  if (state.pollTimer) { window.clearInterval(state.pollTimer); state.pollTimer = null; }
 }
 
 /* ---------- single group room ---------- */
 function openRoom(code, room) {
+  stopRoom();
   state.code = code;
+  state.pendingCode = code;
   state.room = room;
   state.isHost = !!state.user && room.hostUid === state.user.uid;
   state.raters = [];
@@ -747,6 +773,9 @@ async function loadGroups() {
     note.textContent = "The group list is unavailable on this connection.";
   }
 
+  /* The groups view shows the teacher's own rooms. */
+  rooms = rooms.filter(room => room.hostUid === state.user.uid);
+
   const session = ($("#eventSession").value || "").trim();
   state.session = session;
   rememberSession(session);
@@ -817,6 +846,7 @@ function renderGroupRows() {
         '<td class="row-actions">' +
           '<a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '">Open</a>' +
           '<button class="btn ghost" type="button" data-export="' + escapeHTML(room.code) + '">CSV</button>' +
+          '<button class="btn ghost danger" type="button" data-delete="' + escapeHTML(room.code) + '">Delete</button>' +
         "</td>" +
       "</tr>"
     );
@@ -1189,6 +1219,92 @@ $("#poolApplyBtn").addEventListener("click", () => {
 $("#setupDrawLink").addEventListener("click", event => {
   event.preventDefault();
   openDraw();
+});
+
+/* ---------- teacher session ---------- */
+function authMessage(error) {
+  const code = error && error.code ? error.code : "";
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+    return "Email or password does not match. Try again.";
+  }
+  if (code === "auth/invalid-email") return "Enter a valid email address.";
+  if (code === "auth/too-many-requests") return "Too many attempts. Wait a moment and try again.";
+  if (code === "auth/operation-not-allowed") return "Email sign-in is not enabled for this project yet.";
+  return (error && error.message) || "Could not sign in. Try again.";
+}
+
+$("#signInForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("#signInBtn");
+  const note = $("#signInNote");
+  button.disabled = true;
+  button.textContent = "Signing in…";
+  note.classList.remove("is-error");
+  note.textContent = "Checking the teacher account…";
+
+  try {
+    await signInTeacher($("#teacherEmail").value, $("#teacherPassword").value);
+    $("#teacherPassword").value = "";
+    note.textContent = "Signed in.";
+  } catch (error) {
+    note.classList.add("is-error");
+    note.textContent = authMessage(error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign in →";
+  }
+});
+
+$("#signOutLink").addEventListener("click", async event => {
+  event.preventDefault();
+  try {
+    await signOutTeacher();
+  } catch (error) {
+    showError(error);
+  }
+});
+
+$("#deleteRoomBtn").addEventListener("click", async () => {
+  if (!window.confirm("Delete this room and its ratings? This cannot be undone.")) return;
+
+  try {
+    const code = state.code;
+    await deleteRoom(code);
+
+    const store = drawsStore();
+    Object.keys(store).forEach(key => {
+      (store[key].slots || []).forEach(slot => {
+        if (slot.roomCode === code) slot.roomCode = "";
+      });
+      setDrawState(key, store[key]);
+    });
+
+    forgetRoom();
+    stopRoom();
+    state.code = "";
+    state.room = null;
+    state.pendingCode = "";
+    showView("setup");
+  } catch (error) {
+    $("#liveStamp").textContent = "Could not delete the room — " + (error.message || error.code);
+  }
+});
+
+$("#eventRows").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-delete]");
+  if (!button) return;
+
+  const code = button.dataset.delete;
+  if (!window.confirm("Delete room " + code + " and its ratings? This cannot be undone.")) return;
+
+  button.disabled = true;
+  try {
+    await deleteRoom(code);
+    await loadGroups();
+  } catch (error) {
+    $("#eventNote").textContent = "Could not delete the room — " + (error.message || error.code);
+    button.disabled = false;
+  }
 });
 
 $("#retryBtn").addEventListener("click", () => window.location.reload());

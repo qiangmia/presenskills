@@ -17,9 +17,42 @@
   <a class="bar-link" id="groupsLink" href="live.html?view=groups">Groups</a>
   <a class="bar-link" href="index.html">Home</a>
   <a class="bar-link minor" href="week11.html">Checklist ↗</a>
+  <a class="bar-link" id="signOutLink" href="#" hidden>Sign out</a>
 </header>
 
 <main>
+
+  <!-- teacher gate -->
+  <section class="setup wrap" data-view="gate" hidden>
+    <div class="setup-grid">
+      <div>
+        <p class="kicker">Teacher area</p>
+        <h1>Sign in to<br><em>run the room.</em></h1>
+        <p class="lead">The dashboard, the draw, and the group exports belong to the teacher. Students only need the rating link or the QR code on the screen.</p>
+        <div class="setup-points">
+          <span>Teacher sign-in</span>
+          <span>Students rate by QR</span>
+          <span>One room per group</span>
+        </div>
+      </div>
+      <div class="setup-card">
+        <h2>Teacher sign-in</h2>
+        <p>Use the course teacher account. The session stays in this browser.</p>
+        <form id="signInForm">
+          <div class="field">
+            <label for="teacherEmail">Email</label>
+            <input id="teacherEmail" type="email" value="qiangmia@gmail.com" autocomplete="username" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="teacherPassword">Password</label>
+            <input id="teacherPassword" type="password" autocomplete="current-password">
+          </div>
+          <button class="btn primary" type="submit" id="signInBtn">Sign in →</button>
+        </form>
+        <p class="setup-note" id="signInNote">Students: scan the QR on the screen and rate the current group.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- setup -->
   <section class="setup wrap" data-view="setup">
@@ -77,6 +110,7 @@
         <button class="btn ghost" type="button" id="ratersBtn">Rater CSV</button>
         <button class="btn ghost" type="button" id="closeRoomBtn">Close room</button>
         <button class="btn ghost" type="button" id="reopenRoomBtn" hidden>Reopen room</button>
+        <button class="btn ghost danger" type="button" id="deleteRoomBtn">Delete room</button>
         <button class="btn ghost" type="button" id="newRoomBtn">Next group</button>
       </div>
     </div>

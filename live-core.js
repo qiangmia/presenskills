@@ -11,9 +11,11 @@
    ========================================================================== */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, collection, serverTimestamp
+  getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* Firebase web API keys are public identifiers, not server secrets.
@@ -32,6 +34,14 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+/* The dashboard, the draw, and the exports belong to the teacher account.
+   Students keep the anonymous session and only rate. */
+export const TEACHER_EMAIL = "qiangmia@gmail.com";
+
+export function isTeacher(user) {
+  return !!user && String(user.email || "").toLowerCase() === TEACHER_EMAIL;
+}
 
 /* ---------- checklist model ---------- */
 export const DOMAINS = [
@@ -198,6 +208,21 @@ export function ensureAuth() {
   return authPromise;
 }
 
+/* ---------- teacher session ---------- */
+
+export function watchAuth(callback) {
+  return onAuthStateChanged(auth, callback, () => callback(null));
+}
+
+export async function signInTeacher(email, password) {
+  const credential = await signInWithEmailAndPassword(auth, String(email || "").trim(), String(password || ""));
+  return credential.user;
+}
+
+export async function signOutTeacher() {
+  await signOut(auth);
+}
+
 /* ---------- room helpers ---------- */
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -243,7 +268,15 @@ export async function createRoom(title) {
       });
       return code;
     } catch (error) {
-      if (error.code === "permission-denied") continue;
+      if (error.code === "permission-denied") {
+        const existingAfter = await getDoc(ref);
+        if (!existingAfter.exists()) {
+          const denied = new Error("This area is for the teacher. Sign in with the teacher account to create a room.");
+          denied.code = "teacher-required";
+          throw denied;
+        }
+        continue;
+      }
       throw error;
     }
   }
@@ -295,6 +328,11 @@ export async function reopenRoom(code) {
     open: true,
     updatedAt: serverTimestamp()
   });
+}
+
+export async function deleteRoom(code) {
+  await ensureAuth();
+  await deleteDoc(doc(db, "rooms", code));
 }
 
 export async function loadMyRatings(code) {
