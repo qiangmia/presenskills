@@ -1108,8 +1108,71 @@ function renderDraw() {
   }).join("");
 }
 
+/* Point every draw slot at its standing room. */
+function relinkDraws(rooms) {
+  Object.keys(drawsStore()).forEach(session => {
+    const draw = drawState(session);
+    if (!draw) return;
+    draw.slots.forEach(slot => {
+      const room = rooms[slot.groupNo];
+      if (room) {
+        slot.roomCode = room.code;
+        slot.title = room.title || slot.title;
+      } else {
+        slot.roomCode = "";
+      }
+    });
+    setDrawState(session, draw);
+  });
+}
+
+/* A reset or a new browser can leave the registry empty while the 13 standing
+   rooms still exist. Match them by their group title instead of creating
+   duplicates. */
+async function adoptGroupRooms() {
+  if (!state.user) return false;
+
+  const rooms = groupRooms();
+  const pool = currentPool();
+  const missing = pool.filter(group => !rooms[groupCode(group.no)]);
+  if (!missing.length) return false;
+
+  let all = [];
+  try {
+    all = await listRooms();
+  } catch (error) {
+    return false;
+  }
+
+  const byGroup = {};
+  all
+    .filter(room => !room.hostUid || room.hostUid === state.user.uid)
+    .forEach(room => {
+      const { groupNo } = splitGroupTitle(room.title || "");
+      if (!groupNo || byGroup[groupNo]) return;
+      byGroup[groupNo] = room;
+    });
+
+  let adopted = false;
+  missing.forEach(group => {
+    const code = groupCode(group.no);
+    const room = byGroup[code];
+    if (!room) return;
+    rooms[code] = { code: room.code, title: room.title || code + " · Group " + group.no };
+    adopted = true;
+  });
+
+  if (!adopted) return false;
+
+  saveGroupRooms(rooms);
+  relinkDraws(rooms);
+  return true;
+}
+
 /* One room per group for the whole course, created once. */
 async function setupGroupRooms() {
+  await adoptGroupRooms();
+
   const pool = currentPool();
   const rooms = groupRooms();
   const button = $("#setupRoomsBtn");
@@ -1142,18 +1205,7 @@ async function setupGroupRooms() {
   }
 
   /* The standing rooms keep their codes across every redraw. */
-  Object.keys(drawsStore()).forEach(key => {
-    const draw = drawState(key);
-    if (!draw) return;
-    draw.slots.forEach(slot => {
-      const room = rooms[slot.groupNo];
-      if (room) {
-        slot.roomCode = room.code;
-        slot.title = room.title;
-      }
-    });
-    setDrawState(key, draw);
-  });
+  relinkDraws(rooms);
 
   saveGroupRooms(rooms);
   renderDraw();
@@ -1187,6 +1239,7 @@ async function openTestRoom() {
 
 /* Drop rooms that were deleted from Firestore, so setup can rebuild them. */
 async function verifyGroupRooms() {
+  const adopted = await adoptGroupRooms();
   const rooms = groupRooms();
   const keys = Object.keys(rooms);
   if (!keys.length) return;
@@ -1202,19 +1255,13 @@ async function verifyGroupRooms() {
     } catch (error) { /* offline: keep the entry */ }
   }
 
-  if (!changed) return;
+  if (!changed && !adopted) return;
 
   saveGroupRooms(rooms);
-  Object.keys(drawsStore()).forEach(session => {
-    const draw = drawState(session);
-    if (!draw) return;
-    draw.slots.forEach(slot => {
-      if (!rooms[slot.groupNo]) slot.roomCode = "";
-    });
-    setDrawState(session, draw);
-  });
+  relinkDraws(rooms);
   renderDraw();
   loadCombined();
+  refreshExtraRooms();
 }
 
 /* ---------- extra rooms ---------- */
@@ -1259,6 +1306,13 @@ function renderExtraButton() {
   button.textContent = count === 1 ? "Remove 1 extra room" : "Remove " + count + " extra rooms";
 }
 
+/* Keep one rehearsal room even when the browser lost its local key. */
+function adoptTestRoom(rooms) {
+  if (testRoomCode()) return;
+  const test = rooms.find(room => /^TEST\b/i.test(room.title || ""));
+  if (test) rememberTestRoom(test.code);
+}
+
 /* The button only appears when the project holds rooms outside the registry,
    so it disappears once the dashboard is clean. */
 async function refreshExtraRooms() {
@@ -1280,6 +1334,7 @@ async function refreshExtraRooms() {
     return;
   }
 
+  adoptTestRoom(rooms);
   state.extraRooms = extraRoomsFrom(rooms);
   renderExtraButton();
 }

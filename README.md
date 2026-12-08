@@ -86,6 +86,10 @@ changes their order.
 **Test room** in the draw opens a rehearsal room that is not part of the order.
 Use it to check the QR, the roster, and the submit flow before class.
 
+If the draw opens on a browser that has no room registry (a new browser, or
+storage was cleared), it finds the existing `G01` to `G13` rooms by their
+titles and links the draw to them. It does not create a second set.
+
 ### Extra rooms
 
 **Remove extra rooms** appears on the draw page only when the project holds
