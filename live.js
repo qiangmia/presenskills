@@ -5,10 +5,10 @@
 
 import {
   DOMAINS, ALL_ITEMS, ARC_STRIP_HTML, createRoom, getRoom, watchRoom,
-  watchRaters, getRaters, listRooms, closeRoom, reopenRoom, deleteRoom, aggregateRaters,
-  criterionAverage, domainSummary, rateUrl, normalizeRoomCode, isValidRoomCode, formatDate,
-  formatScore, parseGroupNo, splitGroupTitle, fileSlug, watchAuth, isTeacher, signInTeacher,
-  signOutTeacher, TEACHER_EMAIL
+  watchRaters, getRaters, listRooms, closeRoom, reopenRoom, deleteRoom, updateRoomTitle,
+  aggregateRaters, criterionAverage, domainSummary, rateUrl, normalizeRoomCode, isValidRoomCode,
+  formatDate, formatScore, parseGroupNo, splitGroupTitle, fileSlug, watchAuth, isTeacher,
+  signInTeacher, signOutTeacher, TEACHER_EMAIL
 } from "./live-core.js";
 
 import { GROUPING_TEXT, parsePool, defaultPool, shuffle, groupCode } from "./course-groups.js";
@@ -17,6 +17,8 @@ const HOST_KEY = "eps-live-host-room";
 const DRAW_KEY = "eps-draw-order";
 const POOL_KEY = "eps-pool-text";
 const SESSION_KEY = "eps-session-filter";
+const GROUP_ROOMS_KEY = "eps-group-rooms";
+const TEST_ROOM_KEY = "eps-test-room";
 
 const $ = (selector, root = document) => (root || document).querySelector(selector);
 const $$ = (selector, root = document) => Array.from((root || document).querySelectorAll(selector));
@@ -155,15 +157,49 @@ function slotMap() {
   return map;
 }
 
+/* ---------- the 13 standing group rooms ---------- */
+/* One room per group for the whole course. The draw only orders them. */
+function groupRooms() {
+  const raw = readStore(GROUP_ROOMS_KEY, {});
+  const map = {};
+  Object.keys(raw || {}).forEach(key => {
+    const value = raw[key];
+    if (typeof value === "string") {
+      map[key] = { code: value, title: "" };
+    } else if (value && value.code) {
+      map[key] = { code: value.code, title: value.title || "" };
+    }
+  });
+  return map;
+}
+
+function saveGroupRooms(map) {
+  writeStore(GROUP_ROOMS_KEY, map);
+}
+
+function groupRoomFor(groupNo) {
+  return groupRooms()[groupNo] || null;
+}
+
+function testRoomCode() {
+  try { return localStorage.getItem(TEST_ROOM_KEY) || ""; } catch (error) { return ""; }
+}
+
+function rememberTestRoom(code) {
+  try { localStorage.setItem(TEST_ROOM_KEY, code); } catch (error) { /* ignore */ }
+}
+
 function buildDraw(session, count) {
   const taken = drawnGroupNos(session);
   const pool = currentPool();
   const remaining = pool.filter(group => !taken.has(groupCode(group.no)));
   const source = remaining.length ? remaining : pool;
   const size = Math.max(1, Math.min(source.length, count));
+  const rooms = groupRooms();
 
   const slots = shuffle(source).slice(0, size).map((group, index) => {
     const code = groupCode(group.no);
+    const room = rooms[code];
     return {
       slot: index + 1,
       session,
@@ -172,8 +208,8 @@ function buildDraw(session, count) {
       leader: group.leader,
       size: group.size,
       members: group.members,
-      title: code + " · Group " + group.no,
-      roomCode: ""
+      title: (room && room.title) || code + " · Group " + group.no,
+      roomCode: (room && room.code) || ""
     };
   });
 
@@ -426,42 +462,25 @@ function renderRoom() {
   $("#roomGroupNo").value = groupNo;
   $("#roomTitle").value = label || (state.room && state.room.title) || "";
 
-  const slot = slotForGroup(groupNo);
-  if (slot) {
-    $("#nextSlot").value = "Slot " + slot.slot + " · " + slot.session;
+  const next = nextSlotFor(groupNo);
+  const note = $("#nextHint");
+  if (note) {
+    note.textContent = next
+      ? "Next: slot " + next.slot + " · " + next.groupNo + " · Group " + next.poolNo + " · Leader " + next.leader
+      : "This is the last group in the drawn order.";
   }
-
-  renderNextGroup(groupNo);
 }
 
-function renderNextGroup(currentGroupNo) {
-  const hint = $("#nextHint");
-  const current = slotForGroup(currentGroupNo);
-  const session = current ? current.session : currentDrawSession();
-  const draw = drawState(session);
+/* The slot after this group in its session, if any. */
+function nextSlotFor(groupNo) {
+  const current = slotForGroup(groupNo);
+  if (!current) return null;
+  const draw = drawState(current.session);
+  if (!draw) return null;
 
-  if (!draw) {
-    $("#nextGroupNo").value = "";
-    $("#nextTitle").value = "";
-    $("#nextSlot").value = "";
-    hint.textContent = "Draw the order to fill the next group automatically.";
-    return;
-  }
-
-  const next = draw.slots.find(entry => entry.groupNo !== currentGroupNo && !entry.roomCode);
-  if (!next) {
-    $("#nextGroupNo").value = "";
-    $("#nextTitle").value = "";
-    $("#nextSlot").value = "";
-    hint.textContent = "Every slot in the " + session + " draw has a room.";
-    return;
-  }
-
-  $("#nextGroupNo").value = next.groupNo;
-  $("#nextTitle").value = next.title;
-  $("#nextSlot").value = "Slot " + next.slot + " · " + next.session;
-  hint.textContent = "Slot " + next.slot + " of " + draw.slots.length + " · Group " + next.poolNo +
-    " · Leader " + next.leader + " · " + next.size + " members";
+  return draw.slots
+    .filter(entry => entry.slot > current.slot)
+    .sort((a, b) => a.slot - b.slot)[0] || null;
 }
 
 function renderRoomTitle() {
@@ -659,10 +678,12 @@ function nextChainFor(code) {
   const draw = drawState(slot.session);
   if (!draw) return [];
 
+  const rooms = groupRooms();
   return draw.slots
-    .filter(entry => entry.slot > slot.slot && entry.roomCode)
+    .filter(entry => entry.slot > slot.slot)
     .sort((a, b) => a.slot - b.slot)
-    .map(entry => entry.roomCode);
+    .map(entry => (rooms[entry.groupNo] && rooms[entry.groupNo].code) || "")
+    .filter(Boolean);
 }
 
 async function copyText(text) {
@@ -987,6 +1008,7 @@ function openDraw() {
   } catch (error) { /* ignore */ }
   renderDraw();
   loadCombined();
+  verifyGroupRooms();
 }
 
 function currentDrawSession() {
@@ -1027,8 +1049,13 @@ function renderDraw() {
   const session = currentDrawSession();
   const draw = drawState(session);
   const pool = currentPool();
+  const rooms = groupRooms();
   const rows = $("#drawRows");
-  const createAll = $("#createAllBtn");
+  const setup = $("#setupRoomsBtn");
+
+  const missing = pool.filter(group => !rooms[groupCode(group.no)]).length;
+  setup.disabled = missing === 0;
+  setup.textContent = missing ? "Set up " + missing + " rooms" : "All 13 rooms ready";
 
   $("#poolSummary").textContent = pool.length + " groups · " +
     pool.reduce((sum, group) => sum + group.size, 0) + " students";
@@ -1036,99 +1063,142 @@ function renderDraw() {
   $("#drawCount").value = suggestedCount(session);
 
   if (!draw) {
-    rows.innerHTML = '<tr><td colspan="5">No draw yet for ' + session + ". Draw the groups for this session.</td></tr>";
-    $("#drawStatus").textContent = suggestedCount(session) + " groups ready for " + session + ".";
-    createAll.disabled = true;
+    rows.innerHTML = '<tr><td colspan="5">No draw yet for ' + session +
+      ". Set up the group rooms, then draw the order.</td></tr>";
+    $("#drawStatus").textContent = missing
+      ? "Set up the 13 group rooms once, then the draw only changes their order."
+      : "All 13 rooms are ready. Draw the order for " + session + ".";
     return;
   }
 
-  const pending = draw.slots.filter(slot => !slot.roomCode).length;
-  createAll.disabled = pending === 0;
-  createAll.textContent = pending ? "Create all rooms (" + pending + ")" : "All rooms created";
-
   $("#drawStatus").textContent = "Drawn " + new Date(draw.drawnAt).toLocaleString("en-GB") +
     " · " + draw.slots.length + " groups for " + session +
-    (pending ? " · " + pending + " rooms to create" : " · all rooms created");
+    (missing ? " · " + missing + " rooms still to set up" : " · rooms ready");
 
-  rows.innerHTML = draw.slots.map((slot, index) => (
-    "<tr>" +
-      "<td><b>" + slot.slot + "</b></td>" +
-      "<td><b>" + escapeHTML(slot.groupNo) + "</b><br><small>Group " + slot.poolNo + "</small></td>" +
-      '<td class="draw-people">' + peopleCell(slot) + "</td>" +
-      '<td><input class="draw-title" type="text" maxlength="80" data-slot="' + index + '" value="' + escapeHTML(slot.title) + '"></td>' +
-      "<td>" + (
-        slot.roomCode
-          ? '<div class="room-cell"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(slot.roomCode) + '">Enter</a><small>' + escapeHTML(slot.roomCode) + "</small></div>"
-          : '<button class="btn ghost" type="button" data-create="' + index + '">Create</button>'
-      ) + "</td>" +
-    "</tr>"
-  )).join("");
+  rows.innerHTML = draw.slots.map((slot, index) => {
+    const room = rooms[slot.groupNo];
+    return (
+      "<tr>" +
+        "<td><b>" + slot.slot + "</b></td>" +
+        "<td><b>" + escapeHTML(slot.groupNo) + "</b><br><small>Group " + slot.poolNo + "</small></td>" +
+        '<td class="draw-people">' + peopleCell(slot) + "</td>" +
+        '<td><input class="draw-title" type="text" maxlength="80" data-slot="' + index + '" value="' + escapeHTML((room && room.title) || slot.title) + '"></td>' +
+        "<td>" + (
+          room
+            ? '<div class="room-cell"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '">Enter</a><small>' + escapeHTML(room.code) + "</small></div>"
+            : '<span class="room-missing">Not set up</span>'
+        ) + "</td>" +
+      "</tr>"
+    );
+  }).join("");
 }
 
-/* Create a room for every drawn group that does not have one yet. */
-async function createAllRooms() {
-  const session = currentDrawSession();
-  const draw = drawState(session);
-  if (!draw) return;
-
-  const button = $("#createAllBtn");
-  const status = $("#drawStatus");
-  const pending = draw.slots.filter(slot => !slot.roomCode);
-  if (!pending.length) return;
-
+/* One room per group for the whole course, created once. */
+async function setupGroupRooms() {
+  const pool = currentPool();
+  const rooms = groupRooms();
+  const button = $("#setupRoomsBtn");
   button.disabled = true;
   let made = 0;
   let failure = "";
 
-  for (const slot of pending) {
-    const index = draw.slots.indexOf(slot);
-    const input = $(".draw-title[data-slot='" + index + "']");
-    const title = input && input.value.trim() ? input.value.trim() : slot.title;
-    button.textContent = "Creating " + (made + 1) + " of " + pending.length + "…";
+  for (const group of pool) {
+    const groupNo = groupCode(group.no);
+    const existing = rooms[groupNo];
 
+    if (existing) {
+      let room = null;
+      try { room = await getRoom(existing.code); } catch (error) { /* keep on a network error */ }
+      if (room) continue;
+      delete rooms[groupNo];
+    }
+
+    button.textContent = "Setting up " + (made + 1) + " of " + pool.length + "…";
     try {
+      const title = groupNo + " · Group " + group.no;
       const code = await createRoom(title, { open: false });
-      slot.roomCode = code;
-      slot.title = title;
-      setDrawState(session, draw);
+      rooms[groupNo] = { code, title };
+      saveGroupRooms(rooms);
       made += 1;
     } catch (error) {
-      failure = "Stopped at room " + (made + 1) + " — " + (error.message || error.code);
+      failure = "Stopped at " + groupNo + " — " + (error.message || error.code);
       break;
     }
   }
 
+  /* The standing rooms keep their codes across every redraw. */
+  Object.keys(drawsStore()).forEach(key => {
+    const draw = drawState(key);
+    if (!draw) return;
+    draw.slots.forEach(slot => {
+      const room = rooms[slot.groupNo];
+      if (room) {
+        slot.roomCode = room.code;
+        slot.title = room.title;
+      }
+    });
+    setDrawState(key, draw);
+  });
+
+  saveGroupRooms(rooms);
   renderDraw();
   loadCombined();
   if (failure) $("#drawStatus").textContent = failure;
 }
 
-async function createRoomForSlot(index) {
-  const session = currentDrawSession();
-  const draw = drawState(session);
-  if (!draw) return;
-  const slot = draw.slots[index];
-  if (!slot) return;
-
-  const input = $(".draw-title[data-slot='" + index + "']");
-  const title = input && input.value.trim() ? input.value.trim() : slot.title;
-
-  const button = $("button[data-create='" + index + "']");
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Creating…";
-  }
+/* A rehearsal room for trying the flow, not part of the order. */
+async function openTestRoom() {
+  const button = $("#testRoomBtn");
+  button.disabled = true;
 
   try {
-    const code = await createRoom(title, { open: false });
-    slot.roomCode = code;
-    slot.title = title;
-    setDrawState(session, draw);
-    renderDraw();
-    loadCombined();
+    const code = testRoomCode();
+    let room = code ? await getRoom(code) : null;
+
+    if (!room) {
+      const fresh = await createRoom("TEST · Rehearsal", { open: true });
+      rememberTestRoom(fresh);
+      room = await getRoom(fresh);
+    }
+
+    openRoom(room.code, room);
   } catch (error) {
-    $("#drawStatus").textContent = error.message || "Could not create the room.";
+    $("#drawStatus").textContent = error.message || "Could not create the test room.";
+  } finally {
+    button.disabled = false;
   }
+}
+
+/* Drop rooms that were deleted from Firestore, so setup can rebuild them. */
+async function verifyGroupRooms() {
+  const rooms = groupRooms();
+  const keys = Object.keys(rooms);
+  if (!keys.length) return;
+
+  let changed = false;
+  for (const key of keys) {
+    try {
+      const room = await getRoom(rooms[key].code);
+      if (!room) {
+        delete rooms[key];
+        changed = true;
+      }
+    } catch (error) { /* offline: keep the entry */ }
+  }
+
+  if (!changed) return;
+
+  saveGroupRooms(rooms);
+  Object.keys(drawsStore()).forEach(session => {
+    const draw = drawState(session);
+    if (!draw) return;
+    draw.slots.forEach(slot => {
+      if (!rooms[slot.groupNo]) slot.roomCode = "";
+    });
+    setDrawState(session, draw);
+  });
+  renderDraw();
+  loadCombined();
 }
 
 /* ---------- combined results ---------- */
@@ -1179,12 +1249,16 @@ async function loadCombined() {
       return;
     }
 
-    const created = draw.slots.filter(slot => slot.roomCode);
+    const rooms = groupRooms();
+    const created = draw.slots
+      .map(slot => ({ slot, room: rooms[slot.groupNo] }))
+      .filter(entry => entry.room);
+
     if (!created.length) {
       stats.innerHTML = "";
       domains.innerHTML = "";
-      rows.innerHTML = '<tr><td colspan="8">No rooms yet. Create a room for each drawn group.</td></tr>';
-      note.textContent = "Combined results appear as soon as the first room receives ratings.";
+      rows.innerHTML = '<tr><td colspan="8">The group rooms are not set up yet.</td></tr>';
+      note.textContent = "Set up the 13 group rooms once; the draw only changes the order.";
       stamp.textContent = "";
       return;
     }
@@ -1192,15 +1266,16 @@ async function loadCombined() {
     const entries = [];
     const pooled = [];
 
-    for (const slot of created) {
+    for (const entry of created) {
+      const code = entry.room.code;
       let room = null;
       let raters = [];
       try {
-        room = await getRoom(slot.roomCode);
-        raters = await getRaters(slot.roomCode);
+        room = await getRoom(code);
+        raters = await getRaters(code);
       } catch (error) { /* an unreadable room still lists */ }
       pooled.push(...raters);
-      entries.push({ slot, room, agg: aggregateRaters(raters) });
+      entries.push({ slot: entry.slot, code, room, agg: aggregateRaters(raters) });
     }
 
     const poolAgg = aggregateRaters(pooled);
@@ -1234,7 +1309,7 @@ async function loadCombined() {
           "<td>" + agg.completed + "</td>" +
           "<td>" + formatScore(agg.average) + "</td>" +
           "<td>" + formatScore(agg.peerScore) + "</td>" +
-          '<td><a class="btn ghost" href="live.html?room=' + encodeURIComponent(entry.slot.roomCode) + '">Enter</a></td>' +
+          '<td><a class="btn ghost" href="live.html?room=' + encodeURIComponent(entry.code) + '">Enter</a></td>' +
         "</tr>"
       );
     }).join("");
@@ -1278,50 +1353,6 @@ $("#createForm").addEventListener("submit", async event => {
   } finally {
     button.disabled = false;
     button.textContent = "Create live room →";
-  }
-});
-
-$("#createNextForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = $("#createNextBtn");
-  button.disabled = true;
-  button.textContent = "Creating room…";
-
-  try {
-    const previousCode = state.code;
-    const previousRoom = state.room;
-    if (previousCode && previousRoom && previousRoom.open !== false) {
-      await closeRoom(previousCode);
-      const fresh = await getRoom(previousCode);
-      if (fresh) await exportRoom(previousCode, fresh);
-    }
-
-    const groupNo = $("#nextGroupNo").value.trim();
-    const label = $("#nextTitle").value.trim();
-    const title = composeTitle(groupNo, label);
-
-    const code = await createRoom(title);
-    const room = await getRoom(code);
-
-    const store = drawsStore();
-    const drawKeys = Object.keys(store);
-    for (const key of drawKeys) {
-      const draw = store[key];
-      const slot = draw.slots.find(entry => entry.groupNo === groupNo);
-      if (!slot) continue;
-      slot.roomCode = code;
-      slot.title = title;
-      setDrawState(key, draw);
-      break;
-    }
-
-    $("#newRoomPanel").open = false;
-    openRoom(code, room);
-  } catch (error) {
-    showError(error);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Create room →";
   }
 });
 
@@ -1369,10 +1400,24 @@ $("#reopenRoomBtn").addEventListener("click", async () => {
   }
 });
 
-$("#newRoomBtn").addEventListener("click", () => {
-  const panel = $("#newRoomPanel");
-  panel.open = !panel.open;
-  if (panel.open) $("#nextGroupNo").focus();
+$("#newRoomBtn").addEventListener("click", async () => {
+  const { groupNo } = splitGroupTitle((state.room && state.room.title) || "");
+  const next = nextSlotFor(groupNo);
+
+  if (!next) {
+    $("#liveStamp").textContent = "This is the last group in the drawn order.";
+    return;
+  }
+
+  const room = groupRooms()[next.groupNo];
+  if (!room) {
+    $("#liveStamp").textContent = "Set up the group rooms first.";
+    return;
+  }
+
+  const fresh = await getRoom(room.code).catch(() => null);
+  if (fresh) openRoom(room.code, fresh);
+  else $("#liveStamp").textContent = "That room is missing. Set up the group rooms again.";
 });
 
 $("#copyResultsBtn").addEventListener("click", async event => {
@@ -1429,7 +1474,9 @@ $("#drawSession").addEventListener("change", () => {
   loadCombined();
 });
 
-$("#createAllBtn").addEventListener("click", () => createAllRooms());
+$("#setupRoomsBtn").addEventListener("click", () => setupGroupRooms());
+
+$("#testRoomBtn").addEventListener("click", () => openTestRoom());
 
 $("#combinedRefresh").addEventListener("click", () => loadCombined());
 
@@ -1455,7 +1502,7 @@ $("#drawCsvBtn").addEventListener("click", () => {
   download("presentation-order-" + session.toLowerCase().replace(/\s+/g, "-") + ".csv", drawCsvText());
 });
 
-$("#drawRows").addEventListener("input", event => {
+$("#drawRows").addEventListener("change", async event => {
   const input = event.target.closest(".draw-title");
   if (!input) return;
   const session = currentDrawSession();
@@ -1463,14 +1510,22 @@ $("#drawRows").addEventListener("input", event => {
   if (!draw) return;
   const slot = draw.slots[Number(input.dataset.slot)];
   if (!slot) return;
-  slot.title = input.value;
-  setDrawState(session, draw);
-});
 
-$("#drawRows").addEventListener("click", event => {
-  const button = event.target.closest("button[data-create]");
-  if (!button) return;
-  createRoomForSlot(Number(button.dataset.create));
+  const title = input.value.trim() || slot.title;
+  slot.title = title;
+  setDrawState(session, draw);
+
+  const rooms = groupRooms();
+  const room = rooms[slot.groupNo];
+  if (!room) return;
+
+  room.title = title;
+  saveGroupRooms(rooms);
+  try {
+    await updateRoomTitle(room.code, title);
+  } catch (error) {
+    $("#drawStatus").textContent = "The title is saved locally; the room did not update.";
+  }
 });
 
 $("#poolApplyBtn").addEventListener("click", () => {
@@ -1539,6 +1594,12 @@ $("#deleteRoomBtn").addEventListener("click", async () => {
   try {
     const code = state.code;
     await deleteRoom(code);
+
+    const rooms = groupRooms();
+    Object.keys(rooms).forEach(key => {
+      if (rooms[key].code === code) delete rooms[key];
+    });
+    saveGroupRooms(rooms);
 
     const store = drawsStore();
     Object.keys(store).forEach(key => {

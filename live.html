@@ -118,26 +118,6 @@
 
     <p class="export-status" id="exportStatus" role="status" aria-live="polite" hidden></p>
 
-    <details class="new-room" id="newRoomPanel">
-      <summary>Next group room</summary>
-      <form id="createNextForm">
-        <div class="field">
-          <label for="nextGroupNo">Group code</label>
-          <input id="nextGroupNo" type="text" maxlength="16" placeholder="G02" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="nextTitle">Group label</label>
-          <input id="nextTitle" type="text" maxlength="80" placeholder="G02 · Campus recycling · Inform" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="nextSlot">Slot</label>
-          <input id="nextSlot" type="text" maxlength="24" placeholder="Presentation order" autocomplete="off">
-        </div>
-        <button class="btn primary" type="submit" id="createNextBtn">Create room →</button>
-      </form>
-      <p class="setup-note" id="nextHint"></p>
-    </details>
-
     <div class="room-grid">
       <aside class="qr-card" aria-label="Audience link">
         <div class="qr-box" id="qrBox"></div>
@@ -252,7 +232,8 @@
         <label for="drawCount">Groups to draw</label>
         <input id="drawCount" type="number" min="1" max="13" value="7">
       </div>
-      <button class="btn" type="button" id="createAllBtn">Create all rooms</button>
+      <button class="btn" type="button" id="setupRoomsBtn">Set up group rooms</button>
+      <button class="btn ghost" type="button" id="testRoomBtn">Test room</button>
       <p class="setup-note" id="drawStatus"></p>
     </div>
 

@@ -297,6 +297,15 @@ export async function getRoom(code) {
   return snap.exists() ? { code, ...snap.data() } : null;
 }
 
+/* The teacher rule allows any update; a title change keeps the room label current. */
+export async function updateRoomTitle(code, title) {
+  await ensureAuth();
+  await updateDoc(doc(db, "rooms", code), {
+    title: String(title || "").trim().slice(0, 80),
+    updatedAt: serverTimestamp()
+  });
+}
+
 export function watchRoom(code, callback, onError) {
   return onSnapshot(doc(db, "rooms", code), snap => {
     callback(snap.exists() ? { code, ...snap.data() } : null);

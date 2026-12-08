@@ -68,18 +68,22 @@ session in the browser.
 
 ### One room per group
 
-1. Create a room for a group and give it a group code and label.
-2. Project or share the QR code / audience link.
-3. Students open `rate.html?room=CODE` on their phones and rate each criterion
-   from 1 to 5: **1** needs work, **3** solid, **5** exemplary. Initials are optional.
-   The page shows the group code, the room, and the leader and members of that
-   group.
-4. The dashboard updates live with rater count, completion, class average
-   (out of 5), the **peer score** (the median of each rater's own mean), and
-   per-criterion 1–5 distributions across the five domains.
-5. Close the room when the group is done. The group export downloads
-   automatically, and the results remain visible; the rating page becomes
-   read-only.
+The 13 group rooms are **created once** and stay for the course. The draw only
+changes their order.
+
+1. **Set up group rooms** once: one closed room per group, `G01 · Group 1` to
+   `G13 · Group 13`. The codes are kept on the teacher's device.
+2. Draw the order. The slots reference the standing rooms; redrawing never
+   creates new rooms.
+3. Enter a group's room, press **Open room** when it presents, and project the
+   QR. Students rate from 1 to 5: **1** needs work, **3** solid, **5** exemplary.
+4. The dashboard updates live with **On page**, rater count, completion, class
+   average, peer score, and the per-criterion distributions.
+5. Close the room when the group is done. The export downloads, and the rating
+   page becomes read-only.
+
+**Test room** in the draw opens a rehearsal room that is not part of the order.
+Use it to check the QR, the roster, and the submit flow before class.
 
 ### Student door
 
@@ -134,20 +138,20 @@ with the next. The room code is the group key.
 
 ### Draw the presentation order
 
-`live.html?view=draw` draws the groups for each session, at the start of that
-week.
+`live.html?view=draw` draws the order from the course pool at the start of each
+session.
 
 - The pool is the 13 groups in `grouping.txt`, embedded in `course-groups.js`.
   A custom list can be pasted in the same format.
 - The draw is a crypto-backed shuffle: every group is equally likely.
-- **Week 15** takes seven groups, **Week 16** takes the six that remain. The
-  page shows only the groups drawn for the selected session.
-- Each drawn group gets a slot, a group code (`G01`–`G13`), the leader, the
-  member count, and a room title you can edit to add the topic.
-- **Create** makes the room for that slot; the code appears beside the slot.
+- **Week 15** takes seven groups, **Week 16** takes the six that remain.
+- Each slot shows the group, the leader and every member, the room title, and
+  an **Enter** button with the room code.
+- The room titles carry the group code and label; editing one updates that
+  room's title.
 - The order copies as text or downloads as a CSV with the full roster.
-- The drawn order stays on the teacher's device and fills the **Next group**
-  form automatically.
+- The drawn order stays on the teacher's device and fills the next-group
+  button in the room view.
 
 ### Groups view
 
