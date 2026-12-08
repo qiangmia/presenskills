@@ -471,7 +471,7 @@ button{cursor:pointer}
   text-transform:uppercase;color:var(--muted);
 }
 .group-banner__label::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;background:var(--red);border-radius:50%}
-.group-banner b{
+.group-banner > b{
   display:block;margin-top:4px;font-family:var(--display);font-size:clamp(18px,3.4vw,24px);
   line-height:1.05;letter-spacing:-.025em;text-transform:uppercase;
 }
@@ -501,6 +501,33 @@ button{cursor:pointer}
 .note-field textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
 .note-field textarea:disabled{background:var(--paper);color:var(--muted)}
 .note-count{display:block;margin-top:5px;font:600 9px/1.4 var(--mono);color:var(--muted)}
+
+/* ---------- rate page: roster, submit ---------- */
+.group-roster{
+  display:block;margin-top:9px;padding-top:9px;border-top:1px solid var(--rule);
+  font:400 11px/1.65 var(--mono);color:var(--ink-2);
+}
+.group-roster b{font-weight:700;color:var(--red);letter-spacing:.02em}
+
+.submit-bar{
+  position:sticky;bottom:0;z-index:40;
+  display:flex;align-items:center;gap:10px;
+  margin-top:18px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));
+  background:var(--paper);border-top:1px solid var(--rule);
+}
+.submit-count{font:700 9px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.submit-bar .btn{flex:1;min-height:46px}
+.rate-wrap{padding-bottom:20px}
+
+.submitted{margin:18px 0 8px;padding:18px;border:1px solid var(--green);background:var(--green-soft)}
+.submitted__kicker{font:700 8.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#2f5c3b}
+.submitted__group{
+  display:block;margin-top:6px;font-family:var(--display);font-size:clamp(22px,5.5vw,30px);
+  line-height:1.05;letter-spacing:-.03em;text-transform:uppercase;color:var(--ink);
+}
+.submitted__copy{margin-top:8px;font-size:13px;line-height:1.5;color:#2f5c3b}
+.submitted__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.submitted__actions .btn{flex:1;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 
 /* ---------- draw view ---------- */
 .draw{padding:clamp(28px,4vw,48px) 0 60px}

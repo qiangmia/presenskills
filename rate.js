@@ -6,11 +6,14 @@
 import {
   DOMAINS, ALL_ITEMS, MAX_RATINGS, RATING_LABELS, ARC_STRIP_HTML, ensureAuth, getRoom,
   watchRoom, loadMyRatings, saveRatings, probeNoteSupport, normalizeRoomCode, isValidRoomCode,
-  normalizeScore, splitGroupTitle
+  normalizeScore, splitGroupTitle, rateUrl
 } from "./live-core.js";
+import { defaultPool } from "./course-groups.js";
 
 const $ = (selector, root = document) => (root || document).querySelector(selector);
 const $$ = (selector, root = document) => Array.from((root || document).querySelectorAll(selector));
+
+const POOL = defaultPool();
 
 const state = {
   user: null,
@@ -21,6 +24,8 @@ const state = {
   note: "",
   noteSupported: false,
   closed: false,
+  submitted: false,
+  nextChain: [],
   saving: false,
   pending: false,
   saveTimer: null,
@@ -87,6 +92,16 @@ function ratedCount() {
   return ALL_ITEMS.filter(item => normalizeScore(state.ratings[item.id]) !== null).length;
 }
 
+function poolGroup(groupNo) {
+  const digits = String(groupNo || "").match(/\d+/);
+  if (!digits) return null;
+  return POOL.find(group => group.no === Number(digits[0])) || null;
+}
+
+function submittedKey() {
+  return "eps-submitted-" + state.code;
+}
+
 /* ---------- rendering ---------- */
 function renderRateList() {
   const html = DOMAINS.map(domain => {
@@ -146,6 +161,32 @@ function renderProgress() {
     const label = section.querySelector("small");
     if (label) label.textContent = count + " / " + domain.items.length;
   });
+
+  updateSubmit();
+}
+
+function updateSubmit() {
+  const rated = ratedCount();
+  const complete = rated >= MAX_RATINGS;
+  const button = $("#submitBtn");
+
+  $("#submitCount").textContent = rated + " / " + MAX_RATINGS + " rated";
+  $("#submitBar").hidden = state.submitted;
+
+  if (state.closed) {
+    button.disabled = true;
+    button.textContent = "Room closed";
+    return;
+  }
+
+  if (state.submitted) {
+    button.disabled = true;
+    button.textContent = "Submitted";
+    return;
+  }
+
+  button.disabled = !complete;
+  button.textContent = complete ? "Submit rating" : "Rate all 18 to submit";
 }
 
 function renderNote() {
@@ -165,6 +206,57 @@ function renderGroupBanner() {
   $("#groupBannerCode").textContent = state.code;
   $("#roomTitleText").textContent = label || room.title || "Delivery & Peer-review";
   document.title = "Rate — " + name;
+  renderRoster(groupNo);
+}
+
+/* Leader and members for this group, from the course pool. */
+function renderRoster(groupNo) {
+  const element = $("#groupRoster");
+  const group = poolGroup(groupNo);
+
+  if (!group || !group.members.length) {
+    element.hidden = true;
+    element.textContent = "";
+    return;
+  }
+
+  const leaderName = group.leader;
+  const others = group.members
+    .filter(member => member.name && member.name !== leaderName)
+    .map(member => member.name);
+
+  element.innerHTML =
+    (leaderName ? "<b>Leader</b> " + escapeHTML(leaderName) : "") +
+    (others.length ? (leaderName ? " · " : "") + "<b>Members</b> " + others.map(escapeHTML).join(" · ") : "");
+  element.hidden = false;
+}
+
+function renderSubmitted() {
+  const panel = $("#submittedPanel");
+  panel.hidden = !state.submitted;
+  if (!state.submitted) return;
+
+  const { groupNo, label } = splitGroupTitle((state.room && state.room.title) || "");
+  $("#submittedGroup").textContent = [groupNo, label].filter(Boolean).join(" · ") || "This group";
+
+  const next = state.nextChain[0];
+  const button = $("#nextGroupBtn");
+
+  if (!next) {
+    button.hidden = true;
+    $("#submittedCopy").textContent = "Thank you. Your ratings are saved. Wait for the next group.";
+    return;
+  }
+
+  button.hidden = false;
+  button.href = rateUrl(next, state.nextChain.slice(1));
+  button.textContent = "Next group →";
+  $("#submittedCopy").textContent = "Thank you. Your ratings are saved.";
+
+  getRoom(next).then(room => {
+    const info = splitGroupTitle(room && room.title);
+    if (info.groupNo) button.textContent = "Next: " + info.groupNo + " →";
+  }).catch(() => { /* the plain label stays */ });
 }
 
 function updateButtons(id) {
@@ -185,6 +277,7 @@ function updateClosed() {
     $("#doneNote").hidden = true;
     setSaveState("Room closed", true);
   }
+  updateSubmit();
 }
 
 /* ---------- saving ---------- */
@@ -230,6 +323,42 @@ async function saveNow() {
   }
 }
 
+/* ---------- submit ---------- */
+async function flushSave() {
+  if (state.saveTimer) {
+    window.clearTimeout(state.saveTimer);
+    state.saveTimer = null;
+  }
+
+  let guard = 0;
+  while (state.saving && guard < 60) {
+    await new Promise(resolve => window.setTimeout(resolve, 50));
+    guard += 1;
+  }
+
+  await saveNow();
+}
+
+async function submitRatings() {
+  if (state.closed || state.submitted || ratedCount() < MAX_RATINGS) return;
+
+  const button = $("#submitBtn");
+  button.disabled = true;
+  button.textContent = "Saving…";
+
+  try {
+    await flushSave();
+    state.submitted = true;
+    try { localStorage.setItem(submittedKey(), "1"); } catch (error) { /* ignore */ }
+    renderSubmitted();
+    updateSubmit();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    setSaveState("Not saved — check connection", true);
+    updateSubmit();
+  }
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   showView("loading");
@@ -246,6 +375,12 @@ async function boot() {
     state.code = code;
     $("#roomChip").textContent = code;
     $("#groupBannerCode").textContent = code;
+
+    /* The QR carries the rest of the order, so submit can offer the next group. */
+    state.nextChain = (new URLSearchParams(window.location.search).get("next") || "")
+      .split(",")
+      .map(part => normalizeRoomCode(part))
+      .filter(isValidRoomCode);
 
     state.user = await ensureAuth();
 
@@ -272,6 +407,11 @@ async function boot() {
     renderRateList();
     renderProgress();
     updateClosed();
+
+    state.submitted = ratedCount() >= MAX_RATINGS &&
+      (() => { try { return localStorage.getItem(submittedKey()) === "1"; } catch (error) { return false; } })();
+    renderSubmitted();
+    updateSubmit();
     showView("rate");
 
     /* The note field is a room-level capability: it appears when the room
@@ -346,5 +486,16 @@ $("#noteInput").addEventListener("input", event => {
 });
 
 $("#retryBtn").addEventListener("click", () => window.location.reload());
+
+$("#submitBtn").addEventListener("click", () => submitRatings());
+
+$("#editRatingsBtn").addEventListener("click", () => {
+  state.submitted = false;
+  try { localStorage.removeItem(submittedKey()); } catch (error) { /* ignore */ }
+  renderSubmitted();
+  updateSubmit();
+  const scale = $(".scale-key");
+  if (scale) scale.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 boot();

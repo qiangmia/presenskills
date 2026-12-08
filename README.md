@@ -59,6 +59,12 @@ session in the browser.
   edit, or delete a room.
 - **Sign out** is in the top bar. The next visitor to `live.html` on that
   browser sees the sign-in card.
+- The **Draw order** and **Groups** links stay hidden until the teacher signs
+  in, so a student's own device shows only the sign-in card.
+- The dashboard signs out after **60 quiet minutes**, so an unattended browser
+  does not stay open for the next person.
+- On a shared classroom computer, sign out after class. The draw lives in that
+  browser's local storage; a student's own device never has it.
 
 ### One room per group
 
@@ -66,12 +72,24 @@ session in the browser.
 2. Project or share the QR code / audience link.
 3. Students open `rate.html?room=CODE` on their phones and rate each criterion
    from 1 to 5: **1** needs work, **3** solid, **5** exemplary. Initials are optional.
+   The page shows the group code, the room, and the leader and members of that
+   group.
 4. The dashboard updates live with rater count, completion, class average
    (out of 5), the **peer score** (the median of each rater's own mean), and
    per-criterion 1–5 distributions across the five domains.
 5. Close the room when the group is done. The group export downloads
    automatically, and the results remain visible; the rating page becomes
    read-only.
+
+### Submit and move on
+
+The rating page has a **Submit rating** bar at the bottom. It unlocks when all
+18 criteria are rated. Submitting saves the ratings and shows a confirmation
+with the group that comes next.
+
+The QR for a room carries the rest of the drawn order in the link
+(`rate.html?room=CODE&next=NEXT,NEXT2,...`), so **Next group** opens the next
+room in line without anyone typing a code. The last group shows no next button.
 
 Each group presents in its own room, so the ratings of one group never mix
 with the next. The room code is the group key.

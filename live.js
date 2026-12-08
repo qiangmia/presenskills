@@ -244,13 +244,17 @@ async function boot() {
     state.user = user;
     const teacher = isTeacher(user);
     $("#signOutLink").hidden = !teacher;
+    $("#drawLink").hidden = !teacher;
+    $("#groupsLink").hidden = !teacher;
 
     if (!teacher) {
       stopRoom();
+      stopIdle();
       showGate();
       return;
     }
 
+    resetIdle();
     route();
   });
 }
@@ -293,6 +297,30 @@ function showGate() {
   stopCombined();
   showView("gate");
 }
+
+/* The dashboard locks itself after a quiet hour, so an unattended browser
+   does not stay signed in for the next person. */
+const IDLE_MS = 60 * 60 * 1000;
+let idleTimer = null;
+
+function resetIdle() {
+  if (idleTimer) window.clearTimeout(idleTimer);
+  if (!isTeacher(state.user)) return;
+  idleTimer = window.setTimeout(() => {
+    signOutTeacher().catch(() => { /* the gate still shows */ });
+  }, IDLE_MS);
+}
+
+function stopIdle() {
+  if (idleTimer) {
+    window.clearTimeout(idleTimer);
+    idleTimer = null;
+  }
+}
+
+["pointerdown", "keydown", "touchstart"].forEach(name => {
+  document.addEventListener(name, resetIdle, { passive: true });
+});
 
 function stopRoom() {
   if (state.unsubRoom) { state.unsubRoom(); state.unsubRoom = null; }
@@ -388,7 +416,8 @@ function renderRoom() {
   renderRoomTitle();
   renderStatus();
 
-  const url = rateUrl(state.code);
+  const chain = nextChainFor(state.code);
+  const url = rateUrl(state.code, chain);
   $("#rateLink").href = url;
   $("#qrCode").textContent = state.code;
   renderQR(url);
@@ -612,6 +641,21 @@ function renderResults() {
 }
 
 /* ---------- helpers ---------- */
+/* The rooms that come after this one in the draw, so a rated page can offer the next group. */
+function nextChainFor(code) {
+  const { groupNo } = splitGroupTitle((state.room && state.room.title) || "");
+  const slot = slotForGroup(groupNo);
+  if (!slot) return [];
+
+  const draw = drawState(slot.session);
+  if (!draw) return [];
+
+  return draw.slots
+    .filter(entry => entry.slot > slot.slot && entry.roomCode)
+    .sort((a, b) => a.slot - b.slot)
+    .map(entry => entry.roomCode);
+}
+
 async function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     await navigator.clipboard.writeText(text);
@@ -1275,7 +1319,7 @@ $("#createNextForm").addEventListener("submit", async event => {
 $("#copyLinkBtn").addEventListener("click", async event => {
   const button = event.currentTarget;
   try {
-    await copyText(rateUrl(state.code));
+    await copyText(rateUrl(state.code, nextChainFor(state.code)));
     flashButton(button, "Copied");
   } catch (error) {
     flashButton(button, "Copy failed");
@@ -1283,7 +1327,7 @@ $("#copyLinkBtn").addEventListener("click", async event => {
 });
 
 $("#openRateBtn").addEventListener("click", () => {
-  window.open(rateUrl(state.code), "_blank", "noopener");
+  window.open(rateUrl(state.code, nextChainFor(state.code)), "_blank", "noopener");
 });
 
 $("#closeRoomBtn").addEventListener("click", async event => {

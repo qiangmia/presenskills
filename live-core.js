@@ -240,9 +240,16 @@ export function isValidRoomCode(value) {
   return /^[A-HJ-NP-Z2-9]{6}$/.test(value);
 }
 
-export function rateUrl(code) {
+/* The QR carries the rest of the order, so a submitted page can offer the next group. */
+export function rateUrl(code, next = []) {
   const url = new URL("rate.html", window.location.href);
   url.searchParams.set("room", code);
+
+  const chain = (Array.isArray(next) ? next : String(next || "").split(","))
+    .map(normalizeRoomCode)
+    .filter(isValidRoomCode);
+
+  if (chain.length) url.searchParams.set("next", chain.join(","));
   return url.href;
 }
 

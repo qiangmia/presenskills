@@ -37,14 +37,25 @@
     <div class="rate-hero">
       <p class="kicker">Live audience audit</p>
       <h1>Rate the delivery.</h1>
-      <p class="lead" id="rateLead">Tap one rating for each criterion. Your feedback saves as you go — no submit button.</p>
+      <p class="lead" id="rateLead">Tap one rating for each criterion. Your feedback saves as you go — submit at the end to move to the next group.</p>
       <div class="group-banner">
         <span class="group-banner__label">You are rating</span>
         <b id="groupBannerTitle">Delivery &amp; Peer-review</b>
         <span class="group-banner__meta">Room <b id="groupBannerCode">------</b></span>
+        <span class="group-roster" id="groupRoster" hidden></span>
         <span class="group-banner__hint">Check the group on the screen matches this page. A different group has its own room.</span>
       </div>
       <p class="room-label">Session <b id="roomTitleText">Delivery &amp; Peer-review</b></p>
+    </div>
+
+    <div class="submitted" id="submittedPanel" hidden>
+      <p class="submitted__kicker">Rating submitted</p>
+      <b class="submitted__group" id="submittedGroup">G00 · Group 0</b>
+      <p class="submitted__copy" id="submittedCopy">Thank you. Your ratings are saved.</p>
+      <div class="submitted__actions">
+        <a class="btn primary" id="nextGroupBtn" href="#" hidden>Next group →</a>
+        <button class="btn ghost" type="button" id="editRatingsBtn">Edit ratings</button>
+      </div>
     </div>
 
     <div class="scale-key" aria-label="Rating scale">
@@ -85,6 +96,11 @@
 
     <div class="done-note" id="doneNote" hidden>
       All 18 rated. Thank you — you can close this page.
+    </div>
+
+    <div class="submit-bar" id="submitBar">
+      <span class="submit-count" id="submitCount">0 / 18 rated</span>
+      <button class="btn primary" type="button" id="submitBtn" disabled>Submit rating</button>
     </div>
 
     <footer class="rate-foot">
