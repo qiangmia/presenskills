@@ -17,6 +17,21 @@
 
 <main class="rate-wrap">
 
+  <section data-view="join" hidden>
+    <div class="rate-hero">
+      <p class="kicker">Live audience audit</p>
+      <h1>Join a<br>rating room.</h1>
+      <p class="lead">Scan the QR shown with the current group, or type the six-character room code from the screen.</p>
+    </div>
+    <form class="join-form" id="joinForm">
+      <label for="joinCode">Room code</label>
+      <input id="joinCode" type="text" maxlength="6" placeholder="XWTY5P" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn primary" type="submit">Join →</button>
+    </form>
+    <p class="join-note" id="joinNote">Every group has its own room. The code changes with each group.</p>
+    <footer class="rate-foot">The current code is on the screen beside the group.</footer>
+  </section>
+
   <section class="loading" data-view="loading" hidden>
     <b>Joining the room…</b>
     <span>Takes a second. Keep this page open.</span>
@@ -44,6 +59,16 @@
         <span class="group-banner__meta">Room <b id="groupBannerCode">------</b></span>
         <span class="group-roster" id="groupRoster" hidden></span>
         <span class="group-banner__hint">Check the group on the screen matches this page. A different group has its own room.</span>
+        <button class="invite-btn" type="button" id="inviteBtn">Invite a late joiner</button>
+      </div>
+
+      <div class="invite" id="invitePanel" hidden>
+        <div class="invite__qr" id="inviteQr"></div>
+        <div class="invite__copy">
+          <b>Join this group</b>
+          <p>Scan to open this rating page on another phone. Room <b id="inviteCode">------</b>.</p>
+          <p class="setup-note">The QR opens this group only, without the rest of the order.</p>
+        </div>
       </div>
       <p class="room-label">Session <b id="roomTitleText">Delivery &amp; Peer-review</b></p>
     </div>
@@ -67,8 +92,8 @@
     </div>
 
     <div id="closedNote" class="closed-note" hidden>
-      <b>This room is closed.</b>
-      The presenter has stopped collecting ratings. You can review your answers but cannot change them.
+      <b>This room is not open.</b>
+      The teacher opens the room when the group presents. This page updates by itself; if the group has finished, the ratings are read-only.
     </div>
 
     <div class="identity">

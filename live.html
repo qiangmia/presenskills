@@ -110,7 +110,7 @@
         <button class="btn ghost" type="button" id="summaryBtn">Summary CSV</button>
         <button class="btn ghost" type="button" id="ratersBtn">Rater CSV</button>
         <button class="btn ghost" type="button" id="closeRoomBtn">Close room</button>
-        <button class="btn ghost" type="button" id="reopenRoomBtn" hidden>Reopen room</button>
+        <button class="btn ghost" type="button" id="reopenRoomBtn" hidden>Open room</button>
         <button class="btn ghost danger" type="button" id="deleteRoomBtn">Delete room</button>
         <button class="btn ghost" type="button" id="newRoomBtn">Next group</button>
       </div>
@@ -146,12 +146,13 @@
         <a class="btn" id="rateLink" href="#" target="_blank" rel="noopener">Open rating page</a>
       </aside>
       <div class="stats" aria-label="Live totals">
+        <div class="stat"><span>On page</span><b id="statOnPage">0</b><small>opened in the last 90s</small></div>
         <div class="stat"><span>Raters</span><b id="statRaters">0</b><small>at least one rating</small></div>
         <div class="stat"><span>Completed</span><b id="statCompleted">0</b><small>all 18 criteria</small></div>
         <div class="stat"><span>Class average</span><b class="red" id="statAverage">—</b><small>out of 5</small></div>
         <div class="stat"><span>Peer score</span><b class="amber" id="statMedian">—</b><small>median of raters</small></div>
         <div class="stat"><span>Ratings in</span><b id="statRatings">0</b><small id="statRatingsSub">of 0 possible</small></div>
-        <div class="stat"><span>Notes</span><b id="statNotes">0</b><small>notes in this room</small></div>
+        <div class="stat is-wide"><span>Notes</span><b id="statNotes">0</b><small>notes in this room</small></div>
       </div>
     </div>
 

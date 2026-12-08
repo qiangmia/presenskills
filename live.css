@@ -529,6 +529,48 @@ button{cursor:pointer}
 .submitted__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .submitted__actions .btn{flex:1;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 
+/* ---------- rate page: invite QR ---------- */
+.invite-btn{
+  display:inline-block;margin-top:10px;padding:0;border:0;background:none;
+  font:700 8.5px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--red);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+.invite-btn:hover{color:var(--ink)}
+.invite{
+  display:grid;grid-template-columns:156px minmax(0,1fr);gap:14px;align-items:center;
+  margin-top:12px;padding:14px;border:1px solid var(--ink);background:var(--paper-2);
+}
+.invite__qr{
+  width:156px;height:156px;display:grid;place-items:center;
+  background:#fff;border:1px solid var(--rule-2);padding:4px;
+}
+.invite__qr img,.invite__qr canvas{display:block;width:100%!important;height:100%!important}
+.invite__copy>b{display:block;font-family:var(--display);font-size:15px;line-height:1.1;letter-spacing:-.01em;text-transform:uppercase}
+.invite__copy p{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.invite__copy p b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--red)}
+
+/* ---------- rate page: join door ---------- */
+.join-form{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:end;
+  margin-top:16px;padding:14px;border:1px solid var(--ink);background:var(--paper-2);
+}
+.join-form label{
+  grid-column:1/-1;font:700 8px/1.4 var(--mono);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);
+}
+.join-form input{
+  width:100%;border:1px solid var(--rule);background:var(--white);color:var(--ink);
+  padding:11px 12px;font:700 18px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase;
+}
+.join-form input:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+.join-form .btn{min-height:46px}
+.join-note{margin-top:10px;font:400 10.5px/1.5 var(--mono);color:var(--muted)}
+.join-note.is-error{color:var(--rose);font-weight:600}
+@media (max-width:420px){
+  .invite{grid-template-columns:1fr}
+  .invite__qr{width:100%;height:auto;aspect-ratio:1;max-width:200px}
+}
+
 /* ---------- draw view ---------- */
 .draw{padding:clamp(28px,4vw,48px) 0 60px}
 .draw-controls{

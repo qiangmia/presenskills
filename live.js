@@ -565,6 +565,15 @@ function renderStats() {
 
   $("#statRaters").textContent = agg.raterCount;
   $("#statCompleted").textContent = agg.completed;
+
+  /* Presence: a rater document is touched when a page opens and every 45s. */
+  const now = Date.now();
+  const onPage = state.raters.filter(rater => {
+    const stamp = rater.updatedAt && rater.updatedAt.toMillis ? rater.updatedAt.toMillis() : 0;
+    return stamp && now - stamp < 90 * 1000;
+  }).length;
+  $("#statOnPage").textContent = onPage;
+
   $("#statAverage").textContent = formatScore(agg.average);
   $("#statMedian").textContent = formatScore(agg.peerScore);
   $("#statRatings").textContent = agg.totalRatings;
@@ -1078,7 +1087,7 @@ async function createAllRooms() {
     button.textContent = "Creating " + (made + 1) + " of " + pending.length + "…";
 
     try {
-      const code = await createRoom(title);
+      const code = await createRoom(title, { open: false });
       slot.roomCode = code;
       slot.title = title;
       setDrawState(session, draw);
@@ -1111,7 +1120,7 @@ async function createRoomForSlot(index) {
   }
 
   try {
-    const code = await createRoom(title);
+    const code = await createRoom(title, { open: false });
     slot.roomCode = code;
     slot.title = title;
     setDrawState(session, draw);

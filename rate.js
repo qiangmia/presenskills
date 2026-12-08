@@ -26,6 +26,7 @@ const state = {
   closed: false,
   submitted: false,
   nextChain: [],
+  qr: null,
   saving: false,
   pending: false,
   saveTimer: null,
@@ -359,19 +360,120 @@ async function submitRatings() {
   }
 }
 
+/* ---------- presence ---------- */
+let presenceTimer = null;
+let presenceBusy = false;
+
+/* A quiet write marks this page as open; the dashboard counts documents
+   touched in the last 90 seconds. */
+async function announcePresence() {
+  if (!state.code || state.closed || presenceBusy) return;
+  if (state.saving || state.saveTimer) return;
+
+  presenceBusy = true;
+  try {
+    await saveRatings(state.code, state.initials, state.ratings, state.note, {
+      withNote: state.noteSupported
+    });
+  } catch (error) { /* presence is best effort */ }
+  presenceBusy = false;
+}
+
+function startPresence() {
+  stopPresence();
+  announcePresence();
+  presenceTimer = window.setInterval(() => {
+    if (document.hidden) return;
+    announcePresence();
+  }, 45000);
+}
+
+function stopPresence() {
+  if (presenceTimer) window.clearInterval(presenceTimer);
+  presenceTimer = null;
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) announcePresence();
+});
+
+/* ---------- invite QR ---------- */
+let qrLib = null;
+
+function loadQrLib() {
+  if (window.QRCode) return Promise.resolve();
+  if (qrLib) return qrLib;
+
+  qrLib = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "qrcode.min.js";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("QR library did not load."));
+    document.head.appendChild(script);
+  });
+  return qrLib;
+}
+
+/* This group only: the rest of the order stays out of a shared QR. */
+function joinUrl() {
+  const url = new URL(window.location.href);
+  url.search = "?room=" + encodeURIComponent(state.code);
+  return url.href;
+}
+
+async function toggleInvite() {
+  const panel = $("#invitePanel");
+  if (!panel.hidden) {
+    panel.hidden = true;
+    return;
+  }
+
+  panel.hidden = false;
+  $("#inviteCode").textContent = state.code;
+
+  try {
+    await loadQrLib();
+    const box = $("#inviteQr");
+    if (state.qr) {
+      state.qr.makeCode(joinUrl());
+    } else {
+      box.innerHTML = "";
+      state.qr = new QRCode(box, {
+        text: joinUrl(),
+        width: 156,
+        height: 156,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  } catch (error) {
+    $("#inviteQr").innerHTML = '<span class="qr-fallback">QR unavailable. Room ' + escapeHTML(state.code) + "</span>";
+  }
+}
+
 /* ---------- boot ---------- */
 async function boot() {
+  const params = new URLSearchParams(window.location.search);
+  const code = normalizeRoomCode(params.get("room") || "");
+
+  /* No room in the link: this is the student door, so offer the code entry. */
+  if (!code) {
+    showView("join");
+    $("#joinCode").focus();
+    return;
+  }
+
+  if (!isValidRoomCode(code)) {
+    $("#joinCode").value = code;
+    const note = $("#joinNote");
+    note.textContent = "That code is not valid. Check the six characters and try again.";
+    note.classList.add("is-error");
+    showView("join");
+    return;
+  }
+
   showView("loading");
 
   try {
-    const code = normalizeRoomCode(new URLSearchParams(window.location.search).get("room") || "");
-    if (!code) {
-      throw new Error("No room code. Scan the QR code on the presenter's screen or open the full link.");
-    }
-    if (!isValidRoomCode(code)) {
-      throw new Error("That room code is not valid. Check the link and try again.");
-    }
-
     state.code = code;
     $("#roomChip").textContent = code;
     $("#groupBannerCode").textContent = code;
@@ -421,6 +523,8 @@ async function boot() {
     if (!state.noteSupported) state.note = "";
     renderNote();
 
+    if (!state.closed) startPresence();
+
     if (!state.closed) {
       setSaveState(Object.keys(state.ratings).length ? "Saved" : "Ready");
     }
@@ -432,10 +536,25 @@ async function boot() {
     }
 
     state.unsubRoom = watchRoom(code, current => {
+      const wasClosed = state.closed;
       state.room = current;
       state.closed = !current || current.open === false;
       if (current) renderGroupBanner();
       updateClosed();
+
+      if (state.closed) {
+        stopPresence();
+      } else if (wasClosed) {
+        /* A room that opens later still needs the note check and presence. */
+        probeNoteSupport(state.code, state.initials, state.ratings)
+          .then(supported => {
+            state.noteSupported = supported;
+            if (!supported) state.note = "";
+            renderNote();
+          })
+          .catch(() => {});
+        startPresence();
+      }
     }, () => {
       setSaveState("Live status unavailable", true);
     });
@@ -486,6 +605,26 @@ $("#noteInput").addEventListener("input", event => {
 });
 
 $("#retryBtn").addEventListener("click", () => window.location.reload());
+
+$("#joinCode").addEventListener("input", event => {
+  event.target.value = event.target.value.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 6);
+});
+
+$("#joinForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const note = $("#joinNote");
+  const code = normalizeRoomCode($("#joinCode").value);
+
+  if (!isValidRoomCode(code)) {
+    note.textContent = "That code is not valid. Check the six characters and try again.";
+    note.classList.add("is-error");
+    return;
+  }
+
+  window.location.href = rateUrl(code);
+});
+
+$("#inviteBtn").addEventListener("click", () => toggleInvite());
 
 $("#submitBtn").addEventListener("click", () => submitRatings());
 

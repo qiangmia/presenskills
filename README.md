@@ -81,6 +81,33 @@ session in the browser.
    automatically, and the results remain visible; the rating page becomes
    read-only.
 
+### Student door
+
+- **Join page:** <https://qiangmia.github.io/presenskills/rate.html>
+- A student who opens it without a room sees a **six-character code entry**.
+  The current group's code is on the projected screen.
+- The projected QR is still the main route; the join page is the fallback for
+  anyone who arrives late or cannot scan.
+- **Invite a late joiner** on the rating page opens a QR for that group only.
+  It leaves the rest of the order out of the shared link.
+
+### Rooms start closed
+
+Rooms created from the draw start **closed**, so a code cannot collect ratings
+before its group presents. Enter the room, press **Open room**, and the
+students' pages unlock on their own. Close the room after the Q&A and the
+export downloads.
+
+This also protects the order: the next-group links carry the room codes, and a
+room that is still closed cannot be rated early.
+
+### Presence
+
+The dashboard shows **On page**: the number of rating pages active in the last
+90 seconds. Each page checks in when it opens and every 45 seconds, so the
+count follows students joining and leaving. It is separate from **Raters**,
+which counts students who have actually rated.
+
 ### Submit and move on
 
 The rating page has a **Submit rating** bar at the bottom. It unlocks when all

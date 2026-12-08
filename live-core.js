@@ -254,8 +254,9 @@ export function rateUrl(code, next = []) {
 }
 
 /* The room title carries the group identity, because the rules allow a fixed
-   field set on room documents. */
-export async function createRoom(title) {
+   field set on room documents. Draw-created rooms start closed, so a code
+   cannot collect ratings before that group presents. */
+export async function createRoom(title, options = {}) {
   const user = await ensureAuth();
   const cleanTitle = String(title || "").trim().slice(0, 80);
 
@@ -268,7 +269,7 @@ export async function createRoom(title) {
     try {
       await setDoc(ref, {
         hostUid: user.uid,
-        open: true,
+        open: options.open !== false,
         title: cleanTitle,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
