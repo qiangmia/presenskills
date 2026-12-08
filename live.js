@@ -29,6 +29,7 @@ const state = {
   authUid: undefined,
   view: "",
   pendingCode: "",
+  enterIntent: false,
   code: "",
   room: null,
   raters: [],
@@ -41,7 +42,8 @@ const state = {
   combinedLoading: false,
   qr: null,
   session: "",
-  groupRows: []
+  groupRows: [],
+  extraRooms: []
 };
 
 const exportedKeys = new Set();
@@ -273,6 +275,7 @@ async function boot() {
   const params = new URLSearchParams(window.location.search);
   state.view = (params.get("view") || "").trim().toLowerCase();
   state.pendingCode = normalizeRoomCode(params.get("room") || "");
+  state.enterIntent = params.get("enter") === "1";
 
   watchAuth(user => {
     const uid = user ? user.uid : null;
@@ -323,10 +326,36 @@ function route() {
     return;
   }
 
+  if (state.enterIntent) {
+    openRoomForPresentation(code).then(room => {
+      if (!room) openDraw();
+    }).catch(showError);
+    return;
+  }
+
   getRoom(code).then(room => {
     if (room) openRoom(code, room);
     else openDraw();
   }).catch(showError);
+}
+
+/* Entering a room from the draw starts that group: the room opens itself, so
+   the QR code is live without a second click. */
+async function openRoomForPresentation(code) {
+  let room = await getRoom(code);
+  if (!room) return null;
+
+  if (room.open === false && state.user && room.hostUid === state.user.uid) {
+    try {
+      await reopenRoom(code);
+      room = (await getRoom(code)) || Object.assign({}, room, { open: true });
+    } catch (error) {
+      /* Leave it closed; the Open room button is still on the page. */
+    }
+  }
+
+  openRoom(code, room);
+  return room;
 }
 
 function showGate() {
@@ -335,9 +364,9 @@ function showGate() {
   showView("gate");
 }
 
-/* The dashboard locks itself after a quiet hour, so an unattended browser
-   does not stay signed in for the next person. */
-const IDLE_MS = 60 * 60 * 1000;
+/* The dashboard locks itself after a quiet quarter hour, so an unattended
+   browser does not stay signed in for the next person. */
+const IDLE_MS = 15 * 60 * 1000;
 let idleTimer = null;
 
 function resetIdle() {
@@ -369,6 +398,11 @@ function stopRoom() {
 function openRoom(code, room) {
   stopRoom();
   stopCombined();
+  const exportStatus = $("#exportStatus");
+  if (exportStatus) {
+    exportStatus.hidden = true;
+    exportStatus.textContent = "";
+  }
   state.code = code;
   state.pendingCode = code;
   state.room = room;
@@ -987,6 +1021,7 @@ function openDraw() {
   } catch (error) { /* ignore */ }
   renderDraw();
   loadCombined();
+  refreshExtraRooms();
   verifyGroupRooms();
 }
 
@@ -1065,7 +1100,7 @@ function renderDraw() {
         '<td data-label="Room title"><input class="draw-title" type="text" maxlength="80" data-slot="' + index + '" value="' + escapeHTML((room && room.title) || slot.title) + '"></td>' +
         '<td data-label="Room">' + (
           room
-            ? '<div class="room-cell"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '">Enter</a><small>' + escapeHTML(room.code) + "</small></div>"
+            ? '<div class="room-cell"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '&enter=1">Enter</a><small>' + escapeHTML(room.code) + "</small></div>"
             : '<span class="room-missing">Not set up</span>'
         ) + "</td>" +
       "</tr>"
@@ -1123,6 +1158,7 @@ async function setupGroupRooms() {
   saveGroupRooms(rooms);
   renderDraw();
   loadCombined();
+  refreshExtraRooms();
   if (failure) $("#drawStatus").textContent = failure;
 }
 
@@ -1181,53 +1217,109 @@ async function verifyGroupRooms() {
   loadCombined();
 }
 
-/* ---------- reset all rooms ---------- */
-function clearLocalLiveState() {
-  [GROUP_ROOMS_KEY, TEST_ROOM_KEY, DRAW_KEY, HOST_KEY].forEach(key => {
-    try { localStorage.removeItem(key); } catch (error) { /* ignore */ }
+/* ---------- extra rooms ---------- */
+/* Everything the dashboard relies on: the 13 standing rooms, the rehearsal
+   room, the room in this tab, and any room named in a draw. */
+function roomRegistryCodes() {
+  const keep = new Set();
+  Object.values(groupRooms()).forEach(entry => {
+    if (entry && entry.code) keep.add(entry.code);
   });
-  exportedKeys.clear();
-  state.groupRows = [];
-  state.code = "";
-  state.room = null;
-  state.pendingCode = "";
-  state.combinedLoading = false;
-  stopRoom();
-  stopCombined();
+
+  const test = testRoomCode();
+  if (test) keep.add(test);
+
+  const current = savedRoom();
+  if (current) keep.add(current);
+
+  const store = drawsStore();
+  Object.keys(store).forEach(key => {
+    (store[key].slots || []).forEach(slot => {
+      if (slot.roomCode) keep.add(slot.roomCode);
+    });
+  });
+
+  return keep;
 }
 
-/* Delete every room in the project, clear this browser's registries, and
-   rebuild the 13 standing group rooms. Old rehearsal rooms are removed too. */
-async function resetAllRooms() {
-  const button = $("#resetRoomsBtn");
+function extraRoomsFrom(rooms) {
+  const keep = roomRegistryCodes();
+  return rooms.filter(room => {
+    if (!room.code || keep.has(room.code)) return false;
+    /* Only rooms this teacher owns. */
+    return !room.hostUid || room.hostUid === state.user.uid;
+  });
+}
+
+function renderExtraButton() {
+  const button = $("#removeExtraBtn");
+  if (!button) return;
+  const count = state.extraRooms.length;
+  button.hidden = count === 0;
+  button.textContent = count === 1 ? "Remove 1 extra room" : "Remove " + count + " extra rooms";
+}
+
+/* The button only appears when the project holds rooms outside the registry,
+   so it disappears once the dashboard is clean. */
+async function refreshExtraRooms() {
+  const button = $("#removeExtraBtn");
+  if (!button) return;
+
+  if (!Object.keys(groupRooms()).length) {
+    state.extraRooms = [];
+    renderExtraButton();
+    return;
+  }
+
+  let rooms = [];
+  try {
+    rooms = await listRooms();
+  } catch (error) {
+    state.extraRooms = [];
+    renderExtraButton();
+    return;
+  }
+
+  state.extraRooms = extraRoomsFrom(rooms);
+  renderExtraButton();
+}
+
+/* Remove rooms that are not part of the standing set. The 13 group rooms,
+   their ratings, the test room, the draw, and this tab's room are kept. */
+async function removeExtraRooms() {
+  const button = $("#removeExtraBtn");
   const status = $("#drawStatus");
 
+  await refreshExtraRooms();
+  const extra = state.extraRooms;
+
+  if (!extra.length) {
+    status.textContent = "No extra rooms — the group rooms are the only ones left.";
+    return;
+  }
+
+  const names = extra.slice(0, 6).map(room => "· " + (room.title || "Untitled") + " (" + room.code + ")");
+  if (extra.length > names.length) names.push("· …");
+
   const answer = window.prompt(
-    "Reset every live room?\n\n" +
-    "This deletes all rooms and their ratings, clears this browser's draw and room registry, then creates the 13 group rooms again.\n\n" +
-    "Type RESET to continue.",
+    "Remove " + extra.length + " extra room" + (extra.length === 1 ? "" : "s") + "?\n\n" +
+    names.join("\n") + "\n\n" +
+    "The 13 group rooms, their ratings, the test room, and the draw are kept.\n\n" +
+    "Type REMOVE to continue.",
     ""
   );
-  if (!answer || answer.trim().toUpperCase() !== "RESET") return;
+  if (!answer || answer.trim().toUpperCase() !== "REMOVE") return;
 
   button.disabled = true;
-  button.textContent = "Resetting…";
+  button.textContent = "Removing…";
+
+  let removed = 0;
+  let blocked = 0;
+  const failed = [];
 
   try {
-    let rooms = [];
-    try {
-      rooms = await listRooms();
-    } catch (error) {
-      throw new Error("Could not list the rooms — " + (error.message || error.code));
-    }
-
-    let removed = 0;
-    let blocked = 0;
-    const failed = [];
-
-    for (let index = 0; index < rooms.length; index += 1) {
-      const room = rooms[index];
-      status.textContent = "Removing room " + (index + 1) + " of " + rooms.length + "…";
+    for (const room of extra) {
+      status.textContent = "Removing room " + (removed + failed.length + 1) + " of " + extra.length + "…";
       try {
         const result = await deleteRoomDeep(room.code);
         blocked += result.blocked;
@@ -1237,27 +1329,15 @@ async function resetAllRooms() {
       }
     }
 
-    clearLocalLiveState();
-    renderDraw();
-    loadCombined();
-
-    status.textContent = "Removed " + removed + " rooms" +
-      (failed.length ? " · " + failed.length + " could not be removed" : "") +
-      (blocked ? " · " + blocked + " old rating files need the rater-delete rule" : "") +
-      ". Setting up 13 fresh rooms…";
-
-    await setupGroupRooms();
-
-    const ready = Object.keys(groupRooms()).length;
-    status.textContent = "Reset complete · " + removed + " old rooms removed · " + ready +
-      " of " + currentPool().length + " group rooms ready." +
-      (blocked ? " " + blocked + " old rating files could not be deleted; publish the rater-delete rule." : "") +
+    await refreshExtraRooms();
+    status.textContent = "Removed " + removed + " extra room" + (removed === 1 ? "" : "s") + "." +
+      (blocked ? " " + blocked + " rating files need the rater-delete rule." : "") +
       (failed.length ? " Not removed: " + failed.join(", ") : "");
   } catch (error) {
-    status.textContent = "Reset stopped — " + (error.message || error.code);
+    status.textContent = "Could not remove the extra rooms — " + (error.message || error.code);
   } finally {
     button.disabled = false;
-    button.textContent = "Reset all rooms";
+    renderExtraButton();
   }
 }
 
@@ -1460,9 +1540,8 @@ $("#newRoomBtn").addEventListener("click", async () => {
       if (closed) await exportRoom(state.code, closed);
     }
 
-    const fresh = await getRoom(room.code);
-    if (fresh) openRoom(room.code, fresh);
-    else $("#liveStamp").textContent = "That room is missing. Set up the group rooms again.";
+    const opened = await openRoomForPresentation(room.code);
+    if (!opened) $("#liveStamp").textContent = "That room is missing. Set up the group rooms again.";
   } catch (error) {
     $("#liveStamp").textContent = "Could not move to the next group — " + (error.message || error.code);
   }
@@ -1526,7 +1605,7 @@ $("#setupRoomsBtn").addEventListener("click", () => setupGroupRooms());
 
 $("#testRoomBtn").addEventListener("click", () => openTestRoom());
 
-$("#resetRoomsBtn").addEventListener("click", () => resetAllRooms());
+$("#removeExtraBtn").addEventListener("click", () => removeExtraRooms());
 
 $("#combinedRefresh").addEventListener("click", () => loadCombined());
 

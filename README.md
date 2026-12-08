@@ -57,14 +57,14 @@ session in the browser.
 - The rules in the Firebase console decide who can create rooms. With the
   rules below applied, a student's anonymous account cannot create, close,
   edit, or delete a room.
-- **Sign out** is in the top bar. The next visitor to `live.html` on that
-  browser sees the sign-in card.
+- **Lock dashboard** is in the top bar. It signs out, so the next visitor to
+  `live.html` on that browser sees the sign-in card.
 - The **Draw order** and **Groups** links stay hidden until the teacher signs
   in, so a student's own device shows only the sign-in card.
-- The dashboard signs out after **60 quiet minutes**, so an unattended browser
-  does not stay open for the next person.
-- On a shared classroom computer, sign out after class. The draw lives in that
-  browser's local storage; a student's own device never has it.
+- The dashboard locks itself after **15 quiet minutes**, so an unattended
+  browser does not stay open for the next person.
+- On a shared classroom computer, lock the dashboard after class. The draw
+  lives in that browser's local storage; a student's own device never has it.
 
 ### One room per group
 
@@ -75,8 +75,9 @@ changes their order.
    `G13 · Group 13`. The codes are kept on the teacher's device.
 2. Draw the order. The slots reference the standing rooms; redrawing never
    creates new rooms.
-3. Enter a group's room, press **Open room** when it presents, and project the
-   QR. Students rate from 1 to 5: **1** needs work, **3** solid, **5** exemplary.
+3. Press **Enter** beside the group. The room opens itself for that group and
+   the QR is live; there is no separate **Open room** step. Project the QR.
+   Students rate from 1 to 5: **1** needs work, **3** solid, **5** exemplary.
 4. The dashboard updates live with **On page**, rater count, completion, class
    average, peer score, and the per-criterion distributions.
 5. Close the room when the group is done. The export downloads, and the rating
@@ -85,17 +86,28 @@ changes their order.
 **Test room** in the draw opens a rehearsal room that is not part of the order.
 Use it to check the QR, the roster, and the submit flow before class.
 
-### Reset all rooms
+### Extra rooms
 
-**Reset all rooms** on the draw page removes every live room in the project,
-including old test rooms, clears this browser's draw and room registry, and
-creates the 13 group rooms again. It asks you to type `RESET` first. Use it
-before the course starts or whenever a clean slate is needed.
+**Remove extra rooms** appears on the draw page only when the project holds
+rooms that are not part of the standing set. It removes those leftovers and
+keeps:
 
-The reset also tries to delete each room's rating documents. If the published
+- the 13 group rooms,
+- their ratings,
+- the **Test room**,
+- the draw, and
+- the room open in this tab.
+
+The button disappears once nothing is left to remove. It asks you to type
+`REMOVE` first, and it refuses to act when this browser has no room registry.
+
+Deleting a room also tries to delete its rating documents. If the published
 rules do not allow the teacher to delete a rater document, the room is still
 removed but the old rating files remain in Firestore. Publish the rater-delete
-rule below before running the reset for a complete cleanup.
+rule below for a complete cleanup.
+
+A full wipe of the project is a Firebase console task: open Firestore, delete
+the `rooms` collection, then press **Set up group rooms** on the draw page.
 
 ### Student door
 
@@ -109,10 +121,14 @@ rule below before running the reset for a complete cleanup.
 
 ### Rooms start closed
 
-Rooms created from the draw start **closed**, so a code cannot collect ratings
-before its group presents. Enter the room, press **Open room**, and the
-students' pages unlock on their own. Close the room after the Q&A and the
-export downloads.
+Rooms are created **closed**, so a code cannot collect ratings before its group
+presents. Entering a room from the draw opens it for that presentation; the
+students' pages unlock on their own. **Next group** closes the current room and
+opens the next one in the drawn order.
+
+Opening a room directly from a link or the groups view leaves its state alone.
+If a room was closed early, **Open room** brings it back, and **Close room**
+ends rating and downloads the export.
 
 This also protects the order: the next-group links carry the room codes, and a
 room that is still closed cannot be rated early.
@@ -141,7 +157,7 @@ with the next. The room code is the group key.
   The first segment is the group code, the rest is the label.
 - **Close the room after the Q&A.** A closed room is read-only, so late taps
   stay with the group they belong to.
-- **Reopen room** brings a room back for corrections.
+- **Open room** brings a room back for corrections.
 - **Next group** opens the next room in the drawn order and downloads the
   current room's export when it closes.
 - **Delete room** removes the room and its ratings. The teacher-only rule
@@ -198,8 +214,8 @@ as soon as the rules are published. The page checks once when it joins the room.
   device you will use to run the dashboard.
 - Each student should rate from their own device: a shared browser keeps one
   rater record.
-- Old rooms are not deleted automatically. **Reset all rooms** on the draw
-  page removes them and rebuilds the 13 group rooms.
+- Old rooms are not deleted automatically. **Remove extra rooms** on the draw
+  page clears leftovers without touching the 13 standing rooms.
 - The free Firebase Spark plan is sufficient for normal class sizes.
 
 ### Backend
