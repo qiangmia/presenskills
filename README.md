@@ -218,14 +218,17 @@ mark; the app never touches the teacher's 50%.
 Before the first rating, the rate page asks **Which group are you in?** with the
 `G01`–`G13` codes and their leader names. The answer is kept on that phone, so
 later rooms go straight to the checklist, and the page shows a small
-**Rating as G07 · change** chip. Changing the group rewrites the current room's
+**Rating as G07 · change** chip. It is recorded with each rating, so every room
+shows which groups took part. Changing the group rewrites the current room's
 rating record; earlier rooms keep the group they were saved with.
 
-A student who names the group that is presenting keeps their rating on record,
-but it is left out of that room's peer score, so a group cannot lift itself.
-The dashboard shows how many own-group ratings were set aside, and the exports
-carry **Rater group** and **Own group** columns. Ratings saved before this
-feature have no group: they stay in the peer score and show a blank group.
+The group presenting is on stage, so its own members do not rate that room in
+practice. The page still guards against a stray self-rating (a phone left open,
+or a rating made before walking up): if a student names the presenting group,
+the rating stays on record but is left out of that room's peer score. The
+dashboard shows how many were set aside, which is normally none. The rater CSV
+carries **Rater group** and **Own group** columns; ratings saved before this
+feature have no group and still count.
 
 ### Privacy and practical notes
 
