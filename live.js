@@ -8,7 +8,7 @@ import {
   watchRaters, getRaters, listRooms, closeRoom, reopenRoom, deleteRoomDeep,
   updateRoomTitle,
   aggregateRaters, criterionAverage, domainSummary, rateUrl, normalizeRoomCode, isValidRoomCode,
-  normalizeGroupNo,
+  normalizeGroupNo, isTeacherGroup,
   formatDate, formatScore, parseGroupNo, splitGroupTitle, fileSlug, watchAuth, isTeacher,
   signInTeacher, signOutTeacher, TEACHER_EMAIL
 } from "./live-core.js";
@@ -44,7 +44,8 @@ const state = {
   qr: null,
   session: "",
   groupRows: [],
-  extraRooms: []
+  extraRooms: [],
+  reveal: false
 };
 
 const exportedKeys = new Set();
@@ -409,7 +410,8 @@ function openRoom(code, room) {
   state.room = room;
   state.isHost = !!state.user && room.hostUid === state.user.uid;
   state.raters = [];
-  state.agg = aggregateRaters([], roomGroupNo(room));
+  state.agg = aggregateFor([], room);
+  state.reveal = false;
 
   if (state.isHost) rememberRoom(code);
 
@@ -437,6 +439,20 @@ function roomGroupNo(room) {
   return splitGroupTitle((room || state.room || {}).title || "").groupNo;
 }
 
+/* Only the signed-in teacher's own record can carry the teacher mark. */
+function teacherUid() {
+  return state.user && isTeacher(state.user) ? state.user.uid : "";
+}
+
+function isTeacherRater(rater) {
+  const uid = teacherUid();
+  return isTeacherGroup(rater.groupNo) && (!uid || rater.id === uid);
+}
+
+function aggregateFor(raters, room) {
+  return aggregateRaters(raters, roomGroupNo(room), teacherUid());
+}
+
 function subscribe(code) {
   if (state.unsubRoom) state.unsubRoom();
   if (state.unsubRaters) state.unsubRaters();
@@ -449,6 +465,8 @@ function subscribe(code) {
     const previous = state.room;
     state.room = room;
     state.isHost = !!state.user && room.hostUid === state.user.uid;
+    /* Reopening a room starts with the scores hidden again. */
+    if (room.open !== false && previous && previous.open === false) state.reveal = false;
     renderStatus();
     renderRoomTitle();
 
@@ -461,7 +479,7 @@ function subscribe(code) {
 
   state.unsubRaters = watchRaters(code, raters => {
     state.raters = raters;
-    state.agg = aggregateRaters(raters, roomGroupNo());
+    state.agg = aggregateFor(raters);
     renderStats();
     renderResults();
   }, error => {
@@ -481,7 +499,7 @@ function startPolling(code) {
       const raters = await getRaters(code);
       if (raters.length === state.raters.length) return;
       state.raters = raters;
-      state.agg = aggregateRaters(raters, roomGroupNo());
+      state.agg = aggregateFor(raters);
       renderStats();
       renderResults();
     } catch (error) { /* the live channel covers this */ }
@@ -581,6 +599,8 @@ function renderStatus() {
   const reopenButton = $("#reopenRoomBtn");
   reopenButton.hidden = open;
   reopenButton.disabled = !state.isHost;
+
+  applyResultsVisibility();
 }
 
 function renderQR(url) {
@@ -605,6 +625,56 @@ function renderQR(url) {
   box.title = url;
   const image = box.querySelector("img");
   if (image) image.alt = "QR code for the audience rating page, room " + state.code;
+}
+
+/* Scores stay off the projected page while a room is open. The teacher can
+   reveal them deliberately; closing the room reveals them automatically. */
+function resultsAreHidden() {
+  return !!(state.room && state.room.open !== false) && !state.reveal;
+}
+
+function applyResultsVisibility() {
+  const hide = resultsAreHidden();
+  ["statAverageBox", "statMedianBox", "domainSummary", "resultsSection"].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.hidden = hide;
+  });
+
+  const peerNote = $("#peerNote");
+  if (peerNote) peerNote.hidden = hide || !state.agg.selfCount;
+
+  const open = !!(state.room && state.room.open !== false);
+  const lock = $("#resultsLock");
+  if (lock) {
+    lock.hidden = !open;
+    lock.classList.toggle("is-warning", open && state.reveal);
+    lock.textContent = state.reveal
+      ? "Results are visible on this screen. Press Hide results before projecting."
+      : "Scores stay hidden while this room is open, so the room cannot be influenced. Close the room, or press Show results to look now.";
+  }
+
+  const toggle = $("#toggleResultsBtn");
+  if (toggle) {
+    toggle.hidden = !open;
+    toggle.textContent = state.reveal ? "Hide results" : "Show results";
+  }
+}
+
+function renderGrade() {
+  const agg = state.agg;
+
+  $("#gradeTeacher").textContent = formatScore(agg.teacherPoints);
+  $("#gradeTeacherSub").textContent = agg.teacherScore === null
+    ? "not rated"
+    : formatScore(agg.teacherScore) + " / 5 · of 50";
+
+  $("#gradePeers").textContent = formatScore(agg.peerPoints);
+  $("#gradePeersSub").textContent = agg.peerScore === null
+    ? "no ratings"
+    : formatScore(agg.peerScore) + " / 5 · of 10";
+
+  $("#gradeTotal").textContent = formatScore(agg.combinedPoints);
+  $("#gradeTotalSub").textContent = agg.combinedPoints === null ? "needs both" : "of 60";
 }
 
 function renderStats() {
@@ -637,7 +707,6 @@ function renderStats() {
   const peerNote = $("#peerNote");
   if (peerNote) {
     const own = roomGroupNo();
-    peerNote.hidden = !agg.selfCount;
     peerNote.textContent = agg.selfCount
       ? agg.selfCount + (agg.selfCount === 1 ? " rating" : " ratings") + " from " + (own || "the presenting group") +
         " set aside — kept on record, not counted in the peer score."
@@ -662,6 +731,9 @@ function renderStats() {
       "<small>" + (domain.total ? domain.total + " ratings · out of 5" : "No ratings yet") + "</small>" +
     "</div>"
   )).join("");
+
+  renderGrade();
+  applyResultsVisibility();
 }
 
 function renderResults() {
@@ -786,9 +858,15 @@ function summaryText() {
     "Group: " + (groupNo || "—") + (label ? " · " + label : ""),
     "Room: " + state.code,
     "Raters: " + agg.raterCount + " · Completed: " + agg.completed +
-      " · Class average: " + (agg.average === null ? "—" : formatScore(agg.average) + " / 5") +
-      " · Peer score (median): " + (agg.peerScore === null ? "—" : formatScore(agg.peerScore) + " / 5") +
-      " · Peer points: " + (agg.peerPoints === null ? "—" : formatScore(agg.peerPoints) + " / 10"),
+      " · Class average: " + (agg.average === null ? "—" : formatScore(agg.average) + " / 5"),
+    "Teacher mark: " + (agg.teacherScore === null
+      ? "—"
+      : formatScore(agg.teacherScore) + " / 5 = " + formatScore(agg.teacherPoints) + " / 50") +
+      (agg.teacherScore !== null && !agg.teacherComplete ? " (partial)" : ""),
+    "Peers: " + (agg.peerScore === null
+      ? "—"
+      : formatScore(agg.peerScore) + " / 5 = " + formatScore(agg.peerPoints) + " / 10") +
+      " · Delivery total: " + (agg.combinedPoints === null ? "—" : formatScore(agg.combinedPoints) + " / 60"),
     agg.selfCount
       ? "Own-group ratings set aside: " + agg.selfCount + " (kept on record, not counted)"
       : "",
@@ -831,7 +909,7 @@ function summaryCsvText(agg, room, code) {
 
 function ratersCsvText(agg, room, code) {
   const header = [
-    "Room", "Group", "Session", "Rater ID", "Initials", "Rater group", "Own group",
+    "Room", "Group", "Session", "Rater ID", "Initials", "Rater group", "Role", "Own group",
     "Rated", "Complete", "Mean",
     "Note", ...ALL_ITEMS.map(item => item.id), "Total"
   ];
@@ -845,7 +923,7 @@ function ratersCsvText(agg, room, code) {
     });
     rows.push([
       code, groupNo, label || "Delivery & Peer-review", rater.id, rater.initials,
-      rater.groupNo || "", rater.self ? "yes" : "",
+      rater.groupNo || "", rater.teacher ? "Teacher" : "Peer", rater.self ? "yes" : "",
       rater.rated, rater.complete ? "yes" : "no", rater.mean.toFixed(2),
       rater.note || "", ...scores, rater.points
     ]);
@@ -855,7 +933,7 @@ function ratersCsvText(agg, room, code) {
 }
 
 function raterRowsWithScores(raters, room) {
-  const agg = aggregateRaters(raters, roomGroupNo(room));
+  const agg = aggregateFor(raters, room);
   agg.raters = agg.raters.map(entry => {
     const source = raters.find(rater => rater.id === entry.id) || {};
     return { ...entry, scores: source.ratings || {} };
@@ -906,7 +984,7 @@ function openGroups() {
 
 async function loadGroups() {
   const rows = $("#eventRows");
-  rows.innerHTML = '<tr><td colspan="9">Loading groups…</td></tr>';
+  rows.innerHTML = '<tr><td colspan="10">Loading groups…</td></tr>';
   const note = $("#eventNote");
   note.textContent = "";
 
@@ -964,7 +1042,7 @@ async function loadGroups() {
 function renderGroupRows() {
   const rows = $("#eventRows");
   if (!state.groupRows.length) {
-    rows.innerHTML = '<tr><td colspan="9">No groups yet.</td></tr>';
+    rows.innerHTML = '<tr><td colspan="10">No groups yet.</td></tr>';
     return;
   }
 
@@ -989,6 +1067,8 @@ function renderGroupRows() {
         '<td data-label="Mean">' + formatScore(agg.average) + "</td>" +
         '<td data-label="Peer score">' + formatScore(agg.peerScore) +
           (agg.peerScore === null ? "" : "<br><small>" + formatScore(agg.peerPoints) + " / 10</small>") + "</td>" +
+        '<td data-label="Delivery">' + (agg.combinedPoints === null ? "—" :
+          formatScore(agg.combinedPoints) + "<br><small>of 60</small>") + "</td>" +
         '<td class="row-actions" data-label="Export">' +
           '<a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '">Open</a>' +
           '<button class="btn ghost" type="button" data-export="' + escapeHTML(room.code) + '">CSV</button>' +
@@ -1002,7 +1082,8 @@ function renderGroupRows() {
 function groupsCsvText() {
   const header = [
     "Slot", "Session", "Group", "Room", "Label", "Status", "Raters", "Own-group set aside",
-    "Completed", "Mean", "Peer score", "Peer points /10",
+    "Completed", "Mean", "Peer score", "Peer points /10", "Teacher score /5", "Teacher points /50",
+    "Delivery /60",
     ...DOMAINS.map(domain => domain.label)
   ];
   const rows = [header];
@@ -1023,6 +1104,9 @@ function groupsCsvText() {
       agg.average === null ? "" : formatScore(agg.average),
       agg.peerScore === null ? "" : formatScore(agg.peerScore),
       agg.peerPoints === null ? "" : formatScore(agg.peerPoints),
+      agg.teacherScore === null ? "" : formatScore(agg.teacherScore),
+      agg.teacherPoints === null ? "" : formatScore(agg.teacherPoints),
+      agg.combinedPoints === null ? "" : formatScore(agg.combinedPoints),
       ...domains.map(domain => domain.average === null ? "" : formatScore(domain.average))
     ]);
   });
@@ -1473,7 +1557,7 @@ async function loadCombined() {
     if (!draw) {
       stats.innerHTML = "";
       domains.innerHTML = "";
-      rows.innerHTML = '<tr><td colspan="8">Draw the order first.</td></tr>';
+      rows.innerHTML = '<tr><td colspan="9">Draw the order first.</td></tr>';
       note.textContent = "Combined results appear once the draw has rooms.";
       stamp.textContent = "";
       return;
@@ -1487,7 +1571,7 @@ async function loadCombined() {
     if (!created.length) {
       stats.innerHTML = "";
       domains.innerHTML = "";
-      rows.innerHTML = '<tr><td colspan="8">The group rooms are not set up yet.</td></tr>';
+      rows.innerHTML = '<tr><td colspan="9">The group rooms are not set up yet.</td></tr>';
       note.textContent = "Set up the 13 group rooms once; the draw only changes the order.";
       stamp.textContent = "";
       return;
@@ -1505,13 +1589,15 @@ async function loadCombined() {
         room = await getRoom(code);
         raters = await getRaters(code);
       } catch (error) { /* an unreadable room still lists */ }
-      /* The pooled reading leaves out each group's own ratings, the same way
-         the room view does. */
-      pooled.push(...raters.filter(rater => normalizeGroupNo(rater.groupNo) !== groupNo));
-      entries.push({ slot: entry.slot, code, room, agg: aggregateRaters(raters, groupNo) });
+      /* The pooled reading leaves out each group's own ratings and the
+         teacher's 50%, the same way the room view does. */
+      pooled.push(...raters.filter(rater =>
+        !isTeacherRater(rater) && normalizeGroupNo(rater.groupNo) !== groupNo
+      ));
+      entries.push({ slot: entry.slot, code, room, agg: aggregateRaters(raters, groupNo, teacherUid()) });
     }
 
-    const poolAgg = aggregateRaters(pooled);
+    const poolAgg = aggregateRaters(pooled, "", teacherUid());
     const summaries = domainSummary(poolAgg);
 
     stats.innerHTML = [
@@ -1545,6 +1631,8 @@ async function loadCombined() {
           '<td data-label="Mean">' + formatScore(agg.average) + "</td>" +
           '<td data-label="Peer score">' + formatScore(agg.peerScore) +
             (agg.peerScore === null ? "" : "<br><small>" + formatScore(agg.peerPoints) + " / 10</small>") + "</td>" +
+          '<td data-label="Delivery">' + (agg.combinedPoints === null ? "—" :
+            formatScore(agg.combinedPoints) + "<br><small>of 60</small>") + "</td>" +
           '<td data-label="Room"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(entry.code) + '">Enter</a></td>' +
         "</tr>"
       );
@@ -1582,6 +1670,18 @@ $("#copyLinkBtn").addEventListener("click", async event => {
 
 $("#openRateBtn").addEventListener("click", () => {
   window.open(rateUrl(state.code, nextChainFor(state.code)), "_blank", "noopener");
+});
+
+/* The teacher marks from the same rating page, signed in; the page records
+   the result as the teacher's 50%, not a peer rating. */
+$("#teacherRateBtn").addEventListener("click", () => {
+  if (!state.code) return;
+  window.open(rateUrl(state.code, nextChainFor(state.code)), "_blank", "noopener");
+});
+
+$("#toggleResultsBtn").addEventListener("click", () => {
+  state.reveal = !state.reveal;
+  applyResultsVisibility();
 });
 
 $("#closeRoomBtn").addEventListener("click", async event => {

@@ -74,6 +74,8 @@
       <div class="room-actions">
         <button class="btn ghost" type="button" id="copyLinkBtn">Copy link</button>
         <button class="btn ghost" type="button" id="openRateBtn">Audience page ↗</button>
+        <button class="btn ghost" type="button" id="teacherRateBtn">Teacher rating</button>
+        <button class="btn ghost" type="button" id="toggleResultsBtn" hidden>Show results</button>
         <button class="btn ghost" type="button" id="summaryBtn">Summary CSV</button>
         <button class="btn ghost" type="button" id="ratersBtn">Rater CSV</button>
         <button class="btn ghost" type="button" id="closeRoomBtn">Close room</button>
@@ -96,8 +98,8 @@
         <div class="stat"><span>On page</span><b id="statOnPage">0</b><small>opened in the last 90s</small></div>
         <div class="stat"><span>Raters</span><b id="statRaters">0</b><small>at least one rating</small></div>
         <div class="stat"><span>Completed</span><b id="statCompleted">0</b><small>all 18 criteria</small></div>
-        <div class="stat"><span>Class average</span><b class="red" id="statAverage">—</b><small>out of 5</small></div>
-        <div class="stat"><span>Peer score</span><b class="amber" id="statMedian">—</b><small id="statMedianSub">median of raters</small></div>
+        <div class="stat" id="statAverageBox"><span>Class average</span><b class="red" id="statAverage">—</b><small>out of 5</small></div>
+        <div class="stat" id="statMedianBox"><span>Peer score</span><b class="amber" id="statMedian">—</b><small id="statMedianSub">median of raters</small></div>
         <div class="stat"><span>Ratings in</span><b id="statRatings">0</b><small id="statRatingsSub">of 0 possible</small></div>
         <div class="stat is-wide"><span>Notes</span><b id="statNotes">0</b><small>notes in this room</small></div>
       </div>
@@ -105,13 +107,34 @@
 
     <p class="setup-note" id="peerNote" hidden></p>
 
+    <p class="setup-note" id="resultsLock" hidden></p>
+    <p class="setup-note" id="peerNote" hidden></p>
+
     <div class="domain-summary" id="domainSummary"></div>
 
-    <section class="results" aria-labelledby="resultsTitle">
+    <section class="results" id="resultsSection" aria-labelledby="resultsTitle">
       <div class="results-head">
         <h2 id="resultsTitle">Live results</h2>
         <button class="btn ghost" type="button" id="copyResultsBtn">Copy summary</button>
         <span class="live-stamp" id="liveStamp">Waiting for the first rating…</span>
+      </div>
+
+      <div class="grade-strip" id="gradeStrip" aria-label="Delivery mark">
+        <div class="grade-cell">
+          <span>Teacher</span>
+          <b id="gradeTeacher">—</b>
+          <small id="gradeTeacherSub">of 50</small>
+        </div>
+        <div class="grade-cell">
+          <span>Peers</span>
+          <b id="gradePeers">—</b>
+          <small id="gradePeersSub">of 10</small>
+        </div>
+        <div class="grade-cell is-total">
+          <span>Delivery</span>
+          <b id="gradeTotal">—</b>
+          <small id="gradeTotalSub">of 60</small>
+        </div>
       </div>
 
       <div class="waiting" id="waitingNote">
@@ -163,6 +186,7 @@
             <th scope="col">Done</th>
             <th scope="col">Mean</th>
             <th scope="col">Peer score</th>
+            <th scope="col">Delivery</th>
             <th scope="col">Export</th>
           </tr>
         </thead>
@@ -254,6 +278,7 @@
               <th scope="col">Done</th>
               <th scope="col">Mean</th>
               <th scope="col">Peer score</th>
+              <th scope="col">Delivery</th>
               <th scope="col">Room</th>
             </tr>
           </thead>

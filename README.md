@@ -78,10 +78,18 @@ changes their order.
 3. Press **Enter** beside the group. The room opens itself for that group and
    the QR is live; there is no separate **Open room** step. Project the QR.
    Students rate from 1 to 5: **1** needs work, **3** solid, **5** exemplary.
-4. The dashboard updates live with **On page**, rater count, completion, class
-   average, peer score, and the per-criterion distributions.
-5. Close the room when the group is done. The export downloads, and the rating
-   page becomes read-only.
+4. While the room is open, the projected page shows the QR and participation
+   only. **Class average**, **Peer score**, the domain strip, and the results
+   stay hidden, so the room cannot be influenced by a running score. Press
+   **Show results** to look on your own screen, or wait for the close.
+5. Rate the group as the teacher from your phone: scan the same QR, open
+   **Teacher sign-in**, and sign in once with the course account. The phone
+   remembers it; every later room opens in **Teacher rating** mode. The teacher
+   mark is stored separately from the peer ratings and can still be saved after
+   the room closes.
+6. Close the room when the group is done. The export downloads, the results
+   appear, and the rating page becomes read-only for students. The results head
+   shows **Teacher /50**, **Peers /10**, and **Delivery /60**.
 
 **Test room** in the draw opens a rehearsal room that is not part of the order.
 Use it to check the QR, the roster, and the submit flow before class.
@@ -211,9 +219,9 @@ as soon as the rules are published. The page checks once when it joins the room.
 ### Group identity and the 10%
 
 Delivery is 60% of the final report: 50% from the teacher and 10% from peers.
-The live dashboard reports the peer side in both forms, as a median out of 5
-and as its ten points (`median / 5 × 10`). Add the `/10` figure to the teacher
-mark; the app never touches the teacher's 50%.
+The live dashboard reports both sides, as a median out of 5 and as points:
+the teacher's `/50` and the peers' `/10`. The room view adds them to a
+**Delivery /60** total once both exist.
 
 Before the first rating, the rate page asks **Which group are you in?** with the
 `G01`–`G13` codes and their leader names. The answer is kept on that phone, so
@@ -229,6 +237,31 @@ the rating stays on record but is left out of that room's peer score. The
 dashboard shows how many were set aside, which is normally none. The rater CSV
 carries **Rater group** and **Own group** columns; ratings saved before this
 feature have no group and still count.
+
+### Teacher rating from a phone
+
+The teacher's 50 is entered on the rating page, not on the dashboard. On the
+phone, scan the room QR once, open **Teacher sign-in** on the group question,
+and sign in with the course account. The session stays on that phone, so every
+later room opens in **Teacher rating** mode, with no group question. The mark
+is stored as `G00` under the teacher's own account and is never counted in the
+peer 10. It can still be saved or revised after the room closes, which is useful
+for grading later. If you change it after the room closed, download the room's
+CSVs again; the files from the close moment are a snapshot.
+
+A rating made before signing in counts as a peer rating. Sign in first; the
+sign-in link sits on the question page, before the checklist. If the same phone
+is used by a student later, sign out from the browser or use a private window.
+
+### Results visibility
+
+Scores are hidden on the room page while the room is open: the projected screen
+keeps the QR, the room code, and participation counts, but not averages, peer
+score, domain strip, or results. **Show results** reveals them for the teacher's
+own screen and shows an amber warning; **Hide results** puts them away. Closing
+the room reveals everything and downloads the exports. The draw page's combined
+results and the groups view are teacher-only and are not part of the projected
+room page.
 
 ### Privacy and practical notes
 

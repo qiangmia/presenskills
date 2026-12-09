@@ -6,7 +6,8 @@
 import {
   DOMAINS, ALL_ITEMS, MAX_RATINGS, RATING_LABELS, ARC_STRIP_HTML, ensureAuth, getRoom,
   watchRoom, loadMyRatings, saveRatings, probeNoteSupport, normalizeRoomCode, isValidRoomCode,
-  normalizeScore, normalizeGroupNo, splitGroupTitle, rateUrl
+  normalizeScore, normalizeGroupNo, isTeacherGroup, isTeacher, TEACHER_GROUP, splitGroupTitle, rateUrl,
+  signInTeacher, TEACHER_EMAIL
 } from "./live-core.js";
 import { defaultPool } from "./course-groups.js";
 
@@ -18,6 +19,7 @@ const GROUP_KEY = "eps-my-group";
 
 const state = {
   user: null,
+  isTeacher: false,
   code: "",
   room: null,
   ratings: {},
@@ -139,20 +141,41 @@ function openIdentity() {
 function renderIdentityChip() {
   const chip = $("#identityChip");
   if (!chip) return;
+
+  if (state.isTeacher) {
+    chip.hidden = false;
+    chip.disabled = true;
+    chip.innerHTML = "Teacher rating · <b>50%</b>";
+    return;
+  }
+
   chip.hidden = !state.groupNo;
-  chip.disabled = state.closed;
+  chip.disabled = !canEdit();
   if (state.groupNo) chip.innerHTML = "Rating as <b>" + state.groupNo + "</b> · change";
 }
 
 function renderSelfNote() {
   const note = $("#selfNote");
   if (!note) return;
+
+  if (state.isTeacher) {
+    note.hidden = false;
+    note.textContent = "Signed in as the teacher. This is the 50% mark, kept out of the peer 10%, and it can be saved after the room closes.";
+    return;
+  }
+
   const { groupNo } = splitGroupTitle((state.room && state.room.title) || "");
   const own = !!groupNo && groupNo === state.groupNo;
   note.hidden = !own;
   note.textContent = own
-    ? "This is your own group (" + groupNo + "). Your rating is kept on record, but it is not counted in the peer average."
+    ? "This is your own group (" + groupNo + "). Your rating is kept on record, but it is not counted in this room's peer score."
     : "";
+}
+
+/* The teacher can still record or revise a mark after the room closes; the
+   room itself stays closed for students. */
+function canEdit() {
+  return !state.closed || state.isTeacher;
 }
 
 function submittedKey() {
@@ -168,7 +191,7 @@ function renderRateList() {
           ' aria-pressed="' + (state.ratings[item.id] === score ? "true" : "false") + '"' +
           ' aria-label="' + score + " — " + RATING_LABELS[score] + '"' +
           ' title="' + score + " — " + RATING_LABELS[score] + '"' +
-          (state.closed ? " disabled" : "") + ">" +
+          (!canEdit() ? " disabled" : "") + ">" +
           score +
         "</button>"
       )).join("");
@@ -209,7 +232,7 @@ function renderProgress() {
   $("#ratedLabel").textContent = rated + " / " + MAX_RATINGS + " rated";
   $("#ratedBar").style.width = percent + "%";
   $("#ratedPct").textContent = percent + "%";
-  $("#doneNote").hidden = rated < MAX_RATINGS || state.closed;
+  $("#doneNote").hidden = rated < MAX_RATINGS || !canEdit();
 
   $$(".rate-domain").forEach(section => {
     const domain = DOMAINS.find(entry => entry.id === section.dataset.domain);
@@ -230,7 +253,7 @@ function updateSubmit() {
   $("#submitCount").textContent = rated + " / " + MAX_RATINGS + " rated";
   $("#submitBar").hidden = state.submitted;
 
-  if (state.closed) {
+  if (!canEdit()) {
     button.disabled = true;
     button.textContent = "Room closed";
     return;
@@ -250,7 +273,7 @@ function renderNote() {
   const input = $("#noteInput");
   input.value = state.note;
   $("#noteCount").textContent = state.note.length + " / 240";
-  input.disabled = state.closed || !state.noteSupported;
+  input.disabled = !canEdit() || !state.noteSupported;
   $("#noteField").hidden = !state.noteSupported;
 }
 
@@ -301,16 +324,18 @@ function renderSubmitted() {
   const next = state.nextChain[0];
   const button = $("#nextGroupBtn");
 
+  const savedCopy = state.isTeacher ? "Teacher rating saved." : "Thank you. Your ratings are saved.";
+
   if (!next) {
     button.hidden = true;
-    $("#submittedCopy").textContent = "Thank you. Your ratings are saved. Wait for the next group.";
+    $("#submittedCopy").textContent = savedCopy + (state.isTeacher ? "" : " Wait for the next group.");
     return;
   }
 
   button.hidden = false;
   button.href = rateUrl(next, state.nextChain.slice(1));
   button.textContent = "Next group →";
-  $("#submittedCopy").textContent = "Thank you. Your ratings are saved.";
+  $("#submittedCopy").textContent = savedCopy;
 
   getRoom(next).then(room => {
     const info = splitGroupTitle(room && room.title);
@@ -326,13 +351,16 @@ function updateButtons(id) {
 }
 
 function updateClosed() {
-  $("#closedNote").hidden = !state.closed;
+  const locked = !canEdit();
+
+  $("#closedNote").hidden = !state.closed || state.isTeacher;
   $$(".rate-btn").forEach(button => {
-    button.disabled = state.closed;
+    button.disabled = locked;
   });
-  $("#initialsInput").disabled = state.closed;
-  $("#noteInput").disabled = state.closed;
-  if (state.closed) {
+  $("#initialsInput").disabled = locked;
+  $("#noteInput").disabled = locked || !state.noteSupported;
+
+  if (state.closed && !state.isTeacher) {
     $("#doneNote").hidden = true;
     setSaveState("Room closed", true);
   }
@@ -342,7 +370,7 @@ function updateClosed() {
 
 /* ---------- saving ---------- */
 function scheduleSave(delay) {
-  if (state.closed) return;
+  if (!canEdit()) return;
   writeLocal();
   if (state.saveTimer) window.clearTimeout(state.saveTimer);
   setSaveState("Saving…");
@@ -350,7 +378,7 @@ function scheduleSave(delay) {
 }
 
 async function saveNow() {
-  if (state.closed) return;
+  if (!canEdit()) return;
   if (state.saving) {
     state.pending = true;
     return;
@@ -380,7 +408,7 @@ async function saveNow() {
     }
   } finally {
     state.saving = false;
-    if (state.pending && !state.closed) {
+    if (state.pending && canEdit()) {
       state.pending = false;
       saveNow();
     }
@@ -404,7 +432,7 @@ async function flushSave() {
 }
 
 async function submitRatings() {
-  if (state.closed || state.submitted || ratedCount() < MAX_RATINGS) return;
+  if (!canEdit() || state.submitted || ratedCount() < MAX_RATINGS) return;
 
   const button = $("#submitBtn");
   button.disabled = true;
@@ -549,6 +577,7 @@ async function boot() {
       .filter(isValidRoomCode);
 
     state.user = await ensureAuth();
+    state.isTeacher = isTeacher(state.user);
 
     const room = await getRoom(code);
     if (!room) {
@@ -566,7 +595,11 @@ async function boot() {
 
     state.ratings = hasRemote ? remoteRatings : localRatings;
     state.initials = remote.initials || local.initials || "";
-    state.groupNo = normalizeGroupNo(remote.groupNo) || savedGroup();
+
+    const remembered = savedGroup();
+    state.groupNo = state.isTeacher
+      ? TEACHER_GROUP
+      : (normalizeGroupNo(remote.groupNo) || (isTeacherGroup(remembered) ? "" : remembered));
     state.note = remote.note || local.note || "";
     $("#initialsInput").value = state.initials;
     renderGroupBanner();
@@ -582,7 +615,7 @@ async function boot() {
 
     /* Ask once per phone, before the first rating. A closed room or a finished
        rating skips the question and stays readable. */
-    if (!state.groupNo && !state.closed && !state.submitted) {
+    if (!state.isTeacher && !state.groupNo && !state.closed && !state.submitted) {
       openIdentity();
     } else {
       showView("rate");
@@ -599,7 +632,7 @@ async function boot() {
 
     if (!state.closed) startPresence();
 
-    if (!state.closed) {
+    if (canEdit()) {
       setSaveState(Object.keys(state.ratings).length ? "Saved" : "Ready");
     }
 
@@ -633,7 +666,7 @@ async function boot() {
         startPresence();
 
         /* Arrived before the room opened: ask for the group now. */
-        if (!state.groupNo && !state.submitted) openIdentity();
+        if (!state.isTeacher && !state.groupNo && !state.submitted) openIdentity();
       }
     }, () => {
       setSaveState("Live status unavailable", true);
@@ -654,7 +687,7 @@ function showError(error) {
 /* ---------- bind ---------- */
 $("#rateList").addEventListener("click", event => {
   const button = event.target.closest(".rate-btn");
-  if (!button || state.closed) return;
+  if (!button || !canEdit()) return;
 
   const id = button.dataset.id;
   const score = normalizeScore(button.dataset.score);
@@ -673,6 +706,7 @@ $("#rateList").addEventListener("click", event => {
 
 $("#identityForm").addEventListener("submit", event => {
   event.preventDefault();
+  if (state.isTeacher) return;
   const groupNo = normalizeGroupNo($("#identityGroup").value);
   if (!groupNo) return;
 
@@ -681,25 +715,25 @@ $("#identityForm").addEventListener("submit", event => {
   renderGroupBanner();
   showView("rate");
   setSaveState("Saving…");
-  if (!state.closed) scheduleSave(0);
+  if (canEdit()) scheduleSave(0);
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 $("#identityChip").addEventListener("click", () => {
-  if (!state.closed) openIdentity();
+  if (canEdit()) openIdentity();
 });
 
 $("#initialsInput").addEventListener("input", event => {
   if (!state.code) return;
   state.initials = event.target.value.slice(0, 24);
-  if (!state.closed) scheduleSave(500);
+  if (canEdit()) scheduleSave(500);
 });
 
 $("#noteInput").addEventListener("input", event => {
   if (!state.code || !state.noteSupported) return;
   state.note = event.target.value.slice(0, 240);
   $("#noteCount").textContent = state.note.length + " / 240";
-  if (!state.closed) scheduleSave(500);
+  if (canEdit()) scheduleSave(500);
 });
 
 $("#retryBtn").addEventListener("click", () => window.location.reload());
@@ -723,6 +757,37 @@ $("#joinForm").addEventListener("submit", event => {
 });
 
 $("#inviteBtn").addEventListener("click", () => toggleInvite());
+
+/* Teacher sign-in from a phone. The session is remembered, so later room
+   scans open in teacher mode without asking again. */
+$$(".teacher-email").forEach(input => { input.value = TEACHER_EMAIL; });
+
+$$(".teacher-form").forEach(form => {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const status = form.querySelector(".teacher-status");
+    const button = form.querySelector("button[type=submit]");
+    const email = form.querySelector(".teacher-email").value;
+    const password = form.querySelector(".teacher-password").value;
+
+    button.disabled = true;
+    status.classList.remove("is-error");
+    status.textContent = "Signing in…";
+
+    try {
+      await signInTeacher(email, password);
+      window.location.reload();
+    } catch (error) {
+      button.disabled = false;
+      const code = error && error.code ? error.code : "";
+      status.textContent = ["auth/invalid-credential", "auth/invalid-login-credentials",
+        "auth/wrong-password", "auth/user-not-found"].includes(code)
+        ? "That email and password did not match."
+        : "Could not sign in. Check the connection and try again.";
+      status.classList.add("is-error");
+    }
+  });
+});
 
 $("#submitBtn").addEventListener("click", () => submitRatings());
 

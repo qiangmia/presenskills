@@ -141,12 +141,19 @@ export function splitGroupTitle(title) {
   return { groupNo: "", label: text };
 }
 
-/* "G7", "group 07", "G07" -> "G07". Anything else -> "". */
+/* "G7", "group 07", "G07", "G00" -> "G07"/"G00". Anything else -> "". */
 export function normalizeGroupNo(value) {
   const match = String(value || "").trim().match(/^(?:G|GROUP)\s*[-_ ]?\s*(\d{1,3})$/i);
   if (!match) return "";
   const no = Number(match[1]);
-  return no >= 1 && no <= 99 ? "G" + String(no).padStart(2, "0") : "";
+  return no >= 0 && no <= 99 ? "G" + String(no).padStart(2, "0") : "";
+}
+
+/* The teacher's own rating is stored as G00, away from the peer groups. */
+export const TEACHER_GROUP = "G00";
+
+export function isTeacherGroup(value) {
+  return normalizeGroupNo(value) === TEACHER_GROUP;
 }
 
 /* "G06" -> { week: 0, no: 6 }. Sorting uses the group number. */
@@ -442,8 +449,9 @@ export async function probeNoteSupport(code, initials, ratings, options = {}) {
 
 /* ---------- aggregation ---------- */
 /* `groupNo` is the group presenting in this room. Students who name that same
-   group keep their rating on record, but it is not part of the peer score. */
-export function aggregateRaters(raters, groupNo) {
+   group keep their rating on record, but it is not part of the peer score.
+   `teacherUid` limits the teacher mark to the signed-in teacher's own record. */
+export function aggregateRaters(raters, groupNo, teacherUid) {
   const ownGroup = normalizeGroupNo(groupNo);
   const byCriterion = {};
   ALL_ITEMS.forEach(item => {
@@ -455,33 +463,47 @@ export function aggregateRaters(raters, groupNo) {
   let selfCount = 0;
   let totalRatings = 0;
   let totalPoints = 0;
+  let teacherComplete = false;
+  const teacherMeans = [];
   const raterSummaries = [];
 
   raters.forEach(rater => {
     const ratings = rater.ratings || {};
     const raterGroup = normalizeGroupNo(rater.groupNo);
-    const self = !!ownGroup && raterGroup === ownGroup;
+    const teacher = isTeacherGroup(raterGroup) && (!teacherUid || rater.id === teacherUid);
     const ratedIds = ALL_ITEMS
       .map(item => item.id)
       .filter(id => normalizeScore(ratings[id]) !== null);
 
-    if (ratedIds.length) {
-      raterCount += 1;
-      if (self) selfCount += 1;
-      const points = ratedIds.reduce((sum, id) => sum + normalizeScore(ratings[id]), 0);
-      raterSummaries.push({
-        id: rater.id,
-        initials: rater.initials || "",
-        groupNo: raterGroup,
-        self,
-        note: rater.note || "",
-        rated: ratedIds.length,
-        complete: ratedIds.length === MAX_RATINGS,
-        points,
-        mean: points / ratedIds.length
-      });
+    if (!ratedIds.length) return;
+
+    const points = ratedIds.reduce((sum, id) => sum + normalizeScore(ratings[id]), 0);
+    const mean = points / ratedIds.length;
+    const complete = ratedIds.length === MAX_RATINGS;
+
+    raterSummaries.push({
+      id: rater.id,
+      initials: rater.initials || "",
+      groupNo: raterGroup,
+      teacher,
+      self: !teacher && !!ownGroup && raterGroup === ownGroup,
+      note: rater.note || "",
+      rated: ratedIds.length,
+      complete,
+      points,
+      mean
+    });
+
+    /* The teacher mark is the 50%, never part of the peer median. */
+    if (teacher) {
+      teacherMeans.push(mean);
+      if (complete) teacherComplete = true;
+      return;
     }
-    if (ratedIds.length === MAX_RATINGS) completed += 1;
+
+    raterCount += 1;
+    if (ownGroup && raterGroup === ownGroup) selfCount += 1;
+    if (complete) completed += 1;
 
     ratedIds.forEach(id => {
       const score = normalizeScore(ratings[id]);
@@ -496,9 +518,15 @@ export function aggregateRaters(raters, groupNo) {
 
   /* Peer score: the median of each rater's own mean, so one rater carries one voice.
      Own-group ratings are set aside, so a group cannot lift its own score. */
-  const audience = raterSummaries.filter(entry => !entry.self);
+  const audience = raterSummaries.filter(entry => !entry.teacher && !entry.self);
   const peerScore = medianOf(audience.map(entry => entry.mean));
   const peerPoints = peerScore === null ? null : peerScore / 5 * 10;
+
+  const teacherScore = medianOf(teacherMeans);
+  const teacherPoints = teacherScore === null ? null : teacherScore / 5 * 50;
+  const combinedPoints = peerPoints !== null && teacherPoints !== null
+    ? peerPoints + teacherPoints
+    : null;
 
   return {
     byCriterion,
@@ -510,6 +538,11 @@ export function aggregateRaters(raters, groupNo) {
     average: totalRatings ? totalPoints / totalRatings : null,
     peerScore,
     peerPoints,
+    teacherCount: teacherMeans.length,
+    teacherScore,
+    teacherPoints,
+    teacherComplete,
+    combinedPoints,
     raters: raterSummaries
   };
 }
