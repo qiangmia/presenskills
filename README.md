@@ -251,7 +251,8 @@ CSVs again; the files from the close moment are a snapshot.
 
 A rating made before signing in counts as a peer rating. Sign in first; the
 sign-in link sits on the question page, before the checklist. If the same phone
-is used by a student later, sign out from the browser or use a private window.
+is used by a student later, press **Sign out of teacher mode** on the rating
+page, or use a private window.
 
 ### Results visibility
 

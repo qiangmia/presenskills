@@ -7,7 +7,7 @@ import {
   DOMAINS, ALL_ITEMS, MAX_RATINGS, RATING_LABELS, ARC_STRIP_HTML, ensureAuth, getRoom,
   watchRoom, loadMyRatings, saveRatings, probeNoteSupport, normalizeRoomCode, isValidRoomCode,
   normalizeScore, normalizeGroupNo, isTeacherGroup, isTeacher, TEACHER_GROUP, splitGroupTitle, rateUrl,
-  signInTeacher, TEACHER_EMAIL
+  signInTeacher, signOutTeacher, TEACHER_EMAIL
 } from "./live-core.js";
 import { defaultPool } from "./course-groups.js";
 
@@ -157,6 +157,9 @@ function renderIdentityChip() {
 function renderSelfNote() {
   const note = $("#selfNote");
   if (!note) return;
+
+  const signOut = $("#teacherSignOut");
+  if (signOut) signOut.hidden = !state.isTeacher;
 
   if (state.isTeacher) {
     note.hidden = false;
@@ -721,6 +724,13 @@ $("#identityForm").addEventListener("submit", event => {
 
 $("#identityChip").addEventListener("click", () => {
   if (canEdit()) openIdentity();
+});
+
+$("#teacherSignOut").addEventListener("click", async () => {
+  try {
+    await signOutTeacher();
+  } catch (error) { /* the reload still leaves the page */ }
+  window.location.reload();
 });
 
 $("#initialsInput").addEventListener("input", event => {
