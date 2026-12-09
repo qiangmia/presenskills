@@ -208,6 +208,25 @@ The rate page shows a **one specific note** field when the room accepts notes.
 The rules below allow a `note` field on rater documents, so the field appears
 as soon as the rules are published. The page checks once when it joins the room.
 
+### Group identity and the 10%
+
+Delivery is 60% of the final report: 50% from the teacher and 10% from peers.
+The live dashboard reports the peer side in both forms, as a median out of 5
+and as its ten points (`median / 5 × 10`). Add the `/10` figure to the teacher
+mark; the app never touches the teacher's 50%.
+
+Before the first rating, the rate page asks **Which group are you in?** with the
+`G01`–`G13` codes and their leader names. The answer is kept on that phone, so
+later rooms go straight to the checklist, and the page shows a small
+**Rating as G07 · change** chip. Changing the group rewrites the current room's
+rating record; earlier rooms keep the group they were saved with.
+
+A student who names the group that is presenting keeps their rating on record,
+but it is left out of that room's peer score, so a group cannot lift itself.
+The dashboard shows how many own-group ratings were set aside, and the exports
+carry **Rater group** and **Own group** columns. Ratings saved before this
+feature have no group: they stay in the peer score and show a blank group.
+
 ### Privacy and practical notes
 
 - A room code is the only key. Anyone with the code can open the rating page.
@@ -273,7 +292,7 @@ service cloud.firestore {
         allow create, update: if signedIn()
           && raterId == request.auth.uid
           && request.resource.data.keys()
-          .hasOnly(['initials', 'ratings', 'updatedAt', 'note']);
+          .hasOnly(['initials', 'ratings', 'updatedAt', 'note', 'groupNo']);
         allow delete: if teacher();
       }
     }
@@ -290,10 +309,11 @@ that exist:
 | Document | Fields |
 |---|---|
 | `rooms/{roomCode}` | `hostUid`, `open`, `title`, `createdAt`, `updatedAt` |
-| `rooms/{roomCode}/raters/{uid}` | `initials`, `ratings`, `updatedAt`, `note` |
+| `rooms/{roomCode}/raters/{uid}` | `initials`, `ratings`, `updatedAt`, `note`, `groupNo` |
 
 A room title is fixed at creation, so the group code travels inside the title.
-The `note` field is what switches the one specific note on.
+The `note` field is what switches the one specific note on. `groupNo` is the
+student's declared group (`G01`–`G13`); it is written once with the first save.
 
 ## Weeks 15–16 final report guide
 

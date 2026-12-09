@@ -6,7 +6,7 @@
 import {
   DOMAINS, ALL_ITEMS, MAX_RATINGS, RATING_LABELS, ARC_STRIP_HTML, ensureAuth, getRoom,
   watchRoom, loadMyRatings, saveRatings, probeNoteSupport, normalizeRoomCode, isValidRoomCode,
-  normalizeScore, splitGroupTitle, rateUrl
+  normalizeScore, normalizeGroupNo, splitGroupTitle, rateUrl
 } from "./live-core.js";
 import { defaultPool } from "./course-groups.js";
 
@@ -14,6 +14,7 @@ const $ = (selector, root = document) => (root || document).querySelector(select
 const $$ = (selector, root = document) => Array.from((root || document).querySelectorAll(selector));
 
 const POOL = defaultPool();
+const GROUP_KEY = "eps-my-group";
 
 const state = {
   user: null,
@@ -21,6 +22,7 @@ const state = {
   room: null,
   ratings: {},
   initials: "",
+  groupNo: "",
   note: "",
   noteSupported: false,
   closed: false,
@@ -97,6 +99,60 @@ function poolGroup(groupNo) {
   const digits = String(groupNo || "").match(/\d+/);
   if (!digits) return null;
   return POOL.find(group => group.no === Number(digits[0])) || null;
+}
+
+/* The group a student belongs to is asked once and kept on this phone. */
+function savedGroup() {
+  try { return normalizeGroupNo(localStorage.getItem(GROUP_KEY)); } catch (error) { return ""; }
+}
+
+function rememberGroup(groupNo) {
+  try { localStorage.setItem(GROUP_KEY, groupNo); } catch (error) { /* ignore */ }
+}
+
+function renderIdentityOptions() {
+  const select = $("#identityGroup");
+  if (!select || select.dataset.ready === "1") return;
+
+  const groups = POOL.slice()
+    .sort((a, b) => a.no - b.no)
+    .map(group => {
+      const code = "G" + String(group.no).padStart(2, "0");
+      const label = group.leader ? code + " · " + group.leader : code + " · Group " + group.no;
+      return '<option value="' + code + '">' + escapeHTML(label) + "</option>";
+    })
+    .join("");
+
+  select.innerHTML = '<option value="" disabled selected>Choose your group…</option>' + groups;
+  select.dataset.ready = "1";
+}
+
+function openIdentity() {
+  renderIdentityOptions();
+  const select = $("#identityGroup");
+  if (select) select.value = state.groupNo || "";
+  showView("identify");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (select) select.focus();
+}
+
+function renderIdentityChip() {
+  const chip = $("#identityChip");
+  if (!chip) return;
+  chip.hidden = !state.groupNo;
+  chip.disabled = state.closed;
+  if (state.groupNo) chip.innerHTML = "Rating as <b>" + state.groupNo + "</b> · change";
+}
+
+function renderSelfNote() {
+  const note = $("#selfNote");
+  if (!note) return;
+  const { groupNo } = splitGroupTitle((state.room && state.room.title) || "");
+  const own = !!groupNo && groupNo === state.groupNo;
+  note.hidden = !own;
+  note.textContent = own
+    ? "This is your own group (" + groupNo + "). Your rating is kept on record, but it is not counted in the peer average."
+    : "";
 }
 
 function submittedKey() {
@@ -208,6 +264,8 @@ function renderGroupBanner() {
   $("#roomTitleText").textContent = label || room.title || "Delivery & Peer-review";
   document.title = "Rate — " + name;
   renderRoster(groupNo);
+  renderIdentityChip();
+  renderSelfNote();
 }
 
 /* Leader and members for this group, from the course pool. */
@@ -278,6 +336,7 @@ function updateClosed() {
     $("#doneNote").hidden = true;
     setSaveState("Room closed", true);
   }
+  renderIdentityChip();
   updateSubmit();
 }
 
@@ -300,11 +359,15 @@ async function saveNow() {
   state.saving = true;
   const ratings = { ...state.ratings };
   const initials = state.initials;
+  const groupNo = state.groupNo;
   const note = state.note;
 
   setSaveState("Saving…");
   try {
-    await saveRatings(state.code, initials, ratings, note, { withNote: state.noteSupported });
+    await saveRatings(state.code, initials, ratings, note, {
+      withNote: state.noteSupported,
+      groupNo
+    });
     writeLocal();
     setSaveState("Saved");
   } catch (error) {
@@ -373,7 +436,8 @@ async function announcePresence() {
   presenceBusy = true;
   try {
     await saveRatings(state.code, state.initials, state.ratings, state.note, {
-      withNote: state.noteSupported
+      withNote: state.noteSupported,
+      groupNo: state.groupNo
     });
   } catch (error) { /* presence is best effort */ }
   presenceBusy = false;
@@ -493,18 +557,19 @@ async function boot() {
 
     state.room = room;
     state.closed = room.open === false;
-    renderGroupBanner();
 
     const local = readLocal();
-    const remote = await loadMyRatings(code).catch(() => ({ initials: "", ratings: {}, note: "" }));
+    const remote = await loadMyRatings(code).catch(() => ({ initials: "", ratings: {}, note: "", groupNo: "" }));
     const localRatings = normalizeRatings(local.ratings);
     const remoteRatings = normalizeRatings(remote.ratings);
     const hasRemote = Object.keys(remoteRatings).length > 0;
 
     state.ratings = hasRemote ? remoteRatings : localRatings;
     state.initials = remote.initials || local.initials || "";
+    state.groupNo = normalizeGroupNo(remote.groupNo) || savedGroup();
     state.note = remote.note || local.note || "";
     $("#initialsInput").value = state.initials;
+    renderGroupBanner();
 
     renderRateList();
     renderProgress();
@@ -514,12 +579,21 @@ async function boot() {
       (() => { try { return localStorage.getItem(submittedKey()) === "1"; } catch (error) { return false; } })();
     renderSubmitted();
     updateSubmit();
-    showView("rate");
+
+    /* Ask once per phone, before the first rating. A closed room or a finished
+       rating skips the question and stays readable. */
+    if (!state.groupNo && !state.closed && !state.submitted) {
+      openIdentity();
+    } else {
+      showView("rate");
+    }
 
     /* The note field is a room-level capability: it appears when the room
        stores notes, and stays out of the way when it does not. */
-    state.noteSupported = await probeNoteSupport(state.code, state.initials, state.ratings)
-      .catch(() => false);
+    state.noteSupported = await probeNoteSupport(state.code, state.initials, state.ratings, {
+      groupNo: state.groupNo,
+      note: state.note
+    }).catch(() => false);
     if (!state.noteSupported) state.note = "";
     renderNote();
 
@@ -546,7 +620,10 @@ async function boot() {
         stopPresence();
       } else if (wasClosed) {
         /* A room that opens later still needs the note check and presence. */
-        probeNoteSupport(state.code, state.initials, state.ratings)
+        probeNoteSupport(state.code, state.initials, state.ratings, {
+          groupNo: state.groupNo,
+          note: state.note
+        })
           .then(supported => {
             state.noteSupported = supported;
             if (!supported) state.note = "";
@@ -554,6 +631,9 @@ async function boot() {
           })
           .catch(() => {});
         startPresence();
+
+        /* Arrived before the room opened: ask for the group now. */
+        if (!state.groupNo && !state.submitted) openIdentity();
       }
     }, () => {
       setSaveState("Live status unavailable", true);
@@ -589,6 +669,24 @@ $("#rateList").addEventListener("click", event => {
   updateButtons(id);
   renderProgress();
   scheduleSave();
+});
+
+$("#identityForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const groupNo = normalizeGroupNo($("#identityGroup").value);
+  if (!groupNo) return;
+
+  state.groupNo = groupNo;
+  rememberGroup(groupNo);
+  renderGroupBanner();
+  showView("rate");
+  setSaveState("Saving…");
+  if (!state.closed) scheduleSave(0);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+$("#identityChip").addEventListener("click", () => {
+  if (!state.closed) openIdentity();
 });
 
 $("#initialsInput").addEventListener("input", event => {

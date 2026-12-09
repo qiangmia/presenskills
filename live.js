@@ -8,6 +8,7 @@ import {
   watchRaters, getRaters, listRooms, closeRoom, reopenRoom, deleteRoomDeep,
   updateRoomTitle,
   aggregateRaters, criterionAverage, domainSummary, rateUrl, normalizeRoomCode, isValidRoomCode,
+  normalizeGroupNo,
   formatDate, formatScore, parseGroupNo, splitGroupTitle, fileSlug, watchAuth, isTeacher,
   signInTeacher, signOutTeacher, TEACHER_EMAIL
 } from "./live-core.js";
@@ -408,7 +409,7 @@ function openRoom(code, room) {
   state.room = room;
   state.isHost = !!state.user && room.hostUid === state.user.uid;
   state.raters = [];
-  state.agg = aggregateRaters([]);
+  state.agg = aggregateRaters([], roomGroupNo(room));
 
   if (state.isHost) rememberRoom(code);
 
@@ -429,6 +430,11 @@ function openRoom(code, room) {
   renderResults();
   showView("room");
   subscribe(code);
+}
+
+/* The group presenting in a room comes from its title, "G07 · ...". */
+function roomGroupNo(room) {
+  return splitGroupTitle((room || state.room || {}).title || "").groupNo;
 }
 
 function subscribe(code) {
@@ -455,7 +461,7 @@ function subscribe(code) {
 
   state.unsubRaters = watchRaters(code, raters => {
     state.raters = raters;
-    state.agg = aggregateRaters(raters);
+    state.agg = aggregateRaters(raters, roomGroupNo());
     renderStats();
     renderResults();
   }, error => {
@@ -475,7 +481,7 @@ function startPolling(code) {
       const raters = await getRaters(code);
       if (raters.length === state.raters.length) return;
       state.raters = raters;
-      state.agg = aggregateRaters(raters);
+      state.agg = aggregateRaters(raters, roomGroupNo());
       renderStats();
       renderResults();
     } catch (error) { /* the live channel covers this */ }
@@ -619,6 +625,25 @@ function renderStats() {
   $("#statAverage").textContent = formatScore(agg.average);
   $("#statMedian").textContent = formatScore(agg.peerScore);
   $("#statRatings").textContent = agg.totalRatings;
+
+  /* Peer score is the 10% slice: the /5 median converted to its ten points. */
+  const medianSub = $("#statMedianSub");
+  if (medianSub) {
+    medianSub.textContent = agg.peerScore === null
+      ? "median of raters"
+      : "median · " + formatScore(agg.peerPoints) + " / 10";
+  }
+
+  const peerNote = $("#peerNote");
+  if (peerNote) {
+    const own = roomGroupNo();
+    peerNote.hidden = !agg.selfCount;
+    peerNote.textContent = agg.selfCount
+      ? agg.selfCount + (agg.selfCount === 1 ? " rating" : " ratings") + " from " + (own || "the presenting group") +
+        " set aside — kept on record, not counted in the peer score."
+      : "";
+  }
+
   $("#statRatingsSub").textContent = "of " + (agg.raterCount * ALL_ITEMS.length) + " possible";
   $("#statNotes").textContent = agg.raters.filter(rater => (rater.note || "").trim()).length;
 
@@ -762,7 +787,11 @@ function summaryText() {
     "Room: " + state.code,
     "Raters: " + agg.raterCount + " · Completed: " + agg.completed +
       " · Class average: " + (agg.average === null ? "—" : formatScore(agg.average) + " / 5") +
-      " · Peer score (median): " + (agg.peerScore === null ? "—" : formatScore(agg.peerScore) + " / 5"),
+      " · Peer score (median): " + (agg.peerScore === null ? "—" : formatScore(agg.peerScore) + " / 5") +
+      " · Peer points: " + (agg.peerPoints === null ? "—" : formatScore(agg.peerPoints) + " / 10"),
+    agg.selfCount
+      ? "Own-group ratings set aside: " + agg.selfCount + " (kept on record, not counted)"
+      : "",
     ""
   ];
 
@@ -802,7 +831,8 @@ function summaryCsvText(agg, room, code) {
 
 function ratersCsvText(agg, room, code) {
   const header = [
-    "Room", "Group", "Session", "Rater ID", "Initials", "Rated", "Complete", "Mean",
+    "Room", "Group", "Session", "Rater ID", "Initials", "Rater group", "Own group",
+    "Rated", "Complete", "Mean",
     "Note", ...ALL_ITEMS.map(item => item.id), "Total"
   ];
   const { groupNo, label } = splitGroupTitle((room && room.title) || "");
@@ -815,6 +845,7 @@ function ratersCsvText(agg, room, code) {
     });
     rows.push([
       code, groupNo, label || "Delivery & Peer-review", rater.id, rater.initials,
+      rater.groupNo || "", rater.self ? "yes" : "",
       rater.rated, rater.complete ? "yes" : "no", rater.mean.toFixed(2),
       rater.note || "", ...scores, rater.points
     ]);
@@ -823,8 +854,8 @@ function ratersCsvText(agg, room, code) {
   return csvRows(rows);
 }
 
-function raterRowsWithScores(raters) {
-  const agg = aggregateRaters(raters);
+function raterRowsWithScores(raters, room) {
+  const agg = aggregateRaters(raters, roomGroupNo(room));
   agg.raters = agg.raters.map(entry => {
     const source = raters.find(rater => rater.id === entry.id) || {};
     return { ...entry, scores: source.ratings || {} };
@@ -847,7 +878,7 @@ async function exportRoom(code, room, options = {}) {
     }
   }
 
-  const agg = raterRowsWithScores(raters);
+  const agg = raterRowsWithScores(raters, room);
   const slug = fileSlug(room);
   download(slug + "_raters.csv", ratersCsvText(agg, room, code));
   download(slug + "_summary.csv", summaryCsvText(agg, room, code));
@@ -917,7 +948,7 @@ async function loadGroups() {
   for (const entry of withGroups) {
     let agg = aggregateRaters([]);
     try {
-      agg = raterRowsWithScores(await getRaters(entry.room.code));
+      agg = raterRowsWithScores(await getRaters(entry.room.code), entry.room);
     } catch (error) { /* keep empty aggregate */ }
     enriched.push({ ...entry, agg });
   }
@@ -952,10 +983,12 @@ function renderGroupRows() {
         '<td data-label="Group"><b>' + escapeHTML(entry.groupNo) + "</b></td>" +
         '<td data-label="Label">' + escapeHTML(entry.label) + "</td>" +
         '<td data-label="Status"><span class="status-chip ' + statusClass + '">' + status + "</span></td>" +
-        '<td data-label="Raters">' + agg.raterCount + "</td>" +
+        '<td data-label="Raters">' + agg.raterCount +
+          (agg.selfCount ? "<br><small>" + agg.selfCount + " own-group</small>" : "") + "</td>" +
         '<td data-label="Done">' + agg.completed + "</td>" +
         '<td data-label="Mean">' + formatScore(agg.average) + "</td>" +
-        '<td data-label="Peer score">' + formatScore(agg.peerScore) + "</td>" +
+        '<td data-label="Peer score">' + formatScore(agg.peerScore) +
+          (agg.peerScore === null ? "" : "<br><small>" + formatScore(agg.peerPoints) + " / 10</small>") + "</td>" +
         '<td class="row-actions" data-label="Export">' +
           '<a class="btn ghost" href="live.html?room=' + encodeURIComponent(room.code) + '">Open</a>' +
           '<button class="btn ghost" type="button" data-export="' + escapeHTML(room.code) + '">CSV</button>' +
@@ -968,7 +1001,8 @@ function renderGroupRows() {
 
 function groupsCsvText() {
   const header = [
-    "Slot", "Session", "Group", "Room", "Label", "Status", "Raters", "Completed", "Mean", "Peer score",
+    "Slot", "Session", "Group", "Room", "Label", "Status", "Raters", "Own-group set aside",
+    "Completed", "Mean", "Peer score", "Peer points /10",
     ...DOMAINS.map(domain => domain.label)
   ];
   const rows = [header];
@@ -985,9 +1019,10 @@ function groupsCsvText() {
       slot ? slot.slot : "", slot ? slot.session : "",
       entry.groupNo, room.code, entry.label,
       room.open === false ? "Closed" : "Open",
-      agg.raterCount, agg.completed,
+      agg.raterCount, agg.selfCount, agg.completed,
       agg.average === null ? "" : formatScore(agg.average),
       agg.peerScore === null ? "" : formatScore(agg.peerScore),
+      agg.peerPoints === null ? "" : formatScore(agg.peerPoints),
       ...domains.map(domain => domain.average === null ? "" : formatScore(domain.average))
     ]);
   });
@@ -1002,7 +1037,7 @@ async function exportGroupRow(code) {
   try {
     raters = await getRaters(code);
   } catch (error) { /* keep empty */ }
-  const agg = raterRowsWithScores(raters);
+  const agg = raterRowsWithScores(raters, entry.room);
   const slug = fileSlug(entry.room);
   download(slug + "_raters.csv", ratersCsvText(agg, entry.room, code));
   download(slug + "_summary.csv", summaryCsvText(agg, entry.room, code));
@@ -1463,14 +1498,17 @@ async function loadCombined() {
 
     for (const entry of created) {
       const code = entry.room.code;
+      const groupNo = entry.slot.groupNo;
       let room = null;
       let raters = [];
       try {
         room = await getRoom(code);
         raters = await getRaters(code);
       } catch (error) { /* an unreadable room still lists */ }
-      pooled.push(...raters);
-      entries.push({ slot: entry.slot, code, room, agg: aggregateRaters(raters) });
+      /* The pooled reading leaves out each group's own ratings, the same way
+         the room view does. */
+      pooled.push(...raters.filter(rater => normalizeGroupNo(rater.groupNo) !== groupNo));
+      entries.push({ slot: entry.slot, code, room, agg: aggregateRaters(raters, groupNo) });
     }
 
     const poolAgg = aggregateRaters(pooled);
@@ -1480,7 +1518,8 @@ async function loadCombined() {
       combinedStat("Groups", String(created.length), "rooms in " + session),
       combinedStat("Ratings in", String(poolAgg.totalRatings), "across groups"),
       combinedStat("Average", formatScore(poolAgg.average), "out of 5"),
-      combinedStat("Peer score", formatScore(poolAgg.peerScore), "median across groups")
+      combinedStat("Peer score", formatScore(poolAgg.peerScore),
+        poolAgg.peerScore === null ? "median of audience" : "median · " + formatScore(poolAgg.peerPoints) + " / 10")
     ].join("");
 
     domains.innerHTML = summaries.map(domain => (
@@ -1500,10 +1539,12 @@ async function loadCombined() {
           '<td data-label="Slot">' + entry.slot.slot + "</td>" +
           '<td data-label="Group"><b>' + escapeHTML(entry.slot.groupNo) + "</b></td>" +
           '<td data-label="Status"><span class="status-chip ' + (open ? "st-open" : "st-closed") + '">' + (open ? "Open" : "Closed") + "</span></td>" +
-          '<td data-label="Raters">' + agg.raterCount + "</td>" +
+          '<td data-label="Raters">' + agg.raterCount +
+            (agg.selfCount ? "<br><small>" + agg.selfCount + " own-group</small>" : "") + "</td>" +
           '<td data-label="Done">' + agg.completed + "</td>" +
           '<td data-label="Mean">' + formatScore(agg.average) + "</td>" +
-          '<td data-label="Peer score">' + formatScore(agg.peerScore) + "</td>" +
+          '<td data-label="Peer score">' + formatScore(agg.peerScore) +
+            (agg.peerScore === null ? "" : "<br><small>" + formatScore(agg.peerPoints) + " / 10</small>") + "</td>" +
           '<td data-label="Room"><a class="btn ghost" href="live.html?room=' + encodeURIComponent(entry.code) + '">Enter</a></td>' +
         "</tr>"
       );
@@ -1511,7 +1552,7 @@ async function loadCombined() {
 
     const rated = entries.filter(entry => entry.agg.raterCount > 0).length;
     note.textContent = rated + " of " + created.length + " groups have ratings. " +
-      "The pooled average counts every rating from every group.";
+      "The pooled average sets aside each group's own ratings.";
     stamp.textContent = "Updated " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
     startCombined();
   } finally {
@@ -1619,7 +1660,7 @@ $("#summaryBtn").addEventListener("click", () => {
 
 $("#ratersBtn").addEventListener("click", () => {
   const slug = fileSlug(state.room);
-  download(slug + "_raters.csv", ratersCsvText(raterRowsWithScores(state.raters), state.room, state.code));
+  download(slug + "_raters.csv", ratersCsvText(raterRowsWithScores(state.raters, state.room), state.room, state.code));
 });
 
 /* groups view */
@@ -1695,7 +1736,13 @@ $("#drawRows").addEventListener("change", async event => {
   const slot = draw.slots[Number(input.dataset.slot)];
   if (!slot) return;
 
-  const title = input.value.trim() || slot.title;
+  /* The group prefix is what tells the rating page which group is presenting,
+     so an edited title keeps it. */
+  const typed = input.value.trim() || slot.title;
+  const { label } = splitGroupTitle(typed);
+  const rest = normalizeGroupNo(label) === slot.groupNo ? "" : label;
+  const title = slot.groupNo + " · " + (rest || "Group " + Number(slot.groupNo.slice(1)));
+  input.value = title;
   slot.title = title;
   setDrawState(session, draw);
 

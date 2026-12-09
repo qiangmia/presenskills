@@ -141,6 +141,14 @@ export function splitGroupTitle(title) {
   return { groupNo: "", label: text };
 }
 
+/* "G7", "group 07", "G07" -> "G07". Anything else -> "". */
+export function normalizeGroupNo(value) {
+  const match = String(value || "").trim().match(/^(?:G|GROUP)\s*[-_ ]?\s*(\d{1,3})$/i);
+  if (!match) return "";
+  const no = Number(match[1]);
+  return no >= 1 && no <= 99 ? "G" + String(no).padStart(2, "0") : "";
+}
+
 /* "G06" -> { week: 0, no: 6 }. Sorting uses the group number. */
 export function parseGroupNo(value) {
   const text = String(value || "").trim().toUpperCase();
@@ -380,9 +388,14 @@ export async function deleteRoomDeep(code) {
 export async function loadMyRatings(code) {
   const user = await ensureAuth();
   const snap = await getDoc(doc(db, "rooms", code, "raters", user.uid));
-  if (!snap.exists()) return { initials: "", ratings: {}, note: "" };
+  if (!snap.exists()) return { initials: "", ratings: {}, note: "", groupNo: "" };
   const data = snap.data();
-  return { initials: data.initials || "", ratings: data.ratings || {}, note: data.note || "" };
+  return {
+    initials: data.initials || "",
+    ratings: data.ratings || {},
+    note: data.note || "",
+    groupNo: normalizeGroupNo(data.groupNo)
+  };
 }
 
 /* Notes live beside the ratings. The current security rules accept the
@@ -406,14 +419,20 @@ export async function saveRatings(code, initials, ratings, note, options = {}) {
     payload.note = String(note || "").trim().slice(0, 240);
   }
 
+  /* Only written once the student picks a group. An empty value would add a
+     key the rules do not need, so it stays out. */
+  const groupNo = normalizeGroupNo(options.groupNo);
+  if (groupNo) payload.groupNo = groupNo;
+
   await setDoc(doc(db, "rooms", code, "raters", user.uid), payload);
   return user.uid;
 }
 
-/* One probe tells the page whether this room stores notes. */
-export async function probeNoteSupport(code, initials, ratings) {
+/* One probe tells the page whether this room stores notes. It writes the
+   student's current note back, so opening a room never replaces it. */
+export async function probeNoteSupport(code, initials, ratings, options = {}) {
   try {
-    await saveRatings(code, initials, ratings, "probe", { withNote: true });
+    await saveRatings(code, initials, ratings, options.note || "", { ...options, withNote: true });
     return true;
   } catch (error) {
     if (error.code === "permission-denied") return false;
@@ -422,7 +441,10 @@ export async function probeNoteSupport(code, initials, ratings) {
 }
 
 /* ---------- aggregation ---------- */
-export function aggregateRaters(raters) {
+/* `groupNo` is the group presenting in this room. Students who name that same
+   group keep their rating on record, but it is not part of the peer score. */
+export function aggregateRaters(raters, groupNo) {
+  const ownGroup = normalizeGroupNo(groupNo);
   const byCriterion = {};
   ALL_ITEMS.forEach(item => {
     byCriterion[item.id] = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, total: 0, points: 0 };
@@ -430,22 +452,28 @@ export function aggregateRaters(raters) {
 
   let completed = 0;
   let raterCount = 0;
+  let selfCount = 0;
   let totalRatings = 0;
   let totalPoints = 0;
   const raterSummaries = [];
 
   raters.forEach(rater => {
     const ratings = rater.ratings || {};
+    const raterGroup = normalizeGroupNo(rater.groupNo);
+    const self = !!ownGroup && raterGroup === ownGroup;
     const ratedIds = ALL_ITEMS
       .map(item => item.id)
       .filter(id => normalizeScore(ratings[id]) !== null);
 
     if (ratedIds.length) {
       raterCount += 1;
+      if (self) selfCount += 1;
       const points = ratedIds.reduce((sum, id) => sum + normalizeScore(ratings[id]), 0);
       raterSummaries.push({
         id: rater.id,
         initials: rater.initials || "",
+        groupNo: raterGroup,
+        self,
         note: rater.note || "",
         rated: ratedIds.length,
         complete: ratedIds.length === MAX_RATINGS,
@@ -466,17 +494,22 @@ export function aggregateRaters(raters) {
     });
   });
 
-  /* Peer score: the median of each rater's own mean, so one rater carries one voice. */
-  const peerScore = medianOf(raterSummaries.map(entry => entry.mean));
+  /* Peer score: the median of each rater's own mean, so one rater carries one voice.
+     Own-group ratings are set aside, so a group cannot lift its own score. */
+  const audience = raterSummaries.filter(entry => !entry.self);
+  const peerScore = medianOf(audience.map(entry => entry.mean));
+  const peerPoints = peerScore === null ? null : peerScore / 5 * 10;
 
   return {
     byCriterion,
     raterCount,
     completed,
+    selfCount,
     totalRatings,
     totalPoints,
     average: totalRatings ? totalPoints / totalRatings : null,
     peerScore,
+    peerPoints,
     raters: raterSummaries
   };
 }

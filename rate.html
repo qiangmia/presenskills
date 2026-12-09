@@ -32,6 +32,20 @@
     <footer class="rate-foot">The current code is on the screen beside the group.</footer>
   </section>
 
+  <section data-view="identify" hidden>
+    <div class="rate-hero">
+      <p class="kicker">One question first</p>
+      <h1>Which group<br>are you in?</h1>
+      <p class="lead">Pick your own group once. This phone remembers it for every group you rate today, so you will not be asked again.</p>
+    </div>
+    <form class="join-form identity-form" id="identityForm">
+      <label for="identityGroup">Your group</label>
+      <select id="identityGroup" required></select>
+      <button class="btn primary" type="submit">Start rating →</button>
+    </form>
+    <p class="join-note" id="identityNote">Your own group's rating is kept on record but left out of its peer score. You can change the group later from the rating page.</p>
+  </section>
+
   <section class="loading" data-view="loading" hidden>
     <b>Joining the room…</b>
     <span>Takes a second. Keep this page open.</span>
@@ -56,8 +70,9 @@
       <div class="group-banner">
         <span class="group-banner__label">You are rating</span>
         <b id="groupBannerTitle">Delivery &amp; Peer-review</b>
-        <span class="group-banner__meta">Room <b id="groupBannerCode">------</b></span>
+        <span class="group-banner__meta">Room <b id="groupBannerCode">------</b> <button class="identity-chip" type="button" id="identityChip" hidden>Rating as <b>G00</b> · change</button></span>
         <span class="group-roster" id="groupRoster" hidden></span>
+        <p class="self-note" id="selfNote" hidden></p>
         <span class="group-banner__hint">Check the group on the screen matches this page. A different group has its own room.</span>
         <button class="invite-btn" type="button" id="inviteBtn">Invite a late joiner</button>
       </div>
